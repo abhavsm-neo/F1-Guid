@@ -1,3 +1,4 @@
+import './design-system.css';
 import { useState, useEffect, useRef, useMemo, useCallback, memo } from "react";
 
 const styles = `
@@ -1949,7 +1950,7 @@ const DriverCard = memo(function DriverCard({ driver }) {
   };
 
   return (
-    <div className="driver-card" ref={cardRef} onMouseMove={handleMouseMove} onMouseLeave={handleMouseLeave}>
+    <div className="driver-card" style={{ borderTop: `3px solid ${driver.teamColor}` }} ref={cardRef} onMouseMove={handleMouseMove} onMouseLeave={handleMouseLeave}>
       <div className="driver-header" style={{ borderBottom: `1px solid ${driver.teamColor}22` }}>
         <div className="driver-number" style={{ color: driver.teamColor, textShadow: `0 0 20px ${driver.teamColor}66` }}>{driver.number}</div>
         <div className="driver-info">
@@ -3661,6 +3662,7 @@ function GlobalSearch({ onNavigate }) {
       }}>
         <span style={{ fontSize: 14, color: "var(--text3)", flexShrink: 0 }}>🔍</span>
         <input ref={inputRef}
+          aria-label="Search drivers, circuits and features"
           value={query}
           onChange={e => { setQuery(e.target.value); setOpen(true); setFocused(-1); }}
           onFocus={() => setOpen(true)}
@@ -3745,52 +3747,6 @@ function GlobalSearch({ onNavigate }) {
   );
 }
 
-
-// ─── Countdown Component ─────────────────────────────────────────────────────
-function RaceCountdown() {
-  const [timeLeft, setTimeLeft] = useState(null);
-  const [nextRace, setNextRace] = useState(null);
-
-  useEffect(() => {
-    const upcoming = RACE_CALENDAR_2026
-      .filter(r => !r.cancelled && new Date(r.date) > new Date())
-      .sort((a, b) => new Date(a.date) - new Date(b.date));
-    if (!upcoming.length) return;
-    setNextRace(upcoming[0]);
-
-    function tick() {
-      const diff = new Date(upcoming[0].date) - new Date();
-      if (diff <= 0) { setTimeLeft({ d:0,h:0,m:0,s:0 }); return; }
-      setTimeLeft({
-        d: Math.floor(diff / 86400000),
-        h: Math.floor((diff % 86400000) / 3600000),
-        m: Math.floor((diff % 3600000) / 60000),
-        s: Math.floor((diff % 60000) / 1000),
-      });
-    }
-    tick();
-    const id = setInterval(tick, 1000);
-    return () => clearInterval(id);
-  }, []);
-
-  if (!nextRace || !timeLeft) return null;
-  const pad = n => String(n).padStart(2, "0");
-
-  return (
-    <div className="countdown-wrap">
-      <div className="countdown-label">Next Race</div>
-      <div className="countdown-race">{nextRace.flag} {nextRace.name} · Round {nextRace.round}</div>
-      <div className="countdown-tiles">
-        {[["d","Days"],["h","Hours"],["m","Mins"],["s","Secs"]].map(([k, label]) => (
-          <div className="countdown-tile" key={k}>
-            <div className="countdown-num">{pad(timeLeft[k])}</div>
-            <div className="countdown-unit">{label}</div>
-          </div>
-        ))}
-      </div>
-    </div>
-  );
-}
 
 // ─── Circuits Section ────────────────────────────────────────────────────────
 function CircuitsSection() {
@@ -4877,8 +4833,7 @@ const ROOKIES_2026 = [
 
 // ─── HOMEPAGE SECTION ────────────────────────────────────────────────────────
 function HomeSection({ onNavigate }) {
-  const nextRace = RACE_CALENDAR_2026.find(r => !r.cancelled && new Date(r.date) > new Date()) || RACE_CALENDAR_2026[RACE_CALENDAR_2026.length - 1];
-  const upcomingRaces = RACE_CALENDAR_2026.filter(r => !r.cancelled && new Date(r.date) > new Date()).slice(0, 3);
+
 
   const QUICK_LINKS = [
     { id: "drivers",      icon: "🏎️", label: "Drivers",           sub: "All 22 on the 2026 grid" },
@@ -4905,62 +4860,48 @@ function HomeSection({ onNavigate }) {
 
   return (
     <div>
-      {/* Welcome hero */}
-      <div className="home-hero">
-        <div style={{ fontFamily: "Orbitron", fontSize: 10, color: "#e10600", letterSpacing: 4, marginBottom: 8, textTransform: "uppercase" }}>Welcome to</div>
-        <div style={{ fontFamily: "Orbitron", fontSize: "clamp(22px, 5vw, 36px)", fontWeight: 900, color: "var(--text)", lineHeight: 1.1, marginBottom: 8 }}>
-          The F1 <span style={{ color: "#e10600", textShadow: "0 0 30px rgba(225,6,0,0.4)" }}>Beginner's</span> Guide
+      <section className="race-hero" aria-labelledby="home-title">
+        <div className="race-hero-copy">
+          <div className="eyebrow">2026 FORMULA 1 SEASON · F1 GUID</div>
+          <h1 id="home-title">THE WORLD OF<br /><span>FORMULA 1.</span></h1>
+          <p>Learn the sport. Follow every race.<br />Understand every strategy.</p>
+          <div className="hero-actions">
+            <button className="action-primary" onClick={() => onNavigate("how")}>Explore F1 <span aria-hidden="true">↗</span></button>
+            <button className="action-secondary" onClick={() => onNavigate("tyrestrategy")}>Explore strategy →</button>
+          </div>
+          <div className="hero-caption">YOUR GUIDE FROM LIGHTS OUT TO THE CHEQUERED FLAG</div>
         </div>
-        <p style={{ fontSize: 13, color: "var(--text3)", lineHeight: 1.75, maxWidth: 520, marginBottom: 20 }}>
-          Everything you need to understand Formula 1 — from your first race weekend to tyre strategy, driver politics, and the full 2026 season. Start anywhere, go deep everywhere.
-        </p>
-        <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
-          <button onClick={() => onNavigate("how")} style={{ padding: "10px 20px", background: "#e10600", border: "none", color: "#fff", fontFamily: "Orbitron", fontSize: 10, letterSpacing: 2, cursor: "pointer", borderRadius: 8, boxShadow: "0 4px 20px rgba(225,6,0,0.35)", transition: "all 0.2s" }}
-            onMouseEnter={e => e.currentTarget.style.transform = "translateY(-2px)"}
-            onMouseLeave={e => e.currentTarget.style.transform = ""}>
-            START HERE →
-          </button>
-          <button onClick={() => onNavigate("preview")} style={{ padding: "10px 20px", background: "transparent", border: "1px solid var(--border2)", color: "var(--text2)", fontFamily: "Orbitron", fontSize: 10, letterSpacing: 2, cursor: "pointer", borderRadius: 8, transition: "all 0.2s" }}
-            onMouseEnter={e => { e.currentTarget.style.borderColor="#e10600"; e.currentTarget.style.color="#e10600"; }}
-            onMouseLeave={e => { e.currentTarget.style.borderColor=""; e.currentTarget.style.color=""; }}>
-            2026 SEASON →
-          </button>
-        </div>
-      </div>
-
-      {/* Next race */}
-      {nextRace && (
-        <div style={{ marginBottom: 28 }}>
-          <div className="home-section-title">NEXT RACE</div>
-          <div className="featured-race-card" style={{ cursor: "pointer" }} onClick={() => onNavigate("circuits")}>
-            <div className="featured-race-flag">{nextRace.flag}</div>
-            <div className="featured-race-info">
-              <div className="featured-race-label">Round {nextRace.round} · {nextRace.circuit}</div>
-              <div className="featured-race-name">{nextRace.name}</div>
-              <div className="featured-race-sub">{new Date(nextRace.date).toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" })}</div>
-              {upcomingRaces.length > 1 && (
-                <div style={{ marginTop: 8, display: "flex", gap: 8, flexWrap: "wrap" }}>
-                  {upcomingRaces.slice(1, 3).map(r => (
-                    <span key={r.round} style={{ fontSize: 10, color: "var(--text4)", background: "var(--bg3)", padding: "2px 8px", borderRadius: 20 }}>
-                      {r.flag} R{r.round} · {new Date(r.date).toLocaleDateString("en-GB", { day: "numeric", month: "short" })}
-                    </span>
-                  ))}
-                </div>
-              )}
+        <div className="race-hero-aside">
+          <div className="race-mark" aria-hidden="true"><span>F</span>1</div>
+          <div className="race-panel">
+            <div className="eyebrow">RACE CENTER</div>
+            <FeaturedRaceCard />
+            <div className="race-panel-actions">
+              <button className="action-secondary" onClick={() => onNavigate("circuits")}>Calendar & local times ↗</button>
+              <button className="action-secondary" onClick={() => onNavigate("results")}>Race results ↗</button>
             </div>
           </div>
         </div>
-      )}
+      </section>
+      <div className="explore-heading"><div><div className="eyebrow">FIND YOUR NEXT LAP</div><h2>Every side of the sport.</h2></div><span>Start curious. Go deeper.</span></div>
+      <div className="explore-paths">
+        {[
+          { id: "how", title: "Learn F1", sub: "Rules, weekends & fundamentals", number: "01" },
+          { id: "drivers", title: "Meet the grid", sub: "Drivers, teams & their stories", number: "02" },
+          { id: "standings", title: "Follow the season", sub: "Results, standings & championship", number: "03" },
+          { id: "quiz", title: "Get involved", sub: "Quizzes, comparisons & predictions", number: "04" },
+        ].map(item => <button className="explore-path" key={item.id} onClick={() => onNavigate(item.id)}><span className="path-number">{item.number} /</span><strong>{item.title}</strong><span>{item.sub}</span><span className="path-arrow" aria-hidden="true">↗</span></button>)}
+      </div>
 
       {/* Quick access grid */}
       <div className="home-section-title">EXPLORE</div>
       <div className="home-quick-grid">
         {QUICK_LINKS.map(q => (
-          <div key={q.id} className="home-quick-card" onClick={() => onNavigate(q.id)}>
+          <button key={q.id} className="home-quick-card" onClick={() => onNavigate(q.id)}>
             <div className="home-quick-icon">{q.icon}</div>
             <div className="home-quick-label">{q.label}</div>
             <div className="home-quick-sub">{q.sub}</div>
-          </div>
+          </button>
         ))}
       </div>
 
@@ -5132,7 +5073,7 @@ function SeasonPreviewSection({ onNavigate }) {
 
 const NAV_GROUPS = [
   {
-    label: "Learn the Basics",
+    label: "Learn",
     sections: [
       { id: "how",          icon: "🏁", label: "How It Works",     desc: "Race weekends, qualifying, tyres & strategy" },
       { id: "points",       icon: "📊", label: "Points System",    desc: "How points are scored and championships decided" },
@@ -5144,7 +5085,7 @@ const NAV_GROUPS = [
     ]
   },
   {
-    label: "2026 Season",
+    label: "Season",
     sections: [
       { id: "preview",      icon: "🔭", label: "Season Preview",   desc: "Power rankings, race picks & rookie spotlights" },
       { id: "drivers",      icon: "🏎️", label: "Drivers",          desc: "All 22 drivers with ratings, stats & profiles" },
@@ -5156,7 +5097,7 @@ const NAV_GROUPS = [
     ]
   },
   {
-    label: "Race & Stats",
+    label: "Race Center",
     sections: [
       { id: "circuits",     icon: "🗺️", label: "Circuit Guide",    desc: "All 22 circuits with maps, session times & calendar" },
       { id: "results",      icon: "🏆", label: "Live Results",      desc: "Race results, driver & constructor standings" },
@@ -5347,13 +5288,9 @@ export default function F1Guide() {
         {toastMsg && <div className="toast">{toastMsg}</div>}
 
         <div className="content">
-          <div className="hero">
-            <div className="hero-title">FORMULA <span>1</span></div>
-            <div className="hero-sub">The Complete Beginner's Guide · 2018 – 2026</div>
-            <RaceCountdown />
-          </div>
-          <nav className="nav">
+          <nav className="nav" aria-label="Main navigation">
             <div className="nav-inner">
+              <button className="brand" onClick={() => selectSection("home")} aria-label="F1 Guid home">F1<span>GUID</span><small>3.0</small></button>
               {/* Home shortcut */}
               <button className={`nav-dropdown-item${active === "home" ? " active" : ""}`}
                 onClick={() => selectSection("home")}
@@ -5365,10 +5302,10 @@ export default function F1Guide() {
                 const hasActive = group.sections.some(s => s.id === active);
                 return (
                   <div key={group.label} className={`nav-group${isOpen ? " open" : ""}${hasActive ? " has-active" : ""}`}>
-                    <div className="nav-group-label" onClick={() => toggleGroup(group.label)}>
+                    <button className="nav-group-label" aria-expanded={isOpen} onClick={() => toggleGroup(group.label)}>
                       {group.label}
-                      <span className="nav-chevron">▼</span>
-                    </div>
+                      <span className="nav-chevron" aria-hidden="true">▼</span>
+                    </button>
                     <div className="nav-dropdown">
                       {group.sections.map(s => (
                         <button key={s.id} className={`nav-dropdown-item${active === s.id ? " active" : ""}`} onClick={() => selectSection(s.id)}>
@@ -5383,6 +5320,7 @@ export default function F1Guide() {
                   </div>
                 );
               })}
+              <div className="nav-search"><GlobalSearch onNavigate={selectSection} /></div>
               {/* Bookmarks button */}
               <button className="theme-toggle" onClick={() => selectSection("bookmarks")} title="My Bookmarks" style={{ fontSize: 16 }}>
                 🔖
@@ -5393,12 +5331,8 @@ export default function F1Guide() {
             </div>
           </nav>
 
-          {/* Global search bar */}
-          <div className="global-search-bar">
-            <GlobalSearch onNavigate={selectSection} />
-          </div>
-
-          <main className="main">
+          <main className="main" id="main-content">
+            {active !== "home" && <div className="section-breadcrumb"><button onClick={() => selectSection("home")}>Home</button><span aria-hidden="true">/</span><span>{NAV_GROUPS.flatMap(group => group.sections).find(section => section.id === active)?.label || "My bookmarks"}</span></div>}
             <div key={active} className="section-enter">
               {/* Bookmark button in section header */}
               {active !== "bookmarks" && (
