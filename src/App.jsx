@@ -1,10 +1,11 @@
 import './design-system.css';
-import { useState, useEffect, useRef, useMemo, useCallback, memo } from "react";
+import { useState, useEffect, useRef, useMemo, useCallback, memo, Component } from "react";
 
 const styles = `
   @import url('https://fonts.googleapis.com/css2?family=Exo+2:wght@300;400;600;700;900&family=Orbitron:wght@400;700;900&display=swap');
 
   *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
 
   :root {
     --bg: #060608;
@@ -469,7 +470,7 @@ const styles = `
   /* ── Section entrance animation ── */
   @keyframes sectionIn {
     from { opacity: 0; transform: translateY(8px); }
-    to { opacity: 1; transform: translateY(0); }
+    to { opacity: 1; transform: none; }
   }
   .section-enter {
     animation: sectionIn 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
@@ -1709,6 +1710,639 @@ const styles = `
     font-size: 9px; font-family: 'Orbitron', sans-serif;
     letter-spacing: 1px; text-transform: uppercase;
   }
+
+  /* ─── PIT WALL SECTION — scoped under .pitwall-root ─────────────────────── */
+  @keyframes pw-maskRevealUp {
+    0%   { clip-path: inset(100% 0 0 0); transform: translateY(20px); }
+    100% { clip-path: inset(0 0 0 0); transform: none; }
+  }
+  @keyframes pw-fadeSlow { from { opacity:0; } to { opacity:1; } }
+  @keyframes pw-fadeUpSlow {
+    from { opacity:0; transform:translateY(18px); }
+    to   { opacity:1; transform:none; }
+  }
+  @keyframes pw-underlineDraw {
+    0%   { transform: scaleX(0); transform-origin: left; }
+    100% { transform: scaleX(1); transform-origin: left; }
+  }
+  @keyframes pw-ticker {
+    0%   { transform:translateX(0); }
+    100% { transform:translateX(-50%); }
+  }
+  @keyframes pw-pulseDot {
+    0%,100% { opacity:0.5; transform:scale(1); }
+    50%     { opacity:1; transform:scale(1.2); }
+  }
+  @keyframes pw-blink {
+    0%,100% { opacity:1; }
+    50%     { opacity:0.25; }
+  }
+  @keyframes pw-flagWave {
+    0%,100% { transform:rotate(0); }
+    50%     { transform:rotate(5deg); }
+  }
+  @keyframes pw-speedLine {
+    0%   { transform:translateX(-200px); opacity:0; }
+    20%  { opacity:0.5; }
+    100% { transform:translateX(calc(100% + 200px)); opacity:0; }
+  }
+  @keyframes pw-barGrow {
+    0%   { transform:scaleX(0); transform-origin:left; }
+    100% { transform:scaleX(1); transform-origin:left; }
+  }
+  @keyframes pw-rowSlide {
+    from { opacity:0; transform:translateX(-24px); }
+    to   { opacity:1; transform:none; }
+  }
+  @keyframes pw-numCountUp {
+    from { opacity:0; transform:translateY(14px); }
+    to   { opacity:1; transform:none; }
+  }
+  @keyframes pw-checkerFadeIn {
+    from { opacity:0; transform:scale(0.8); }
+    to   { opacity:1; transform:scale(1); }
+  }
+
+  .pitwall-root {
+    --pw-carbon:   #0a0a0a; --pw-carbon-2: #131313; --pw-carbon-3: #1d1d1d;
+    --pw-paper:    #f2ece0; --pw-paper-2:  #e8e1d2; --pw-paper-3:  #d8d0bf;
+    --pw-ink:      #0a0a0a; --pw-ink-2:    #4a4438; --pw-ink-3:    #8a8172;
+    --pw-racing:   #e10600; --pw-racing-h: #ff2010; --pw-gold: #d4a017;
+    --pw-rule:     #d4cec4;
+    --pw-mercedes: #27F4D2; --pw-ferrari:  #E8002D; --pw-mclaren:     #FF8000;
+    --pw-redbull:  #3671C6; --pw-williams: #64C4FF; --pw-haas:        #B6BABD;
+    --pw-alpine:   #0093CC; --pw-audi:     #00877C; --pw-racingbulls: #6692FF;
+    --pw-aston:    #229971; --pw-cadillac: #8A9099;
+    background: var(--pw-paper);
+    color: var(--pw-ink);
+    font-family: 'Inter', sans-serif;
+    -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+    border-radius: 8px;
+  }
+
+  /* Ticker */
+  .pitwall-root .pw-ticker-wrap {
+    background: var(--pw-carbon); height: 44px; overflow: hidden;
+    display: flex; align-items: center;
+    border-bottom: 2px solid var(--pw-racing); position: relative;
+    animation: pw-fadeSlow 0.9s ease both;
+  }
+  .pitwall-root .pw-ticker-wrap::before, .pitwall-root .pw-ticker-wrap::after {
+    content:''; position:absolute; top:0; bottom:0; width:80px; z-index:2; pointer-events:none;
+  }
+  .pitwall-root .pw-ticker-wrap::before { left:0; background:linear-gradient(90deg, var(--pw-carbon), transparent); }
+  .pitwall-root .pw-ticker-wrap::after  { right:0; background:linear-gradient(270deg, var(--pw-carbon), transparent); }
+  .pitwall-root .pw-ticker-track {
+    display:flex; white-space:nowrap;
+    animation: pw-ticker 48s linear infinite; will-change:transform;
+  }
+  .pitwall-root .pw-ticker-track:hover { animation-play-state:paused; }
+  .pitwall-root .pw-tick {
+    display:inline-flex; align-items:center; gap:8px; padding:0 26px;
+    font-family:'JetBrains Mono',monospace; font-size:11px; font-weight:500;
+    letter-spacing:.08em; text-transform:uppercase; color:rgba(255,255,255,0.55);
+  }
+  .pitwall-root .pw-tick .sym { color:var(--pw-racing-h); font-weight:600; letter-spacing:.14em; }
+  .pitwall-root .pw-tick .val { color:#fff; font-weight:600; }
+  .pitwall-root .pw-tick .pts { color:var(--pw-gold); font-weight:500; }
+  .pitwall-root .pw-tick-dot { color:rgba(255,255,255,.2); padding:0 4px; font-size:9px; }
+
+  /* Hero */
+  .pitwall-root .pw-hero {
+    background:var(--pw-paper); padding:40px 36px 28px;
+    position:relative; overflow:hidden;
+    animation: pw-fadeUpSlow 1s ease both 0.2s;
+  }
+  .pitwall-root .pw-speed-line {
+    position:absolute; top:0; left:0; height:1px;
+    background:linear-gradient(90deg,transparent 0%,var(--pw-racing) 50%,transparent 100%);
+    animation: pw-speedLine 5.5s ease-out infinite; pointer-events:none;
+  }
+  .pitwall-root .pw-speed-line:nth-child(1){top:18%;width:160px;animation-delay:1.8s;}
+  .pitwall-root .pw-speed-line:nth-child(2){top:42%;width:220px;animation-delay:3.2s;}
+  .pitwall-root .pw-speed-line:nth-child(3){top:68%;width:120px;animation-delay:2.4s;}
+  .pitwall-root .pw-hero-top {
+    display:flex; justify-content:space-between; align-items:flex-start;
+    margin-bottom:24px; animation: pw-fadeUpSlow 1s ease both 0.2s;
+  }
+  .pitwall-root .pw-brand-eyebrow {
+    display:inline-flex; align-items:center; gap:16px;
+    font-family:'JetBrains Mono',monospace; font-size:11px; font-weight:600;
+    letter-spacing:.24em; text-transform:uppercase; color:var(--pw-ink);
+    animation: pw-checkerFadeIn 0.9s cubic-bezier(.2,.8,.2,1) both 0.5s;
+  }
+  .pitwall-root .pw-checker {
+    display:inline-block; width:42px; height:26px;
+    background: linear-gradient(45deg,#fff 25%,transparent 25%,transparent 75%,#fff 75%),
+                linear-gradient(45deg,#fff 25%,transparent 25%,transparent 75%,#fff 75%);
+    background-size:10px 10px; background-position:0 0,5px 5px; background-color:#000;
+    animation: pw-flagWave 3s ease-in-out infinite; transform-origin:left center; flex-shrink:0;
+  }
+  .pitwall-root .pw-brand-right { text-align:right; animation: pw-fadeUpSlow 1s ease both 0.7s; }
+  .pitwall-root .pw-greeting {
+    font-family:'Playfair Display',serif; font-style:italic; font-size:15px;
+    color:var(--pw-ink-2); margin-bottom:4px;
+  }
+  .pitwall-root .pw-dateline {
+    font-family:'JetBrains Mono',monospace; font-size:10px;
+    letter-spacing:.16em; text-transform:uppercase; color:var(--pw-ink-3);
+  }
+  .pitwall-root .pw-title-wrap { position:relative; margin-bottom:24px; padding-bottom:20px; }
+  .pitwall-root .pw-hero-title {
+    font-family:'Playfair Display',serif; font-weight:800;
+    line-height:0.95; letter-spacing:-0.03em; color:var(--pw-ink);
+  }
+  .pitwall-root .pw-hero-title .line1 {
+    display:block; font-size:clamp(48px,8vw,112px); line-height:1.1; overflow:hidden; padding-bottom:0.05em;
+  }
+  .pitwall-root .pw-hero-title .line1 span {
+    display:inline-block; animation: pw-maskRevealUp 1.1s cubic-bezier(.2,.9,.25,1) both 0.9s;
+  }
+  .pitwall-root .pw-hero-title .line2 {
+    display:block; font-size:clamp(48px,8vw,112px); font-style:italic; color:var(--pw-racing);
+    line-height:1.1; overflow:hidden; margin-top:-0.05em; padding-bottom:0.05em;
+  }
+  .pitwall-root .pw-hero-title .line2 span {
+    display:inline-block; animation: pw-maskRevealUp 1.1s cubic-bezier(.2,.9,.25,1) both 1.4s;
+  }
+  .pitwall-root .pw-title-underline {
+    position:absolute; left:0; bottom:0; height:5px; width:100%;
+    background:var(--pw-racing); transform:scaleX(0); transform-origin:left;
+    animation: pw-underlineDraw 1.2s cubic-bezier(.3,.9,.3,1) both 2.2s;
+  }
+  .pitwall-root .pw-hero-sub {
+    font-family:'JetBrains Mono',monospace; font-size:11px; letter-spacing:.18em;
+    text-transform:uppercase; color:var(--pw-ink-2); padding-top:18px;
+    border-top:1px solid var(--pw-ink);
+    display:flex; justify-content:space-between; align-items:center;
+    animation: pw-fadeUpSlow 1s ease both 2.8s; flex-wrap:wrap; gap:10px;
+  }
+  .pitwall-root .pw-live-badge {
+    display:inline-flex; align-items:center; gap:10px; padding:8px 14px;
+    background:var(--pw-racing); color:#fff; font-weight:700; letter-spacing:.2em;
+  }
+  .pitwall-root .pw-live-badge::before {
+    content:''; display:inline-block; width:7px; height:7px;
+    background:#fff; border-radius:50%; animation: pw-blink 1.6s ease infinite;
+  }
+
+  /* Race hero block */
+  .pitwall-root .pw-race-block {
+    background:var(--pw-carbon); color:#fff; padding:40px 44px 42px;
+    margin:0 0 0 0; position:relative; overflow:hidden;
+    border-top:5px solid var(--pw-racing);
+    animation: pw-fadeUpSlow 1.1s ease both 3.2s;
+  }
+  .pitwall-root .pw-race-block::before {
+    content:''; position:absolute; inset:0;
+    background: repeating-linear-gradient(135deg,rgba(255,255,255,0.022) 0 2px,transparent 2px 16px);
+    pointer-events:none; z-index:0;
+  }
+  .pitwall-root .pw-race-block::after {
+    content:''; position:absolute; top:0; right:0; width:240px; height:48px;
+    background: linear-gradient(45deg,#fff 25%,transparent 25%,transparent 75%,#fff 75%),
+                linear-gradient(45deg,#fff 25%,transparent 25%,transparent 75%,#fff 75%);
+    background-size:14px 14px; background-position:0 0,7px 7px; background-color:#000;
+    opacity:0.12; z-index:0;
+  }
+  .pitwall-root .pw-race-grid {
+    display:grid; grid-template-columns:1.3fr 1fr; gap:48px; position:relative; z-index:1;
+  }
+  .pitwall-root .pw-race-meta-row { display:flex; align-items:center; gap:14px; margin-bottom:16px; }
+  .pitwall-root .pw-race-round {
+    font-family:'JetBrains Mono',monospace; font-size:11px; font-weight:600;
+    letter-spacing:.22em; text-transform:uppercase; color:var(--pw-racing-h);
+    padding:7px 13px; border:1px solid var(--pw-racing); background:rgba(225,6,0,0.12);
+  }
+  .pitwall-root .pw-race-flag-big { font-size:32px; animation: pw-flagWave 2.8s ease-in-out infinite; }
+  .pitwall-root .pw-race-name {
+    font-family:'Playfair Display',serif; font-size:clamp(36px,5vw,68px); font-weight:700;
+    line-height:0.92; letter-spacing:-0.025em; color:#fff; margin-bottom:14px;
+  }
+  .pitwall-root .pw-race-name em { font-style:italic; color:var(--pw-racing-h); font-weight:500; }
+  .pitwall-root .pw-race-circuit { font-size:13px; color:rgba(255,255,255,0.68); margin-bottom:5px; }
+  .pitwall-root .pw-race-circuit strong { color:#fff; font-weight:500; }
+  .pitwall-root .pw-race-stats {
+    display:flex; gap:32px; margin-top:22px; padding-top:20px;
+    border-top:1px solid rgba(255,255,255,0.15);
+  }
+  .pitwall-root .pw-race-stat { display:flex; flex-direction:column; }
+  .pitwall-root .pw-race-stat-label {
+    font-family:'JetBrains Mono',monospace; font-size:9px; letter-spacing:.18em;
+    text-transform:uppercase; color:rgba(255,255,255,0.5); margin-bottom:6px;
+  }
+  .pitwall-root .pw-race-stat-val {
+    font-family:'JetBrains Mono',monospace; font-size:14px; font-weight:500; color:#fff;
+  }
+  .pitwall-root .pw-race-right { display:flex; flex-direction:column; justify-content:center; }
+  .pitwall-root .pw-cd-label {
+    font-family:'JetBrains Mono',monospace; font-size:10px; letter-spacing:.26em;
+    text-transform:uppercase; color:rgba(255,255,255,0.55); margin-bottom:18px;
+    display:flex; align-items:center; gap:10px;
+  }
+  .pitwall-root .pw-cd-label::before {
+    content:''; width:7px; height:7px; background:var(--pw-racing);
+    border-radius:50%; animation: pw-pulseDot 1.8s ease infinite;
+  }
+  .pitwall-root .pw-countdown { display:grid; grid-template-columns:repeat(4,1fr); gap:8px; }
+  .pitwall-root .pw-cd-cell {
+    background:var(--pw-carbon-3); padding:18px 6px 14px; text-align:center;
+    border:1px solid rgba(255,255,255,0.08);
+  }
+  .pitwall-root .pw-cd-num {
+    font-family:'JetBrains Mono',monospace; font-size:clamp(30px,3.6vw,44px);
+    font-weight:700; color:#fff; line-height:1; letter-spacing:-0.03em;
+    font-variant-numeric:tabular-nums; animation: pw-numCountUp 0.8s ease both 3.8s;
+  }
+  .pitwall-root .pw-cd-label-sub {
+    font-family:'JetBrains Mono',monospace; font-size:9px; letter-spacing:.22em;
+    text-transform:uppercase; color:rgba(255,255,255,0.55); margin-top:10px;
+  }
+
+  /* Calendar strip */
+  .pitwall-root .pw-cal-section { padding:44px 36px 0; animation: pw-fadeUpSlow 1s ease both 3.5s; }
+  .pitwall-root .pw-cal-head {
+    display:flex; align-items:baseline; justify-content:space-between; margin-bottom:18px;
+  }
+  .pitwall-root .pw-cal-title {
+    font-family:'Playfair Display',serif; font-size:26px; font-weight:500;
+    letter-spacing:-0.015em; color:var(--pw-ink);
+  }
+  .pitwall-root .pw-cal-title em { font-style:italic; color:var(--pw-racing); font-weight:700; }
+  .pitwall-root .pw-cal-meta {
+    font-family:'JetBrains Mono',monospace; font-size:10px; letter-spacing:.18em;
+    text-transform:uppercase; color:var(--pw-ink-3); font-weight:500;
+  }
+  .pitwall-root .pw-cal-strip-wrap {
+    position:relative; overflow:hidden;
+    border:2px solid var(--pw-ink); background:var(--pw-paper-2);
+  }
+  .pitwall-root .pw-cal-progress {
+    position:absolute; top:0; left:0; right:0; height:3px;
+    background:rgba(0,0,0,0.08); z-index:3;
+  }
+  .pitwall-root .pw-cal-progress-fill {
+    height:100%; background:var(--pw-racing);
+    transform:scaleX(0); transform-origin:left;
+    animation: pw-barGrow 1.6s cubic-bezier(.3,.9,.3,1) both 4.2s;
+  }
+  .pitwall-root .pw-cal-strip {
+    display:grid; grid-auto-flow:column; grid-auto-columns:minmax(128px,1fr);
+    overflow-x:auto; scrollbar-width:thin;
+  }
+  .pitwall-root .pw-cal-strip::-webkit-scrollbar { height:4px; }
+  .pitwall-root .pw-cal-strip::-webkit-scrollbar-thumb { background:var(--pw-ink); }
+  .pitwall-root .pw-cal-round {
+    padding:18px 14px 16px; border-right:1px solid var(--pw-rule);
+    background:var(--pw-paper); transition:background 0.25s;
+    min-height:144px; display:flex; flex-direction:column; cursor:default;
+  }
+  .pitwall-root .pw-cal-round:hover { background:var(--pw-paper-3); }
+  .pitwall-root .pw-cal-round:last-child { border-right:none; }
+  .pitwall-root .pw-cal-round.done { background:var(--pw-paper-2); }
+  .pitwall-root .pw-cal-round.next { background:var(--pw-carbon); color:#fff; }
+  .pitwall-root .pw-cal-round.next .pw-cal-flag-name { color:#fff; }
+  .pitwall-root .pw-cal-round.next .pw-cal-date { color:rgba(255,255,255,0.75); }
+  .pitwall-root .pw-cal-round.next .pw-cal-country { color:rgba(255,255,255,0.55); }
+  .pitwall-root .pw-cal-rnum {
+    font-family:'JetBrains Mono',monospace; font-size:10px; letter-spacing:.14em;
+    color:var(--pw-ink-3); margin-bottom:10px; font-weight:600;
+    display:flex; align-items:center; justify-content:space-between;
+  }
+  .pitwall-root .pw-cal-round.next .pw-cal-rnum { color:var(--pw-racing-h); }
+  .pitwall-root .pw-cal-dot {
+    width:8px; height:8px; border-radius:50%; background:var(--pw-gold); display:inline-block;
+  }
+  .pitwall-root .pw-cal-round:not(.done):not(.next) .pw-cal-dot { display:none; }
+  .pitwall-root .pw-cal-round.next .pw-cal-dot { background:var(--pw-racing); animation: pw-pulseDot 1.6s ease infinite; }
+  .pitwall-root .pw-cal-flag-emoji { font-size:22px; line-height:1; margin-bottom:7px; }
+  .pitwall-root .pw-cal-country {
+    font-family:'JetBrains Mono',monospace; font-size:9px; color:var(--pw-ink-3);
+    letter-spacing:.14em; text-transform:uppercase; margin-bottom:3px; font-weight:500;
+  }
+  .pitwall-root .pw-cal-flag-name {
+    font-family:'Playfair Display',serif; font-size:16px; font-weight:500;
+    color:var(--pw-ink); letter-spacing:-.01em; line-height:1.1; margin-bottom:auto;
+  }
+  .pitwall-root .pw-cal-date {
+    font-family:'JetBrains Mono',monospace; font-size:11px; color:var(--pw-ink-2);
+    letter-spacing:.04em; margin-top:12px; font-weight:500;
+  }
+  .pitwall-root .pw-cal-winner {
+    font-family:'JetBrains Mono',monospace; font-size:10px; color:var(--pw-gold);
+    margin-top:5px; font-weight:600; letter-spacing:.02em;
+    display:flex; align-items:center; gap:5px;
+  }
+  .pitwall-root .pw-cal-winner::before {
+    content:''; display:inline-block; width:9px; height:9px; background:var(--pw-gold);
+    clip-path:polygon(50% 0%,61% 35%,98% 35%,68% 57%,79% 91%,50% 70%,21% 91%,32% 57%,2% 35%,39% 35%);
+  }
+
+  /* Main grid */
+  .pitwall-root .pw-main-section { padding:44px 36px 0; }
+  .pitwall-root .pw-main-grid {
+    display:grid; grid-template-columns:1.1fr 1fr 1fr;
+    border:2px solid var(--pw-ink); background:var(--pw-paper);
+  }
+  .pitwall-root .pw-col { border-right:1px solid var(--pw-rule); display:flex; flex-direction:column; }
+  .pitwall-root .pw-col:last-child { border-right:none; }
+  .pitwall-root .pw-col-head {
+    padding:20px 22px 18px; border-bottom:2px solid var(--pw-ink);
+    background:var(--pw-paper); position:sticky; top:0; z-index:5;
+  }
+  .pitwall-root .pw-col-num {
+    font-family:'JetBrains Mono',monospace; font-size:9px; color:var(--pw-ink-3);
+    letter-spacing:.18em; margin-bottom:6px; font-weight:500;
+  }
+  .pitwall-root .pw-col-name {
+    font-family:'Playfair Display',serif; font-size:22px; font-weight:700;
+    letter-spacing:-0.015em; color:var(--pw-ink); line-height:1;
+  }
+  .pitwall-root .pw-col-name em { font-style:italic; color:var(--pw-racing); font-weight:500; }
+  .pitwall-root .pw-col-sub {
+    font-family:'JetBrains Mono',monospace; font-size:9px; letter-spacing:.16em;
+    text-transform:uppercase; color:var(--pw-ink-3); margin-top:8px;
+  }
+
+  /* Driver rows */
+  .pitwall-root .pw-driver-row {
+    display:grid; grid-template-columns:30px 1fr auto; align-items:center;
+    gap:12px; padding:12px 22px; border-bottom:1px solid var(--pw-rule);
+    position:relative; transition:background 0.2s,transform 0.2s;
+    opacity:0; animation: pw-rowSlide 0.6s cubic-bezier(.25,.9,.3,1) both;
+  }
+  .pitwall-root .pw-driver-row::before {
+    content:''; position:absolute; left:0; top:0; bottom:0;
+    width:4px; background:var(--pw-team-color,var(--pw-ink-3));
+  }
+  .pitwall-root .pw-driver-row:hover { background:var(--pw-paper-2); transform:translateX(3px); }
+  .pitwall-root .pw-driver-row.leader {
+    background:linear-gradient(90deg,rgba(212,160,23,0.12) 0%,transparent 60%);
+  }
+  .pitwall-root .pw-driver-pos {
+    font-family:'JetBrains Mono',monospace; font-size:12px;
+    font-weight:700; color:var(--pw-ink-2); font-variant-numeric:tabular-nums;
+  }
+  .pitwall-root .pw-driver-info { display:flex; flex-direction:column; }
+  .pitwall-root .pw-driver-line { display:flex; align-items:center; gap:7px; }
+  .pitwall-root .pw-driver-name {
+    font-family:'Playfair Display',serif; font-size:15px; font-weight:500;
+    color:var(--pw-ink); letter-spacing:-0.01em;
+  }
+  .pitwall-root .pw-driver-code {
+    font-family:'JetBrains Mono',monospace; font-size:9px; font-weight:700;
+    color:#fff; background:var(--pw-team-color,var(--pw-ink-3));
+    padding:2px 5px; letter-spacing:.06em;
+  }
+  .pitwall-root .pw-driver-team { font-size:10px; color:var(--pw-ink-3); margin-top:2px; }
+  .pitwall-root .pw-driver-gap {
+    color:var(--pw-ink-2); font-family:'JetBrains Mono',monospace; font-size:10px; font-weight:500;
+  }
+  .pitwall-root .pw-pts-wrap { text-align:right; }
+  .pitwall-root .pw-pts {
+    font-family:'JetBrains Mono',monospace; font-size:18px; font-weight:700;
+    color:var(--pw-ink); font-variant-numeric:tabular-nums; line-height:1;
+  }
+  .pitwall-root .pw-pts-sub {
+    font-family:'JetBrains Mono',monospace; font-size:8px; color:var(--pw-ink-3);
+    letter-spacing:.12em; text-transform:uppercase; margin-top:2px;
+  }
+
+  /* Constructor rows */
+  .pitwall-root .pw-con-row {
+    padding:14px 22px; border-bottom:1px solid var(--pw-rule);
+    position:relative; transition:background 0.2s;
+    opacity:0; animation: pw-rowSlide 0.6s cubic-bezier(.25,.9,.3,1) both;
+  }
+  .pitwall-root .pw-con-row:hover { background:var(--pw-paper-2); }
+  .pitwall-root .pw-con-row::before {
+    content:''; position:absolute; left:0; top:0; bottom:0;
+    width:4px; background:var(--pw-team-color);
+  }
+  .pitwall-root .pw-con-top {
+    display:grid; grid-template-columns:24px 1fr auto; align-items:center;
+    gap:12px; margin-bottom:8px;
+  }
+  .pitwall-root .pw-con-pos { font-family:'JetBrains Mono',monospace; font-size:11px; font-weight:700; color:var(--pw-ink-2); font-variant-numeric:tabular-nums; }
+  .pitwall-root .pw-con-name { font-family:'Playfair Display',serif; font-size:14px; font-weight:500; color:var(--pw-ink); letter-spacing:-0.01em; }
+  .pitwall-root .pw-con-engine { font-size:10px; color:var(--pw-ink-3); margin-top:1px; }
+  .pitwall-root .pw-con-pts { font-family:'JetBrains Mono',monospace; font-size:16px; font-weight:700; color:var(--pw-ink); font-variant-numeric:tabular-nums; }
+  .pitwall-root .pw-con-bar { height:4px; background:var(--pw-paper-3); position:relative; overflow:hidden; }
+  .pitwall-root .pw-con-bar-fill {
+    height:100%; background:var(--pw-team-color);
+    transform:scaleX(0); transform-origin:left;
+    animation: pw-barGrow 1.4s cubic-bezier(.3,.9,.3,1) both;
+  }
+
+  /* Paddock intel: podium + news */
+  .pitwall-root .pw-podium-block { padding:20px 22px; border-bottom:1px solid var(--pw-rule); }
+  .pitwall-root .pw-podium-head {
+    font-family:'JetBrains Mono',monospace; font-size:10px; letter-spacing:.16em;
+    text-transform:uppercase; color:var(--pw-ink-3); margin-bottom:12px; font-weight:500;
+  }
+  .pitwall-root .pw-podium-list { display:flex; flex-direction:column; gap:5px; }
+  .pitwall-root .pw-pod-row {
+    display:grid; grid-template-columns:30px 1fr auto; align-items:center;
+    gap:10px; padding:9px 10px; transition:transform 0.2s;
+  }
+  .pitwall-root .pw-pod-row:hover { transform:translateX(3px); }
+  .pitwall-root .pw-pod-row.p1 { background:linear-gradient(90deg,rgba(212,160,23,0.15),transparent); }
+  .pitwall-root .pw-pod-row.p2 { background:linear-gradient(90deg,rgba(160,160,160,0.12),transparent); }
+  .pitwall-root .pw-pod-row.p3 { background:linear-gradient(90deg,rgba(176,108,48,0.12),transparent); }
+  .pitwall-root .pw-pod-badge {
+    font-family:'JetBrains Mono',monospace; font-size:10px; font-weight:700;
+    text-align:center; padding:5px 0; color:#fff; letter-spacing:.04em;
+  }
+  .pitwall-root .pw-pod-row.p1 .pw-pod-badge { background:#d4a017; }
+  .pitwall-root .pw-pod-row.p2 .pw-pod-badge { background:#a0a0a0; }
+  .pitwall-root .pw-pod-row.p3 .pw-pod-badge { background:#b06c30; }
+  .pitwall-root .pw-pod-driver-name { font-family:'Playfair Display',serif; font-size:14px; font-weight:500; color:var(--pw-ink); letter-spacing:-0.01em; line-height:1; }
+  .pitwall-root .pw-pod-driver-team { font-size:10px; color:var(--pw-ink-3); margin-top:2px; }
+  .pitwall-root .pw-pod-time { font-family:'JetBrains Mono',monospace; font-size:10px; color:var(--pw-ink-2); font-weight:500; }
+
+  /* News */
+  .pitwall-root .pw-news-item {
+    padding:14px 22px; border-bottom:1px solid var(--pw-rule);
+    position:relative; transition:background 0.2s,padding-left 0.2s;
+  }
+  .pitwall-root .pw-news-item::before { content:''; position:absolute; left:0; top:0; bottom:0; width:0; background:var(--pw-racing); transition:width 0.25s; }
+  .pitwall-root .pw-news-item:hover { background:var(--pw-paper-2); padding-left:26px; }
+  .pitwall-root .pw-news-item:hover::before { width:4px; }
+  .pitwall-root .pw-news-meta { display:flex; align-items:center; justify-content:space-between; margin-bottom:7px; }
+  .pitwall-root .pw-news-kicker {
+    font-family:'JetBrains Mono',monospace; font-size:8px; letter-spacing:.18em;
+    text-transform:uppercase; padding:2px 6px; background:var(--pw-racing); color:#fff; font-weight:600;
+  }
+  .pitwall-root .pw-news-num { font-family:'JetBrains Mono',monospace; font-size:9px; color:var(--pw-ink-3); font-weight:500; }
+  .pitwall-root .pw-news-headline {
+    font-family:'Playfair Display',serif; font-size:14px; font-weight:500;
+    line-height:1.35; color:var(--pw-ink); letter-spacing:-0.01em; margin-bottom:5px;
+  }
+  .pitwall-root .pw-news-body { font-size:11px; line-height:1.6; color:var(--pw-ink-2); }
+
+  /* Stats ribbon */
+  .pitwall-root .pw-stats-section { padding:36px 36px 0; }
+  .pitwall-root .pw-stats-grid {
+    display:grid; grid-template-columns:repeat(4,1fr);
+    border:2px solid var(--pw-ink); background:var(--pw-carbon);
+  }
+  .pitwall-root .pw-stat {
+    padding:26px 22px 22px; border-right:1px solid rgba(255,255,255,0.1);
+    color:#fff; position:relative; overflow:hidden; transition:background 0.3s;
+  }
+  .pitwall-root .pw-stat:last-child { border-right:none; }
+  .pitwall-root .pw-stat:hover { background:var(--pw-carbon-2); }
+  .pitwall-root .pw-stat::after { content:''; position:absolute; bottom:0; left:0; height:3px; width:0; background:var(--pw-racing); transition:width 0.5s ease; }
+  .pitwall-root .pw-stat:hover::after { width:100%; }
+  .pitwall-root .pw-stat-label { font-family:'JetBrains Mono',monospace; font-size:9px; letter-spacing:.22em; text-transform:uppercase; color:rgba(255,255,255,0.55); margin-bottom:12px; }
+  .pitwall-root .pw-stat-big { font-family:'Playfair Display',serif; font-size:clamp(26px,2.8vw,36px); font-weight:700; color:#fff; line-height:1; letter-spacing:-0.02em; margin-bottom:8px; }
+  .pitwall-root .pw-stat-big em { font-style:italic; color:var(--pw-racing-h); font-weight:500; }
+  .pitwall-root .pw-stat-sub { font-size:11px; color:rgba(255,255,255,0.58); }
+
+  /* Footer */
+  .pitwall-root .pw-footer-wrap { padding:28px 36px 36px; }
+  .pitwall-root .pw-footer { border-top:1px solid var(--pw-ink); padding-top:20px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; }
+  .pitwall-root .pw-f-note { font-family:'JetBrains Mono',monospace; font-size:9px; color:var(--pw-ink-3); letter-spacing:.18em; text-transform:uppercase; }
+  .pitwall-root .pw-f-dot { display:inline-block; width:4px; height:4px; background:var(--pw-racing); vertical-align:middle; margin:0 8px; border-radius:50%; position:relative; top:-2px; }
+  .pitwall-root .pw-f-brand { font-family:'Playfair Display',serif; font-size:14px; font-style:italic; color:var(--pw-ink-2); }
+  .pitwall-root .pw-f-brand em { color:var(--pw-racing); font-weight:500; }
+
+  /* Loading skeleton for pitwall */
+  .pitwall-root .pw-skel { background:var(--pw-paper-3); border-radius:3px; animation:skeletonPulse 1.4s ease infinite; }
+
+  /* Responsive */
+  @media (max-width:980px) {
+    .pitwall-root .pw-hero { padding:28px 20px 22px; }
+    .pitwall-root .pw-hero-top { flex-direction:column; gap:14px; }
+    .pitwall-root .pw-brand-right { text-align:left; }
+    .pitwall-root .pw-race-block { padding:28px 20px 30px; }
+    .pitwall-root .pw-race-grid { grid-template-columns:1fr; gap:28px; }
+    .pitwall-root .pw-cal-section, .pitwall-root .pw-main-section, .pitwall-root .pw-stats-section, .pitwall-root .pw-footer-wrap { padding-left:20px; padding-right:20px; }
+    .pitwall-root .pw-main-grid { grid-template-columns:1fr; }
+    .pitwall-root .pw-col { border-right:none; border-bottom:1px solid var(--pw-rule); }
+    .pitwall-root .pw-col:last-child { border-bottom:none; }
+    .pitwall-root .pw-col-head { position:relative; top:auto; }
+    .pitwall-root .pw-stats-grid { grid-template-columns:1fr 1fr; }
+    .pitwall-root .pw-stat:nth-child(2) { border-right:none; }
+    .pitwall-root .pw-stat:nth-child(3),.pitwall-root .pw-stat:nth-child(4) { border-top:1px solid rgba(255,255,255,0.1); }
+  }
+  @media (max-width:540px) {
+    .pitwall-root .pw-cd-num { font-size:28px; }
+    .pitwall-root .pw-countdown { gap:5px; }
+    .pitwall-root .pw-cd-cell { padding:14px 4px 10px; }
+    .pitwall-root .pw-driver-name { font-size:13px; }
+    .pitwall-root .pw-pts { font-size:16px; }
+  }
+
+  /* ── JSX component class names (matched to PitWallSection render) ── */
+  .pitwall-root .pw-ticker-label { background:var(--pw-racing); color:#fff; font-family:'JetBrains Mono',monospace; font-size:9px; font-weight:700; letter-spacing:.2em; padding:0 10px; display:flex; align-items:center; flex-shrink:0; }
+  .pitwall-root .pw-ticker-item { display:inline-flex; align-items:center; gap:8px; padding:0 18px; }
+  .pitwall-root .pw-ticker-sym { font-family:'JetBrains Mono',monospace; font-size:9px; font-weight:700; letter-spacing:.2em; color:var(--pw-gold); }
+  .pitwall-root .pw-ticker-val { font-family:'JetBrains Mono',monospace; font-size:10px; font-weight:600; color:#fff; }
+  .pitwall-root .pw-ticker-pts { font-family:'JetBrains Mono',monospace; font-size:9px; color:rgba(255,255,255,.6); }
+  .pitwall-root .pw-ticker-sep { color:rgba(255,255,255,.2); font-size:8px; padding:0 6px; }
+
+  .pitwall-root .pw-hero-inner { padding:44px 36px 36px; position:relative; z-index:1; }
+  .pitwall-root .pw-hero-meta { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px; margin-bottom:20px; }
+  .pitwall-root .pw-edition { font-family:'JetBrains Mono',monospace; font-size:9px; letter-spacing:.24em; color:var(--pw-ink-3); text-transform:uppercase; }
+  .pitwall-root .pw-hero-updated { display:flex; align-items:center; gap:6px; font-family:'JetBrains Mono',monospace; font-size:10px; color:var(--pw-ink-3); margin-top:12px; }
+  .pitwall-root .pw-live-dot { width:6px; height:6px; border-radius:50%; background:var(--pw-racing); display:inline-block; animation:pw-pulseDot 1.4s ease infinite; flex-shrink:0; }
+
+  .pitwall-root .pw-race-inner { display:grid; grid-template-columns:1fr 1fr; gap:32px; padding:32px 36px; background:var(--pw-carbon); color:#fff; }
+  .pitwall-root .pw-race-left { display:flex; flex-direction:column; justify-content:center; gap:6px; }
+  .pitwall-root .pw-race-right { display:flex; flex-direction:column; justify-content:center; gap:16px; }
+  .pitwall-root .pw-race-tag { font-family:'JetBrains Mono',monospace; font-size:9px; letter-spacing:.24em; color:var(--pw-racing); text-transform:uppercase; margin-bottom:4px; }
+  .pitwall-root .pw-race-flag { font-size:40px; line-height:1; animation:pw-flagWave 2.8s ease-in-out infinite; }
+  .pitwall-root .pw-race-date { font-size:13px; color:rgba(255,255,255,.7); }
+  .pitwall-root .pw-countdown-label { font-family:'JetBrains Mono',monospace; font-size:9px; letter-spacing:.24em; color:rgba(255,255,255,.5); text-transform:uppercase; margin-bottom:8px; }
+  .pitwall-root .pw-cd-unit { display:flex; flex-direction:column; align-items:center; background:rgba(255,255,255,.07); border:1px solid rgba(255,255,255,.12); border-radius:6px; padding:12px 8px 8px; min-width:52px; }
+  .pitwall-root .pw-cd-lbl { font-family:'JetBrains Mono',monospace; font-size:8px; letter-spacing:.18em; color:rgba(255,255,255,.45); margin-top:4px; }
+  .pitwall-root .pw-season-progress { display:flex; flex-direction:column; gap:4px; }
+  .pitwall-root .pw-sp-label { font-family:'JetBrains Mono',monospace; font-size:9px; letter-spacing:.2em; color:rgba(255,255,255,.5); }
+  .pitwall-root .pw-sp-bar { height:4px; background:rgba(255,255,255,.15); border-radius:2px; overflow:hidden; }
+  .pitwall-root .pw-sp-fill { height:100%; background:var(--pw-racing); border-radius:2px; transition:width 1s ease; }
+  .pitwall-root .pw-sp-text { font-family:'JetBrains Mono',monospace; font-size:9px; color:rgba(255,255,255,.4); }
+
+  .pitwall-root .pw-cal-section { padding:36px 36px 0; }
+  .pitwall-root .pw-cal-header { display:flex; align-items:center; justify-content:space-between; margin-bottom:14px; }
+  .pitwall-root .pw-cal-done-tick { font-family:'JetBrains Mono',monospace; font-size:9px; color:var(--pw-ink-3); margin-top:4px; }
+  .pitwall-root .pw-cal-next-badge { font-family:'JetBrains Mono',monospace; font-size:8px; font-weight:700; letter-spacing:.2em; color:var(--pw-racing); text-transform:uppercase; margin-top:4px; animation:pw-blink 1.2s step-end infinite; }
+
+  .pitwall-root .pw-section-label { font-family:'JetBrains Mono',monospace; font-size:9px; letter-spacing:.24em; text-transform:uppercase; color:var(--pw-ink-3); margin-bottom:14px; padding-bottom:8px; border-bottom:1px solid var(--pw-rule); }
+
+  .pitwall-root .pw-main-grid { display:grid; grid-template-columns:1fr 1.5fr 1fr; gap:0; padding:36px 36px 0; border-top:2px solid var(--pw-ink); margin-top:32px; }
+  .pitwall-root .pw-col-left { padding-right:28px; }
+  .pitwall-root .pw-col-center { padding:0 28px; }
+  .pitwall-root .pw-col-right { padding-left:28px; }
+
+  .pitwall-root .pw-last-race-name { font-family:'Playfair Display',serif; font-size:18px; font-weight:700; color:var(--pw-ink); margin-bottom:4px; }
+  .pitwall-root .pw-last-race-date { font-family:'JetBrains Mono',monospace; font-size:10px; color:var(--pw-ink-3); margin-bottom:16px; }
+  .pitwall-root .pw-skeleton { background:var(--pw-paper-3); border-radius:4px; animation:pw-pulseDot 1.4s ease infinite; opacity:.7; }
+  .pitwall-root .pw-no-data { font-family:'JetBrains Mono',monospace; font-size:10px; color:var(--pw-ink-3); padding:16px 0; }
+
+  .pitwall-root .pw-podium { display:flex; flex-direction:column; gap:6px; margin-top:4px; }
+  .pitwall-root .pw-podium-row { display:flex; align-items:center; gap:10px; padding:10px 12px; background:var(--pw-paper-2); border-radius:4px; border-left:3px solid var(--team-color,var(--pw-racing)); transition:transform .2s; }
+  .pitwall-root .pw-podium-row:hover { transform:translateX(3px); }
+  .pitwall-root .pw-podium-medal { font-size:18px; flex-shrink:0; }
+  .pitwall-root .pw-podium-info { flex:1; }
+  .pitwall-root .pw-podium-driver { font-family:'Playfair Display',serif; font-size:13px; font-weight:600; color:var(--pw-ink); }
+  .pitwall-root .pw-podium-team { font-size:10px; color:var(--pw-ink-3); margin-top:2px; }
+  .pitwall-root .pw-podium-time { font-family:'JetBrains Mono',monospace; font-size:10px; color:var(--pw-ink-2); }
+
+  .pitwall-root .pw-news-list { display:flex; flex-direction:column; gap:0; }
+  .pitwall-root .pw-news-item { display:flex; align-items:flex-start; gap:10px; padding:12px 0; border-bottom:1px solid var(--pw-rule); text-decoration:none; color:inherit; transition:background .2s; }
+  .pitwall-root .pw-news-item:last-child { border-bottom:none; }
+  .pitwall-root .pw-news-item:hover { background:var(--pw-paper-2); margin:0 -8px; padding:12px 8px; border-radius:4px; }
+  .pitwall-root .pw-news-thumb { width:60px; height:44px; object-fit:cover; border-radius:3px; flex-shrink:0; }
+  .pitwall-root .pw-news-body { flex:1; }
+  .pitwall-root .pw-news-title { font-family:'Playfair Display',serif; font-size:13px; font-weight:600; color:var(--pw-ink); line-height:1.4; margin-bottom:4px; }
+  .pitwall-root .pw-news-date { font-family:'JetBrains Mono',monospace; font-size:9px; color:var(--pw-ink-3); }
+
+  .pitwall-root .pw-standings-table { width:100%; border-collapse:collapse; }
+  .pitwall-root .pw-standings-table th { font-family:'JetBrains Mono',monospace; font-size:8px; letter-spacing:.2em; color:var(--pw-ink-3); text-transform:uppercase; padding:6px 4px; border-bottom:2px solid var(--pw-rule); text-align:left; }
+  .pitwall-root .pw-standings-table td { padding:8px 4px; border-bottom:1px solid var(--pw-rule); vertical-align:middle; }
+  .pitwall-root .pw-driver-row { transition:background .15s; }
+  .pitwall-root .pw-driver-row:hover { background:var(--pw-paper-2); }
+  .pitwall-root .pw-pos { font-family:'JetBrains Mono',monospace; font-size:11px; font-weight:700; color:var(--pw-ink-2); width:28px; }
+  .pitwall-root .pw-driver-cell { display:flex; align-items:center; gap:8px; }
+  .pitwall-root .pw-team-stripe { width:3px; height:28px; border-radius:2px; flex-shrink:0; }
+  .pitwall-root .pw-driver-code { font-family:'JetBrains Mono',monospace; font-size:11px; font-weight:700; color:var(--pw-ink); min-width:32px; }
+  .pitwall-root .pw-driver-name { font-family:'Playfair Display',serif; font-size:13px; color:var(--pw-ink); }
+  .pitwall-root .pw-pts { font-family:'JetBrains Mono',monospace; font-size:13px; font-weight:700; color:var(--pw-ink); text-align:right; }
+  .pitwall-root .pw-gap { font-family:'JetBrains Mono',monospace; font-size:10px; color:var(--pw-ink-3); text-align:right; white-space:nowrap; }
+
+  .pitwall-root .pw-ctor-list { display:flex; flex-direction:column; gap:12px; }
+  .pitwall-root .pw-ctor-row { display:flex; flex-direction:column; gap:5px; }
+  .pitwall-root .pw-ctor-header { display:flex; align-items:center; gap:8px; }
+  .pitwall-root .pw-ctor-pos { font-family:'JetBrains Mono',monospace; font-size:10px; font-weight:700; color:var(--pw-ink-3); min-width:20px; }
+  .pitwall-root .pw-ctor-name { font-family:'Playfair Display',serif; font-size:14px; font-weight:500; color:var(--pw-ink); flex:1; }
+  .pitwall-root .pw-ctor-pts { font-family:'JetBrains Mono',monospace; font-size:12px; font-weight:700; color:var(--pw-ink); }
+  .pitwall-root .pw-ctor-bar-bg { height:4px; background:var(--pw-paper-3); border-radius:2px; overflow:hidden; }
+  .pitwall-root .pw-ctor-bar-fill { height:100%; border-radius:2px; transition:width 1.2s ease; }
+
+  .pitwall-root .pw-stats-ribbon { display:flex; flex-wrap:wrap; background:var(--pw-carbon); margin-top:32px; border-top:1px solid rgba(255,255,255,.08); }
+  .pitwall-root .pw-stat-item { flex:1; min-width:140px; padding:20px 24px; border-right:1px solid rgba(255,255,255,.08); }
+  .pitwall-root .pw-stat-item:last-child { border-right:none; }
+  .pitwall-root .pw-stat-label { font-family:'JetBrains Mono',monospace; font-size:8px; letter-spacing:.22em; text-transform:uppercase; color:rgba(255,255,255,.45); margin-bottom:8px; }
+  .pitwall-root .pw-stat-value { font-family:'Playfair Display',serif; font-size:clamp(18px,2vw,26px); font-weight:700; color:#fff; line-height:1.1; }
+
+  .pitwall-root .pw-footer { background:var(--pw-paper); border-top:2px solid var(--pw-ink); padding:24px 36px; }
+  .pitwall-root .pw-footer-inner { display:flex; flex-direction:column; gap:4px; }
+  .pitwall-root .pw-footer-brand { font-family:'Playfair Display',serif; font-size:18px; font-weight:700; font-style:italic; color:var(--pw-ink); }
+  .pitwall-root .pw-footer-sub { font-family:'JetBrains Mono',monospace; font-size:10px; color:var(--pw-ink-3); letter-spacing:.14em; }
+  .pitwall-root .pw-footer-time { font-family:'JetBrains Mono',monospace; font-size:9px; color:var(--pw-ink-3); }
+
+  @media (max-width:900px) {
+    .pitwall-root .pw-race-inner { grid-template-columns:1fr; gap:20px; }
+    .pitwall-root .pw-main-grid { grid-template-columns:1fr; padding:24px 20px 0; }
+    .pitwall-root .pw-col-left,.pitwall-root .pw-col-center,.pitwall-root .pw-col-right { padding:0 0 24px; border-right:none; border-bottom:1px solid var(--pw-rule); }
+    .pitwall-root .pw-col-right { border-bottom:none; }
+    .pitwall-root .pw-hero-inner { padding:28px 20px 24px; }
+    .pitwall-root .pw-cal-section,.pitwall-root .pw-footer { padding-left:20px; padding-right:20px; }
+    .pitwall-root .pw-stats-ribbon { flex-direction:column; }
+    .pitwall-root .pw-stat-item { border-right:none; border-bottom:1px solid rgba(255,255,255,.08); }
+  }
 `;
 
 
@@ -1888,7 +2522,7 @@ function FeaturedRaceCard() {
     tick();
     const id = setInterval(tick, 1000);
     return () => clearInterval(id);
-  }, []);
+  }, [nextRace.date]);
 
   const pad = n => String(n).padStart(2, "0");
   const raceDate = new Date(nextRace.date).toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "long" });
@@ -1925,11 +2559,11 @@ function RatingBar({ label, value }) {
 }
 
 
-const DriverCard = memo(function DriverCard({ driver }) {
+const DriverCard = memo(function DriverCard({ driver, onProfile }) {
   const [expanded, setExpanded] = useState(false);
   const cardRef = useRef(null);
 
-  const handleMouseMove = (e) => {
+  const handleMouseMove = useCallback((e) => {
     const card = cardRef.current;
     if (!card) return;
     const rect = card.getBoundingClientRect();
@@ -1941,13 +2575,13 @@ const DriverCard = memo(function DriverCard({ driver }) {
     const rotY = ((x - cx) / cx) * 6;
     card.style.transform = `perspective(800px) rotateX(${rotX}deg) rotateY(${rotY}deg) translateY(-4px)`;
     card.style.boxShadow = `0 20px 60px rgba(0,0,0,0.8), ${rotY * -1}px ${rotX}px 30px rgba(225,6,0,0.1)`;
-  };
-  const handleMouseLeave = () => {
+  }, []);
+  const handleMouseLeave = useCallback(() => {
     const card = cardRef.current;
     if (!card) return;
     card.style.transform = "perspective(800px) rotateX(0deg) rotateY(0deg) translateY(0)";
     card.style.boxShadow = "";
-  };
+  }, []);
 
   return (
     <div className="driver-card" style={{ borderTop: `3px solid ${driver.teamColor}` }} ref={cardRef} onMouseMove={handleMouseMove} onMouseLeave={handleMouseLeave}>
@@ -1978,10 +2612,18 @@ const DriverCard = memo(function DriverCard({ driver }) {
             <div style={{ fontSize: 10, color: "var(--text3)", marginTop: 8 }}>Active: {driver.seasons}</div>
           </>
         )}
-        <button className="expand-btn" onClick={() => setExpanded(!expanded)}>
-          <span className={`expand-btn-arrow${expanded ? " open" : ""}`}>▼</span>
-          {expanded ? "Show Less" : "Ratings & Media"}
-        </button>
+        <div style={{ display: "flex", gap: 8, marginTop: 4 }}>
+          <button className="expand-btn" style={{ flex: 1 }} onClick={() => setExpanded(!expanded)}>
+            <span className={`expand-btn-arrow${expanded ? " open" : ""}`}>▼</span>
+            {expanded ? "Show Less" : "Ratings & Media"}
+          </button>
+          {onProfile && (
+            <button className="expand-btn" style={{ flex: "none", paddingLeft: 12, paddingRight: 12, color: driver.teamColor, borderColor: driver.teamColor + "44" }}
+              onClick={() => onProfile(driver)}>
+              Profile →
+            </button>
+          )}
+        </div>
       </div>
     </div>
   );
@@ -2126,7 +2768,7 @@ function PointsSystem() {
   );
 }
 
-function DriversSection() {
+function DriversSection({ onProfile }) {
   const [search, setSearch] = useState("");
   const [filter, setFilter] = useState("All");
   const [showDropped, setShowDropped] = useState(false);
@@ -2158,7 +2800,7 @@ function DriversSection() {
         ))}
       </div>
       <div className="card-grid">
-        {filtered.map(d => <DriverCard key={d.id} driver={d} />)}
+        {filtered.map(d => <DriverCard key={d.id} driver={d} onProfile={onProfile} />)}
       </div>
       {filtered.length === 0 && <EmptyState icon="🏎️" title="NO DRIVERS FOUND" sub={`No drivers match "${search || filter}" — try clearing your search or filter.`} />}
     </div>
@@ -2222,8 +2864,8 @@ function HistorySection() {
               <strong style={{ color: "var(--text)", fontSize: 14 }}>{era.title}</strong>
               <p style={{ marginTop: 6 }}>{era.context}</p>
               <div style={{ marginTop: 10 }}>
-                {era.changes.map((c, i) => (
-                  <div className="timeline-change" key={i}>
+                {era.changes.map((c) => (
+                  <div className="timeline-change" key={`${c.team}-${c.out}`}>
                     <div style={{ marginBottom: 5, fontWeight: 700, color: "var(--text)", fontSize: 12 }}>{c.team}</div>
                     <span className="change-tag tag-out">OUT: {c.out}</span>
                     <span className="change-tag tag-in">IN: {c.in}</span>
@@ -2289,6 +2931,42 @@ async function jolpicaGet(path) {
   return res.json();
 }
 
+// Jolpica silently caps `limit` at 100 result rows per response, regardless of
+// what the caller asks for. At ~22 rows per race that's only ~4.5 races per
+// page — past about 5 completed races the most recent rounds silently fall
+// off the first page. This helper paginates by offset until MRData.total is
+// satisfied and merges races that span pages (the last race on a page often
+// has its result rows split across two responses).
+async function fetchAllSeasonResults(year) {
+  const byRound = new Map();
+  let offset = 0;
+  const PAGE = 100;
+  const MAX_PAGES = 8; // safety cap — 8 * 100 = 800 rows ≈ 36 races
+  for (let page = 0; page < MAX_PAGES; page++) {
+    let data;
+    try {
+      data = await jolpicaGet(`/${year}/results.json?limit=${PAGE}&offset=${offset}`);
+    } catch {
+      break; // graceful — return whatever we already merged
+    }
+    const mr = data?.MRData;
+    const races = mr?.RaceTable?.Races || [];
+    const total = parseInt(mr?.total || "0", 10);
+    races.forEach(r => {
+      const round = parseInt(r.round, 10);
+      const existing = byRound.get(round);
+      if (existing) {
+        existing.Results = [...(existing.Results || []), ...(r.Results || [])];
+      } else {
+        byRound.set(round, { ...r, Results: [...(r.Results || [])] });
+      }
+    });
+    offset += PAGE;
+    if (offset >= total) break;
+  }
+  return Array.from(byRound.values()).sort((a, b) => parseInt(a.round, 10) - parseInt(b.round, 10));
+}
+
 function ergastColor(constructorId) {
   const MAP = {
     red_bull: "#3671C6", ferrari: "#E8002D", mercedes: "#27F4D2",
@@ -2299,6 +2977,8 @@ function ergastColor(constructorId) {
   return MAP[constructorId] || "#aaa";
 }
 
+const thStyleDark = { background: "var(--bg3)", color: "#e10600", padding: "8px 12px", fontFamily: "Orbitron", fontSize: 10, letterSpacing: 2, textTransform: "uppercase", textAlign: "left" };
+
 function ResultsSection() {
   const [races, setRaces] = useState([]);
   const [selectedIdx, setSelectedIdx] = useState(0);
@@ -2307,6 +2987,7 @@ function ResultsSection() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [lastUpdated, setLastUpdated] = useState(null);
+  const [standingsRound, setStandingsRound] = useState(null);
 
   const YEAR = new Date().getFullYear();
 
@@ -2314,21 +2995,23 @@ function ResultsSection() {
     setLoading(true);
     setError(null);
     try {
-      // Fetch races, driver standings, and constructor standings in parallel
-      const [racesData, drvData, ctorData] = await Promise.all([
-        jolpicaGet(`/${YEAR}/results.json?limit=50`),
+      // Use fetchAllSeasonResults to walk Jolpica's 100-row pagination cap.
+      // Without it, /results.json silently drops the most recent races once the
+      // season exceeds ~5 completed rounds.
+      const [allRaces, drvData, ctorData] = await Promise.all([
+        fetchAllSeasonResults(YEAR),
         jolpicaGet(`/${YEAR}/driverStandings.json`),
         jolpicaGet(`/${YEAR}/constructorStandings.json`),
       ]);
 
-      const allRaces = racesData?.MRData?.RaceTable?.Races || [];
-      // Only races with results
       const completed = allRaces.filter(r => r.Results && r.Results.length > 0);
       setRaces(completed);
       if (completed.length > 0) setSelectedIdx(completed.length - 1);
 
       // Driver standings
       const drvList = drvData?.MRData?.StandingsTable?.StandingsLists?.[0]?.DriverStandings || [];
+      const round = drvData?.MRData?.StandingsTable?.StandingsLists?.[0]?.round;
+      if (round) setStandingsRound(round);
       setDriverStandings(drvList.map((d, i) => ({
         pos: i + 1,
         name: `${d.Driver.givenName} ${d.Driver.familyName}`,
@@ -2360,14 +3043,13 @@ function ResultsSection() {
   // Load on mount
   useEffect(() => { loadAll(); }, []);
   // Auto-refresh every 90s while tab is visible
-  useAutoRefresh(loadAll, 90_000);
+  useAutoRefresh(loadAll, usePollingInterval(90_000, 30_000));
 
   const selectedRace = races[selectedIdx];
   const raceResults = selectedRace?.Results || [];
   const finishers = raceResults.filter(r => r.status === "Finished" || r.status?.startsWith("+"));
   const dnfs = raceResults.filter(r => r.status !== "Finished" && !r.status?.startsWith("+"));
 
-  const thStyleDark = { background: "var(--bg3)", color: "#e10600", padding: "8px 12px", fontFamily: "Orbitron", fontSize: 10, letterSpacing: 2, textTransform: "uppercase", textAlign: "left" };
   const maxDriverPts = driverStandings[0]?.pts || 1;
   const maxCtorPts = constructorStandings[0]?.pts || 1;
 
@@ -2381,6 +3063,7 @@ function ResultsSection() {
           <div style={{ width: 6, height: 6, borderRadius: "50%", background: loading ? "#666" : "#00dc78", boxShadow: loading ? "none" : "0 0 6px #00dc78" }} />
           <span style={{ fontSize: 10, color: "#00dc78", fontFamily: "Orbitron", letterSpacing: 1 }}>LIVE · Jolpica F1 API</span>
         </div>
+        <RaceWindowChip />
         {lastUpdated && <span style={{ fontSize: 10, color: "var(--text4)" }}>Updated {lastUpdated.toLocaleTimeString()}</span>}
         <button onClick={loadAll} disabled={loading} style={{ marginLeft: "auto", padding: "6px 14px", background: "transparent", border: "1px solid var(--border2)", color: "var(--text3)", fontFamily: "Orbitron", fontSize: 9, letterSpacing: 2, cursor: loading ? "wait" : "pointer", borderRadius: 20, transition: "all 0.2s" }}
           onMouseEnter={e => { e.currentTarget.style.borderColor="#e10600"; e.currentTarget.style.color="var(--text)"; }}
@@ -2533,6 +3216,18 @@ function ResultsSection() {
             <>
               <div className="section-title" style={{ fontSize: "clamp(13px,3vw,18px)", marginBottom: 8 }}>Drivers' <span>Championship</span></div>
               <div className="section-line" />
+              {standingsRound && (
+                <div style={{ fontSize: 10, color: "var(--text4)", fontFamily: "Orbitron", letterSpacing: 1, marginBottom: 10, display: "flex", flexDirection: "column", gap: 2 }}>
+                  <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
+                    <span>📡</span> DATA AS OF ROUND {standingsRound} · JOLPICA/ERGAST
+                  </div>
+                  {parseInt(standingsRound, 10) > getRacesActuallyRun() && (
+                    <div style={{ color: "#FFD700", marginLeft: 16 }}>
+                      ⚠ Jolpica may include rounds not yet run ({getRacesActuallyRun()} of {RACE_CALENDAR_2026.filter(r => !r.cancelled).length} actually completed)
+                    </div>
+                  )}
+                </div>
+              )}
               <div style={{ overflowX: "auto", marginBottom: 24 }}>
                 <table style={{ width: "100%", borderCollapse: "collapse", minWidth: 360 }}>
                   <thead>
@@ -2621,6 +3316,7 @@ function LiveStandingsSection() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [lastUpdated, setLastUpdated] = useState(null);
+  const [standingsRound, setStandingsRound] = useState(null);
   const YEAR = new Date().getFullYear();
 
   async function loadStandings() {
@@ -2632,6 +3328,8 @@ function LiveStandingsSection() {
         jolpicaGet(`/${YEAR}/constructorStandings.json`),
       ]);
       const drvList = drvData?.MRData?.StandingsTable?.StandingsLists?.[0]?.DriverStandings || [];
+      const round = drvData?.MRData?.StandingsTable?.StandingsLists?.[0]?.round;
+      if (round) setStandingsRound(round);
       setDriverStandings(drvList.map((d, i) => ({
         pos: i + 1,
         name: `${d.Driver.givenName} ${d.Driver.familyName}`,
@@ -2659,10 +3357,23 @@ function LiveStandingsSection() {
 
   useEffect(() => { loadStandings(); }, []);
   // Auto-refresh every 60s while tab is visible
-  useAutoRefresh(loadStandings, 60_000);
+  useAutoRefresh(loadStandings, usePollingInterval(60_000, 30_000));
+
+  const [tab, setTab] = useState("drivers");
 
   const maxDriverPts = useMemo(() => driverStandings[0]?.pts || 1, [driverStandings]);
   const maxCtorPts = useMemo(() => constructorStandings[0]?.pts || 1, [constructorStandings]);
+
+  // Constructor Points Split — group driver standings by constructorId
+  const ctorSplit = useMemo(() => {
+    const map = {};
+    driverStandings.forEach(d => {
+      if (!map[d.constructorId]) map[d.constructorId] = { name: d.team, constructorId: d.constructorId, drivers: [], total: 0 };
+      map[d.constructorId].drivers.push({ name: d.name, code: d.code, pts: d.pts });
+      map[d.constructorId].total += d.pts;
+    });
+    return Object.values(map).sort((a, b) => b.total - a.total);
+  }, [driverStandings]);
 
   const podiumColors = ["#FFD700","#C0C0C0","#CD7F32"];
 
@@ -2676,8 +3387,22 @@ function LiveStandingsSection() {
           <div style={{ width: 6, height: 6, borderRadius: "50%", background: loading ? "#666" : "#00dc78", boxShadow: loading ? "none" : "0 0 6px #00dc78", animation: loading ? "none" : "pulse 2s infinite" }} />
           <span style={{ fontSize: 10, color: "#00dc78", fontFamily: "Orbitron", letterSpacing: 1 }}>LIVE · Jolpica F1 API</span>
         </div>
+        <RaceWindowChip />
         {lastUpdated && <span style={{ fontSize: 10, color: "var(--text4)" }}>Updated {lastUpdated.toLocaleTimeString()}</span>}
         <button onClick={loadStandings} disabled={loading} style={{ marginLeft: "auto", padding: "6px 14px", background: "transparent", border: "1px solid var(--border2)", color: "var(--text3)", fontFamily: "Orbitron", fontSize: 9, letterSpacing: 2, cursor: loading ? "wait" : "pointer", borderRadius: 20 }}><span className={loading ? "spin" : ""}>↻</span> Refresh</button>
+      </div>
+
+      {/* ── Tabs ── */}
+      <div style={{ display: "flex", gap: 8, marginBottom: 20, flexWrap: "wrap" }}>
+        {[["drivers","🏎️ Drivers"],["constructors","🏗️ Constructors"],["split","🔢 Points Split"]].map(([id, label]) => (
+          <button key={id} onClick={() => setTab(id)} style={{
+            padding: "8px 18px", border: `1px solid ${tab === id ? "var(--accent)" : "var(--border2)"}`,
+            background: tab === id ? "rgba(225,6,0,0.12)" : "transparent",
+            color: tab === id ? "var(--accent)" : "var(--text3)",
+            fontFamily: "Orbitron", fontSize: 9, letterSpacing: 1.5, cursor: "pointer", borderRadius: 20,
+            transition: "all 0.2s",
+          }}>{label}</button>
+        ))}
       </div>
 
       {loading && (
@@ -2705,88 +3430,161 @@ function LiveStandingsSection() {
       )}
 
       {!loading && driverStandings.length > 0 && (
-        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(min(100%, 520px), 1fr))", gap: 24 }}>
-
-          {/* ── Drivers' Championship ── */}
-          <div>
-            <div className="section-title" style={{ fontSize: "clamp(13px,3vw,20px)", marginBottom: 8 }}>Drivers' <span>Championship</span></div>
-            <div className="section-line" />
-            <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
-              {driverStandings.map(row => {
-                const col = ergastColor(row.constructorId);
-                const pct = ((row.pts / maxDriverPts) * 100).toFixed(1);
-                const isTop3 = row.pos <= 3;
-                return (
-                  <div key={row.name} className="card" style={{
-                    padding: "12px 16px",
-                    borderLeft: `3px solid ${isTop3 ? podiumColors[row.pos-1] : col}`,
-                    transition: "all 0.2s",
-                  }}>
-                    <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 8 }}>
-                      <span style={{
-                        fontFamily: "Orbitron", fontWeight: 900, fontSize: 18,
-                        color: isTop3 ? podiumColors[row.pos-1] : "var(--text3)",
-                        minWidth: 28, textAlign: "center",
-                      }}>{row.pos}</span>
-                      <div style={{ flex: 1, minWidth: 0 }}>
-                        <div style={{ fontWeight: 700, fontSize: 14, color: "var(--text)", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{row.name}</div>
-                        <div style={{ display: "flex", alignItems: "center", gap: 6, marginTop: 2 }}>
-                          <span style={{ background: col + "22", color: col, border: `1px solid ${col}44`, padding: "1px 6px", borderRadius: 2, fontSize: 9, fontWeight: 700, fontFamily: "Orbitron" }}>{row.team}</span>
-                          {row.wins > 0 && <span style={{ fontSize: 9, color: "#FFD700", fontFamily: "Orbitron" }}>🏆 {row.wins}W</span>}
+        <>
+          {/* ── Drivers tab ── */}
+          {tab === "drivers" && (
+            <div style={{ maxWidth: 640 }}>
+              <div className="section-title" style={{ fontSize: "clamp(13px,3vw,20px)", marginBottom: 8 }}>Drivers' <span>Championship</span></div>
+              <div className="section-line" />
+              {standingsRound && (
+                <div style={{ fontSize: 10, color: "var(--text4)", fontFamily: "Orbitron", letterSpacing: 1, marginBottom: 12, display: "flex", flexDirection: "column", gap: 2 }}>
+                  <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
+                    <span>📡</span> DATA AS OF ROUND {standingsRound} · JOLPICA/ERGAST
+                  </div>
+                  {parseInt(standingsRound, 10) > getRacesActuallyRun() && (
+                    <div style={{ color: "#FFD700", marginLeft: 16 }}>
+                      ⚠ Jolpica may include rounds not yet run ({getRacesActuallyRun()} of {RACE_CALENDAR_2026.filter(r => !r.cancelled).length} actually completed)
+                    </div>
+                  )}
+                </div>
+              )}
+              <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+                {driverStandings.map(row => {
+                  const col = ergastColor(row.constructorId);
+                  const pct = ((row.pts / maxDriverPts) * 100).toFixed(1);
+                  const isTop3 = row.pos <= 3;
+                  return (
+                    <div key={row.name} className="card" style={{ padding: "12px 16px", borderLeft: `3px solid ${isTop3 ? podiumColors[row.pos-1] : col}`, transition: "all 0.2s" }}>
+                      <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 8 }}>
+                        <span style={{ fontFamily: "Orbitron", fontWeight: 900, fontSize: 18, color: isTop3 ? podiumColors[row.pos-1] : "var(--text3)", minWidth: 28, textAlign: "center" }}>{row.pos}</span>
+                        <div style={{ flex: 1, minWidth: 0 }}>
+                          <div style={{ fontWeight: 700, fontSize: 14, color: "var(--text)", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{row.name}</div>
+                          <div style={{ display: "flex", alignItems: "center", gap: 6, marginTop: 2 }}>
+                            <span style={{ background: col + "22", color: col, border: `1px solid ${col}44`, padding: "1px 6px", borderRadius: 2, fontSize: 9, fontWeight: 700, fontFamily: "Orbitron" }}>{row.team}</span>
+                            {row.wins > 0 && <span style={{ fontSize: 9, color: "#FFD700", fontFamily: "Orbitron" }}>🏆 {row.wins}W</span>}
+                          </div>
                         </div>
+                        <div style={{ fontFamily: "Orbitron", fontWeight: 900, fontSize: 22, color: isTop3 ? "#e10600" : "var(--text2)", minWidth: 48, textAlign: "right" }}>{row.pts}</div>
                       </div>
-                      <div style={{ fontFamily: "Orbitron", fontWeight: 900, fontSize: 22, color: isTop3 ? "#e10600" : "var(--text2)", minWidth: 48, textAlign: "right" }}>{row.pts}</div>
-                    </div>
-                    {/* Points bar */}
-                    <div style={{ height: 4, background: "var(--border)", borderRadius: 2, overflow: "hidden" }}>
-                      <div style={{ height: "100%", width: `${pct}%`, background: isTop3 ? `linear-gradient(90deg, ${podiumColors[row.pos-1]}, ${col})` : col, borderRadius: 2, transition: "width 0.8s ease", boxShadow: isTop3 ? `0 0 8px ${col}` : "none" }} />
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-          </div>
-
-          {/* ── Constructors' Championship ── */}
-          <div>
-            <div className="section-title" style={{ fontSize: "clamp(13px,3vw,20px)", marginBottom: 8 }}>Constructors' <span>Championship</span></div>
-            <div className="section-line" />
-            <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
-              {constructorStandings.map(row => {
-                const col = ergastColor(row.constructorId);
-                const pct = ((row.pts / maxCtorPts) * 100).toFixed(1);
-                const isTop3 = row.pos <= 3;
-                return (
-                  <div key={row.name} className="card" style={{
-                    padding: "14px 16px",
-                    borderLeft: `3px solid ${isTop3 ? podiumColors[row.pos-1] : col}`,
-                    transition: "all 0.2s",
-                  }}>
-                    <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 8 }}>
-                      <span style={{
-                        fontFamily: "Orbitron", fontWeight: 900, fontSize: 20,
-                        color: isTop3 ? podiumColors[row.pos-1] : "var(--text3)",
-                        minWidth: 28, textAlign: "center",
-                      }}>{row.pos}</span>
-                      <div style={{ flex: 1, minWidth: 0 }}>
-                        <div style={{ fontWeight: 700, fontSize: 15, color: col, fontFamily: "Orbitron", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{row.name}</div>
-                        {row.wins > 0 && <div style={{ fontSize: 9, color: "#FFD700", fontFamily: "Orbitron", marginTop: 2 }}>🏆 {row.wins} win{row.wins !== 1 ? "s" : ""}</div>}
+                      <div style={{ height: 4, background: "var(--border)", borderRadius: 2, overflow: "hidden" }}>
+                        <div style={{ height: "100%", width: `${pct}%`, background: isTop3 ? `linear-gradient(90deg, ${podiumColors[row.pos-1]}, ${col})` : col, borderRadius: 2, transition: "width 0.8s ease", boxShadow: isTop3 ? `0 0 8px ${col}` : "none" }} />
                       </div>
-                      <div style={{ fontFamily: "Orbitron", fontWeight: 900, fontSize: 24, color: isTop3 ? "#e10600" : "var(--text2)", minWidth: 52, textAlign: "right" }}>{row.pts}</div>
                     </div>
-                    <div style={{ height: 5, background: "var(--border)", borderRadius: 3, overflow: "hidden" }}>
-                      <div style={{ height: "100%", width: `${pct}%`, background: `linear-gradient(90deg, ${col}, ${col}bb)`, borderRadius: 3, transition: "width 0.8s ease", boxShadow: `0 0 8px ${col}44` }} />
-                    </div>
-                  </div>
-                );
-              })}
+                  );
+                })}
+              </div>
             </div>
-            <div style={{ fontSize: 10, color: "var(--text4)", textAlign: "center", marginTop: 16 }}>
-              Data via Jolpica F1 API · {lastUpdated ? `Updated ${lastUpdated.toLocaleTimeString()}` : ""}
-            </div>
-          </div>
+          )}
 
-        </div>
+          {/* ── Constructors tab ── */}
+          {tab === "constructors" && (
+            <div style={{ maxWidth: 640 }}>
+              <div className="section-title" style={{ fontSize: "clamp(13px,3vw,20px)", marginBottom: 8 }}>Constructors' <span>Championship</span></div>
+              <div className="section-line" />
+              {standingsRound && (
+                <div style={{ fontSize: 10, color: "var(--text4)", fontFamily: "Orbitron", letterSpacing: 1, marginBottom: 12, display: "flex", flexDirection: "column", gap: 2 }}>
+                  <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
+                    <span>📡</span> DATA AS OF ROUND {standingsRound} · JOLPICA/ERGAST
+                  </div>
+                  {parseInt(standingsRound, 10) > getRacesActuallyRun() && (
+                    <div style={{ color: "#FFD700", marginLeft: 16 }}>
+                      ⚠ Jolpica may include rounds not yet run ({getRacesActuallyRun()} of {RACE_CALENDAR_2026.filter(r => !r.cancelled).length} actually completed)
+                    </div>
+                  )}
+                </div>
+              )}
+              <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+                {constructorStandings.map(row => {
+                  const col = ergastColor(row.constructorId);
+                  const pct = ((row.pts / maxCtorPts) * 100).toFixed(1);
+                  const isTop3 = row.pos <= 3;
+                  return (
+                    <div key={row.name} className="card" style={{ padding: "14px 16px", borderLeft: `3px solid ${isTop3 ? podiumColors[row.pos-1] : col}`, transition: "all 0.2s" }}>
+                      <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 8 }}>
+                        <span style={{ fontFamily: "Orbitron", fontWeight: 900, fontSize: 20, color: isTop3 ? podiumColors[row.pos-1] : "var(--text3)", minWidth: 28, textAlign: "center" }}>{row.pos}</span>
+                        <div style={{ flex: 1, minWidth: 0 }}>
+                          <div style={{ fontWeight: 700, fontSize: 15, color: col, fontFamily: "Orbitron", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{row.name}</div>
+                          {row.wins > 0 && <div style={{ fontSize: 9, color: "#FFD700", fontFamily: "Orbitron", marginTop: 2 }}>🏆 {row.wins} win{row.wins !== 1 ? "s" : ""}</div>}
+                        </div>
+                        <div style={{ fontFamily: "Orbitron", fontWeight: 900, fontSize: 24, color: isTop3 ? "#e10600" : "var(--text2)", minWidth: 52, textAlign: "right" }}>{row.pts}</div>
+                      </div>
+                      <div style={{ height: 5, background: "var(--border)", borderRadius: 3, overflow: "hidden" }}>
+                        <div style={{ height: "100%", width: `${pct}%`, background: `linear-gradient(90deg, ${col}, ${col}bb)`, borderRadius: 3, transition: "width 0.8s ease", boxShadow: `0 0 8px ${col}44` }} />
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+              <div style={{ fontSize: 10, color: "var(--text4)", textAlign: "center", marginTop: 16 }}>
+                Data via Jolpica F1 API · {lastUpdated ? `Updated ${lastUpdated.toLocaleTimeString()}` : ""}
+              </div>
+            </div>
+          )}
+
+          {/* ── Points Split tab ── */}
+          {tab === "split" && (
+            <div>
+              <div className="section-title" style={{ fontSize: "clamp(13px,3vw,20px)", marginBottom: 8 }}>Constructor <span>Points Split</span></div>
+              <div className="section-line" />
+              <p style={{ fontSize: 12, color: "var(--text3)", marginBottom: 20 }}>Each constructor's total points broken down by their two drivers. Bar width is proportional to each driver's share of the team total.</p>
+              <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
+                {ctorSplit.map((ctor, i) => {
+                  const col = ergastColor(ctor.constructorId);
+                  const total = ctor.total || 1;
+                  const isTop3 = i < 3;
+                  return (
+                    <div key={ctor.constructorId} className="card" style={{ padding: "16px 20px", borderLeft: `3px solid ${isTop3 ? podiumColors[i] : col}` }}>
+                      <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 12 }}>
+                        <span style={{ fontFamily: "Orbitron", fontWeight: 900, fontSize: 18, color: isTop3 ? podiumColors[i] : "var(--text3)", minWidth: 24 }}>{i+1}</span>
+                        <div style={{ fontFamily: "Orbitron", fontWeight: 700, fontSize: 14, color: col, flex: 1 }}>{ctor.name}</div>
+                        <div style={{ fontFamily: "Orbitron", fontWeight: 900, fontSize: 20, color: "var(--text)" }}>{ctor.total} <span style={{ fontSize: 10, color: "var(--text4)", fontWeight: 400 }}>pts</span></div>
+                      </div>
+                      {/* Stacked bar */}
+                      <div style={{ height: 28, borderRadius: 4, overflow: "hidden", display: "flex", background: "var(--border)", marginBottom: 10 }}>
+                        {ctor.drivers.map((drv, di) => {
+                          const pct = (drv.pts / total) * 100;
+                          const shade = di === 0 ? col : col + "88";
+                          return (
+                            <div key={drv.name} style={{
+                              width: `${pct}%`, background: shade, display: "flex",
+                              alignItems: "center", justifyContent: "center", overflow: "hidden",
+                              transition: "width 0.8s ease",
+                              borderRight: di === 0 && ctor.drivers.length > 1 ? "2px solid rgba(0,0,0,0.3)" : "none",
+                            }}>
+                              {pct > 8 && <span style={{ fontFamily: "Orbitron", fontSize: 9, fontWeight: 700, color: "#fff", textShadow: "0 1px 3px rgba(0,0,0,0.7)", whiteSpace: "nowrap", padding: "0 4px" }}>{drv.code || drv.name.split(" ").pop().slice(0,3).toUpperCase()}</span>}
+                            </div>
+                          );
+                        })}
+                      </div>
+                      {/* Driver breakdown */}
+                      <div style={{ display: "flex", gap: 16, flexWrap: "wrap" }}>
+                        {ctor.drivers.map((drv, di) => (
+                          <div key={drv.name} style={{ display: "flex", alignItems: "center", gap: 6 }}>
+                            <div style={{ width: 10, height: 10, borderRadius: 2, background: di === 0 ? col : col + "88", flexShrink: 0 }} />
+                            <span style={{ fontSize: 11, color: "var(--text2)" }}>{drv.name}</span>
+                            <span style={{ fontSize: 11, fontFamily: "Orbitron", fontWeight: 700, color: col }}>{drv.pts}</span>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+              {standingsRound && (
+                <div style={{ fontSize: 10, color: "var(--text4)", fontFamily: "Orbitron", letterSpacing: 1, marginTop: 16, display: "flex", flexDirection: "column", gap: 2, alignItems: "center" }}>
+                  <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
+                    <span>📡</span> DATA AS OF ROUND {standingsRound} · COMPUTED FROM DRIVER STANDINGS
+                  </div>
+                  {parseInt(standingsRound, 10) > getRacesActuallyRun() && (
+                    <div style={{ color: "#FFD700" }}>
+                      ⚠ Jolpica may include rounds not yet run ({getRacesActuallyRun()} of {RACE_CALENDAR_2026.filter(r => !r.cancelled).length} actually completed)
+                    </div>
+                  )}
+                </div>
+              )}
+            </div>
+          )}
+        </>
       )}
     </div>
   );
@@ -3014,7 +3812,7 @@ function RulesSection() {
       <SectionHeader title="Explain" accent="The Rules" group="Learn the Basics" icon="📋"
         intro="F1's rulebook is enormous. Here are the most confusing rules explained the way a knowledgeable friend would — with real examples from actual races." />
       {F1_RULES.map((rule, i) => (
-        <div key={i} className="rule-card">
+        <div key={rule.title} className="rule-card">
           <div className="rule-header" onClick={() => setOpen(open === i ? null : i)}>
             <span className="rule-icon">{rule.icon}</span>
             <span className="rule-title">{rule.title}</span>
@@ -3097,8 +3895,8 @@ function RecordsSection() {
               <span className="record-title">{cat.title}</span>
             </div>
             <div className="record-body">
-              {cat.rows.map((row, i) => (
-                <div key={i} className="record-row">
+              {cat.rows.map((row) => (
+                <div key={row.rank} className="record-row">
                   <span className="record-rank" style={{ color: row.rank === 1 ? "#ffd700" : row.rank === 2 ? "#c0c0c0" : row.rank === 3 ? "#cd7f32" : "#444" }}>
                     {row.rank === 1 ? "🥇" : row.rank === 2 ? "🥈" : row.rank === 3 ? "🥉" : `#${row.rank}`}
                   </span>
@@ -3121,7 +3919,10 @@ function RecordsSection() {
 }
 
 // ─── 2026 Race Calendar ──────────────────────────────────────────────────────
-const RACE_CALENDAR_2026 = [
+// `let` — entries are mutated in place by `syncRaceCalendarFromAPI()` on app
+// mount so dates / cancellations / new rounds reflect the current Jolpica feed
+// while preserving the rich static metadata (circuit info, lap records, desc).
+let RACE_CALENDAR_2026 = [
   { round: 1,  flag: "🇦🇺", name: "Australian GP",       circuit: "Albert Park", date: "2026-03-08T05:00:00Z",  laps: 58, length: "5.278 km", lapRecord: "1:20.235 (Bottas, 2023)",          drs: 3, tags: ["Street-adjacent","Fast","Overtaking"],          desc: "The season opener in Melbourne. A fast, flowing street-adjacent circuit that rewards car balance. The Albert Park lake provides a stunning backdrop." },
   { round: 2,  flag: "🇨🇳", name: "Chinese GP",           circuit: "Shanghai", date: "2026-03-15T07:00:00Z",  laps: 56, length: "5.451 km", lapRecord: "1:32.238 (M.Schumacher, 2004)",    drs: 2, tags: ["High-deg","Technical","Sprint"],                  desc: "Shanghai's long back straight rewards straight-line speed with 2026's active aero. Tyres take a heavy hit through the sweeping final sector. A Sprint weekend." },
   { round: 3,  flag: "🇯🇵", name: "Japanese GP",          circuit: "Suzuka", date: "2026-03-29T05:00:00Z",  laps: 53, length: "5.807 km", lapRecord: "1:30.983 (Verstappen, 2023)",      drs: 2, tags: ["Driver Favourite","Figure-8","High Speed"],       desc: "One of the most beloved circuits in the world. Suzuka's figure-of-eight layout and legendary corners like 130R and the Esses make it a true driver's circuit." },
@@ -3147,6 +3948,139 @@ const RACE_CALENDAR_2026 = [
   { round: 23, flag: "🇶🇦", name: "Qatar GP",             circuit: "Lusail", date: "2026-11-29T15:00:00Z",  laps: 57, length: "5.380 km", lapRecord: "1:24.319 (Russell, 2023)",         drs: 2, tags: ["Sprint","High Speed","Night"],                    desc: "Lusail is a flowing, high-speed circuit under lights. Heavy tyre degradation and physically demanding corners. A Sprint weekend." },
   { round: 24, flag: "🇦🇪", name: "Abu Dhabi GP",         circuit: "Yas Marina", date: "2026-12-06T13:00:00Z",  laps: 58, length: "5.281 km", lapRecord: "1:26.103 (Leclerc, 2023)",         drs: 3, tags: ["Season Finale","Twilight","Championships"],        desc: "The season finale. Yas Marina runs from sunset into night — stunning visually. Championships are won and lost here, and it's where the paddock says goodbye for another year." },
 ];
+
+// Flag fallback for any rounds the API surfaces that aren't in the static seed.
+// Maps Jolpica `Circuit.Location.country` (and a few historical names) → emoji flag.
+const COUNTRY_FLAGS = {
+  Australia: "🇦🇺", China: "🇨🇳", Japan: "🇯🇵", Bahrain: "🇧🇭",
+  "Saudi Arabia": "🇸🇦", USA: "🇺🇸", "United States": "🇺🇸", Canada: "🇨🇦",
+  Monaco: "🇲🇨", Spain: "🇪🇸", Austria: "🇦🇹", UK: "🇬🇧",
+  "United Kingdom": "🇬🇧", Belgium: "🇧🇪", Hungary: "🇭🇺", Netherlands: "🇳🇱",
+  Italy: "🇮🇹", Azerbaijan: "🇦🇿", Singapore: "🇸🇬", Mexico: "🇲🇽",
+  Brazil: "🇧🇷", Qatar: "🇶🇦", UAE: "🇦🇪", "United Arab Emirates": "🇦🇪",
+  Germany: "🇩🇪", France: "🇫🇷", Portugal: "🇵🇹", Russia: "🇷🇺",
+  Turkey: "🇹🇷", Korea: "🇰🇷", Malaysia: "🇲🇾", India: "🇮🇳",
+};
+
+/**
+ * Fetch the current season schedule from Jolpica and merge live updates
+ * (dates, race-name tweaks, added rounds, cancellation inference) into the
+ * static `RACE_CALENDAR_2026` array in place. Static metadata (circuit length,
+ * lap record, tags, desc) is preserved — only the volatile fields are touched.
+ * Returns `true` if anything actually changed so callers can trigger a re-render.
+ */
+// Normalize circuit names so "Albert Park Grand Prix Circuit" matches "Albert Park".
+function normalizeCircuit(name) {
+  return (name || "")
+    .toLowerCase()
+    .replace(/grand prix circuit|street circuit|international circuit|autodrome|autódromo|autodromo nazionale di|circuit de|circuit park|city circuit|circuit/gi, "")
+    .replace(/[^a-z0-9]/g, "")
+    .trim();
+}
+
+// Reverse-lookup country from a static row's flag emoji.
+const FLAG_TO_COUNTRY = Object.fromEntries(
+  Object.entries(COUNTRY_FLAGS).map(([country, flag]) => [flag, country])
+);
+
+async function syncRaceCalendarFromAPI() {
+  const year = new Date().getFullYear();
+  try {
+    const data = await jolpicaGet(`/${year}.json`);
+    const races = data?.MRData?.RaceTable?.Races || [];
+    if (races.length === 0) return false;
+
+    // Index API races by normalized circuit name AND by country, so we can
+    // match static rows regardless of round-number drift caused by mid-season
+    // cancellations being renumbered out of the live feed.
+    const apiByCircuit = new Map();
+    const apiByCountry = new Map();
+    races.forEach(r => {
+      const ck = normalizeCircuit(r.Circuit?.circuitName);
+      if (ck) apiByCircuit.set(ck, r);
+      const country = r.Circuit?.Location?.country;
+      if (country && !apiByCountry.has(country)) apiByCountry.set(country, r);
+    });
+
+    const matchedApiRounds = new Set();
+    const now = new Date();
+    let changed = false;
+
+    // 1. Match each static row to an API row by circuit (primary) or country
+    //    (fallback). Update date, name, AND round number from the API.
+    RACE_CALENDAR_2026.forEach(race => {
+      const country = FLAG_TO_COUNTRY[race.flag];
+      const apiRace =
+        apiByCircuit.get(normalizeCircuit(race.circuit)) ||
+        (country ? apiByCountry.get(country) : null);
+
+      if (apiRace) {
+        matchedApiRounds.add(parseInt(apiRace.round, 10));
+        const apiDate = apiRace.time
+          ? `${apiRace.date}T${apiRace.time.replace(/Z?$/, "Z")}`
+          : `${apiRace.date}T00:00:00Z`;
+        if (apiDate !== race.date) { race.date = apiDate; changed = true; }
+        const apiRound = parseInt(apiRace.round, 10);
+        if (apiRound && apiRound !== race.round) { race.round = apiRound; changed = true; }
+        if (apiRace.raceName && apiRace.raceName !== race.name && !race.cancelled) {
+          if (!/TBD|TBC/i.test(apiRace.raceName)) { race.name = apiRace.raceName; changed = true; }
+        }
+        // API has this row → cancellation (if any) was reversed
+        if (race.cancelled) {
+          race.cancelled = false;
+          race.tags = (race.tags || []).filter(t => t !== "CANCELLED");
+          changed = true;
+        }
+      } else if (!race.cancelled && new Date(race.date) < now) {
+        // Past-dated static row that the API has no record of → it was
+        // dropped before running. Mark cancelled.
+        race.cancelled = true;
+        if (!race.tags?.includes("CANCELLED")) {
+          race.tags = [...(race.tags || []), "CANCELLED"];
+        }
+        changed = true;
+      }
+    });
+
+    // 2. Append any rounds the API has that no static row matched.
+    races.forEach(apiRace => {
+      const round = parseInt(apiRace.round, 10);
+      if (matchedApiRounds.has(round)) return;
+      const country = apiRace.Circuit?.Location?.country;
+      const apiDate = apiRace.time
+        ? `${apiRace.date}T${apiRace.time.replace(/Z?$/, "Z")}`
+        : `${apiRace.date}T00:00:00Z`;
+      RACE_CALENDAR_2026.push({
+        round,
+        flag: COUNTRY_FLAGS[country] || "🏁",
+        name: apiRace.raceName,
+        circuit: apiRace.Circuit?.circuitName || "—",
+        date: apiDate,
+        laps: 0,
+        length: "—",
+        lapRecord: "—",
+        drs: 0,
+        tags: ["Live from API"],
+        desc: `${apiRace.raceName} at ${apiRace.Circuit?.circuitName || "—"}${country ? ", " + country : ""}. Schedule data sourced live from the Jolpica F1 API.`,
+      });
+      changed = true;
+    });
+
+    if (changed) {
+      RACE_CALENDAR_2026.sort((a, b) => a.round - b.round);
+    }
+    return changed;
+  } catch {
+    return false;
+  }
+}
+
+// Count rounds whose date is in the past — used by freshness badges to detect
+// when Jolpica reports more "completed" rounds than have actually been run.
+function getRacesActuallyRun() {
+  const now = Date.now();
+  return RACE_CALENDAR_2026.filter(r => !r.cancelled && new Date(r.date).getTime() < now).length;
+}
 
 // ─── QUIZ DATA ────────────────────────────────────────────────────────────────
 const QUIZ_QUESTIONS = [
@@ -3236,7 +4170,7 @@ function QuizSection() {
         <div style={{ fontFamily: "Orbitron", fontSize: 9, color: "#e10600", letterSpacing: 2, marginBottom: 12 }}>QUESTION {current + 1}</div>
         <div style={{ fontSize: 16, fontWeight: 700, color: "var(--text)", lineHeight: 1.5, marginBottom: 24 }}>{q.q}</div>
         {q.options.map((opt, i) => (
-          <button key={i} disabled={selected !== null} onClick={() => pick(i)}
+          <button key={opt} disabled={selected !== null} onClick={() => pick(i)}
             className={`quiz-option${selected !== null ? (i === q.answer ? " correct" : i === selected ? " wrong" : "") : ""}`}>
             <span style={{ fontFamily: "Orbitron", fontSize: 10, minWidth: 20, color: "inherit" }}>{String.fromCharCode(65 + i)}</span>
             {opt}
@@ -3397,9 +4331,9 @@ function NewsSection() {
 
   const loadNews = useCallback(() => {
     fetch("/api/news")
-      .then(r => r.json())
+      .then(r => { if (!r.ok) throw new Error(`HTTP ${r.status}`); return r.json(); })
       .then(data => { setNews(data.items || []); setLoading(false); setError(null); })
-      .catch(() => { setError("Could not load news — please try again later."); setLoading(false); });
+      .catch(err => { console.error("News fetch failed:", err); setError("Could not load news — please try again later."); setLoading(false); });
   }, []);
 
   useEffect(() => { loadNews(); }, [loadNews]);
@@ -3445,9 +4379,9 @@ function NewsSection() {
       {!loading && !error && news.length === 0 && <EmptyState icon="📰" title="NO NEWS FOUND" sub="Could not load articles. Check back later." />}
       {!loading && !error && news.length > 0 && (
         <div className="news-grid">
-          {news.map((item, i) => (
-            <a key={i} href={item.link} target="_blank" rel="noopener noreferrer" className="news-card" style={{ textDecoration: "none" }}>
-              {item.image && <img src={item.image} alt="" className="news-img" onError={e => e.target.style.display = "none"} />}
+          {news.map((item) => (
+            <a key={item.link} href={item.link} target="_blank" rel="noopener noreferrer" className="news-card" style={{ textDecoration: "none" }}>
+              {item.image && <img src={item.image} alt={item.title ? `Thumbnail for: ${item.title}` : "F1 news thumbnail"} className="news-img" onError={e => e.target.style.display = "none"} />}
               <div className="news-source">Motorsport.com</div>
               <div className="news-title">{item.title}</div>
               <div className="news-date">{timeAgo(item.pubDate)}</div>
@@ -3600,8 +4534,13 @@ const SEARCH_INDEX = [
   { type: "Section", title: "All-Time Records", sub: "Most wins, poles, titles & fastest laps in history", section: "records", icon: "🎖️", color: "#cd7f32" },
   { type: "Section", title: "2026 Season Preview", sub: "Power rankings, race previews & rookie spotlights", section: "preview", icon: "🔭", color: "#e10600" },
   { type: "Section", title: "F1 News", sub: "Latest headlines from Motorsport.com", section: "news", icon: "📰", color: "#00dc78" },
+  { type: "Section", title: "Pit Wall", sub: "Live driver & constructor standings, calendar & paddock news", section: "pitwall", icon: "📡", color: "#d4a017" },
   { type: "Section", title: "Driver Changes", sub: "Every major move 2018–2026 explained", section: "history", icon: "📅", color: "#606080" },
   { type: "Section", title: "Car Compare 2025 vs 2026", sub: "Technical regulation changes side by side", section: "compare", icon: "⚡", color: "#e10600" },
+  { type: "Section", title: "Race Weekend Schedule", sub: "Full session timetable in your local timezone with live countdown", section: "schedule", icon: "📅", color: "#00dc78" },
+  { type: "Section", title: "Reliability Tracker", sub: "DNFs and retirements leaderboard for the 2026 season", section: "reliability", icon: "🔧", color: "#FF8000" },
+  { type: "Section", title: "Watch Your First Race", sub: "Step-by-step interactive guide for complete newcomers", section: "firstrace", icon: "🎬", color: "#27F4D2" },
+  { type: "Section", title: "Flag Guide", sub: "Every F1 flag explained — green, yellow, red, blue, black & more", section: "flags", icon: "🏴", color: "#FFD700" },
 ];
 
 // Deep search — also match keywords field
@@ -3661,8 +4600,10 @@ function GlobalSearch({ onNavigate }) {
         backdropFilter: "blur(12px)",
       }}>
         <span style={{ fontSize: 14, color: "var(--text3)", flexShrink: 0 }}>🔍</span>
+        <label htmlFor="global-search" style={{ display: "none" }}>Search sections</label>
         <input ref={inputRef}
           aria-label="Search drivers, circuits and features"
+          id="global-search"
           value={query}
           onChange={e => { setQuery(e.target.value); setOpen(true); setFocused(-1); }}
           onFocus={() => setOpen(true)}
@@ -3691,7 +4632,7 @@ function GlobalSearch({ onNavigate }) {
           {results.length > 0 ? (
             <>
               {results.map((r, i) => (
-                <button key={i}
+                <button key={r.section}
                   onClick={() => { onNavigate(r.section); setQuery(""); setOpen(false); setFocused(-1); }}
                   style={{
                     display: "flex", alignItems: "center", gap: 12, width: "100%",
@@ -4208,12 +5149,12 @@ function DriverCompareSection() {
 
       <div className="compare-select-row">
         {[{ id: id1, setId: setId1, which: 1 }, { id: id2, setId: setId2, which: 2 }].map(({ id, setId, which }) => {
-          const d = DRIVERS.find(dr => dr.id === id) || DRIVERS[0];
+          const d = DRIVERS_2025.find(dr => dr.id === id) || DRIVERS_2025[0];
           return (
             <div key={which}>
               <div style={{ fontSize: 9, color: "#e10600", fontFamily: "Orbitron", letterSpacing: 2, marginBottom: 6 }}>DRIVER {which}</div>
               <select className="compare-driver-select" value={id} onChange={e => setId(e.target.value)}>
-                {DRIVERS.map(dr => <option key={dr.id} value={dr.id}>{dr.name} — {dr.team}</option>)}
+                {DRIVERS_2025.map(dr => <option key={dr.id} value={dr.id}>{dr.name} — {dr.team}</option>)}
               </select>
               {d && (
                 <div style={{ marginTop: 10, background: "var(--card-bg)", border: `1px solid ${d.teamColor}44`, borderRadius: 8, padding: "12px 14px", backdropFilter: "blur(8px)" }}>
@@ -4355,7 +5296,7 @@ function ChampionshipTrackerSection() {
           })}
           {/* Round labels */}
           {rounds.map((r, i) => (
-            <text key={i} x={ptToX(i)} y={svgH - 8} textAnchor="middle" style={{ fontSize: 9, fill: "var(--text4)", fontFamily: "Orbitron" }}>{r.label}</text>
+            <text key={r.label} x={ptToX(i)} y={svgH - 8} textAnchor="middle" style={{ fontSize: 9, fill: "var(--text4)", fontFamily: "Orbitron" }}>{r.label}</text>
           ))}
           {/* Lines per driver */}
           {season.drivers.map((d, di) => {
@@ -4448,7 +5389,7 @@ function TeamQuizSection() {
             <p style={{ fontSize: 16, fontWeight: 700, color: "var(--text)", lineHeight: 1.5 }}>{q.q}</p>
           </div>
           {q.options.map((opt, i) => (
-            <button key={i} className="quiz-option" onClick={() => answer(opt.scores)}>
+            <button key={opt.text} className="quiz-option" onClick={() => answer(opt.scores)}>
               <span style={{ fontFamily: "Orbitron", fontSize: 10, color: "#e10600", minWidth: 20 }}>{String.fromCharCode(65 + i)}</span>
               {opt.text}
             </button>
@@ -4475,7 +5416,7 @@ function TyreStrategySection() {
 
       <div style={{ display: "flex", gap: 8, marginBottom: 20, flexWrap: "wrap" }}>
         {TYRE_STRATEGIES.map((r, i) => (
-          <button key={i} className={`year-btn${raceIdx === i ? " active" : ""}`} onClick={() => setRaceIdx(i)} style={{ fontSize: 10 }}>
+          <button key={r.race} className={`year-btn${raceIdx === i ? " active" : ""}`} onClick={() => setRaceIdx(i)} style={{ fontSize: 10 }}>
             {r.race}
           </button>
         ))}
@@ -4575,7 +5516,7 @@ function HeadToHeadSection() {
         ))}
       </div>
 
-      {H2H_DATA_2024.map((row, i) => {
+      {H2H_DATA_2024.map((row) => {
         const d1Count = metric === "quali" ? row.qualiD1 : row.raceD1;
         const d2Count = metric === "quali" ? row.qualiD2 : row.raceD2;
         const total = d1Count + d2Count;
@@ -4584,7 +5525,7 @@ function HeadToHeadSection() {
         const winner = d1Count > d2Count ? row.d1 : d2Count > d1Count ? row.d2 : null;
 
         return (
-          <div key={i} className="h2h-card" style={{ borderTop: `2px solid ${row.color}` }}>
+          <div key={row.team} className="h2h-card" style={{ borderTop: `2px solid ${row.color}` }}>
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 8, flexWrap: "wrap", gap: 8 }}>
               <div style={{ fontFamily: "Orbitron", fontSize: 10, color: row.color, letterSpacing: 1, textShadow: `0 0 8px ${row.color}60` }}>{row.team}</div>
               {winner && (
@@ -4697,7 +5638,7 @@ function BookmarksSection({ bookmarks, onNavigate, onRemove }) {
                 <div style={{ flex: 1 }}>
                   <div style={{ fontSize: 11, fontWeight: 700, color: "var(--text)" }}>{s.label}</div>
                 </div>
-                <button className="bookmark-btn" onClick={e => { e.stopPropagation(); isBookmarked ? onRemove(s.id) : null; }}
+                <button className="bookmark-btn" onClick={e => { e.stopPropagation(); if (isBookmarked) onRemove(s.id); }}
                   style={{ color: isBookmarked ? "#FFD700" : "var(--text4)" }}>
                   {isBookmarked ? "★" : "☆"}
                 </button>
@@ -4935,8 +5876,8 @@ function HomeSection({ onNavigate }) {
       <div style={{ marginBottom: 16 }}>
         <div className="home-section-title">WHAT'S NEW</div>
         <div className="card" style={{ padding: "14px 18px" }}>
-          {CHANGELOG.map((item, i) => (
-            <div key={i} className="changelog-item">
+          {CHANGELOG.map((item) => (
+            <div key={item.text} className="changelog-item">
               <div className="changelog-dot" style={{ background: item.color, boxShadow: `0 0 6px ${item.color}60` }} />
               <div style={{ fontSize: 12, color: "var(--text2)", lineHeight: 1.6 }}>{item.text}</div>
             </div>
@@ -5082,6 +6023,8 @@ const NAV_GROUPS = [
       { id: "tyrestrategy", icon: "🏎", label: "Tyre Strategy",    desc: "Interactive pit stop strategies from iconic races" },
       { id: "quiz",         icon: "🧠", label: "F1 Quiz",          desc: "Test your knowledge with 15 questions" },
       { id: "teamquiz",     icon: "🎯", label: "Which Team Are You?", desc: "8 personality questions to find your F1 team" },
+      { id: "firstrace",    icon: "🎬", label: "Watch Your First Race", desc: "Step-by-step guide for complete newcomers" },
+      { id: "flags",        icon: "🏴", label: "Flag Guide",         desc: "Every F1 flag explained — yellow, red, blue & more" },
     ]
   },
   {
@@ -5106,6 +6049,9 @@ const NAV_GROUPS = [
       { id: "h2h",          icon: "⚔️", label: "Teammate H2H",      desc: "2024 qualifying & race head-to-head records" },
       { id: "records",      icon: "🎖️", label: "All-Time Records",  desc: "Most wins, poles, titles & fastest laps in history" },
       { id: "news",         icon: "📰", label: "F1 News",           desc: "Latest headlines from Motorsport.com" },
+      { id: "pitwall",      icon: "📡", label: "Pit Wall",           desc: "Live standings, calendar & paddock intel" },
+      { id: "schedule",     icon: "📅", label: "Race Weekend",       desc: "Full session timetable in your local time" },
+      { id: "reliability",  icon: "🔧", label: "Reliability Tracker", desc: "DNFs and retirements for the 2026 season" },
     ]
   },
 ];
@@ -5232,19 +6178,1074 @@ function useAutoRefresh(fn, intervalMs, enabled = true) {
   }, [intervalMs, enabled]);
 }
 
+// True if `now` falls within `windowHours` after any non-cancelled race's
+// start time. The window covers the ~2 h race plus Jolpica's typical 3–6 h
+// ingestion delay so live data sections can poll faster while results are
+// actively being published.
+function isInPostRaceWindow(windowHours = 12) {
+  const now = Date.now();
+  const windowMs = windowHours * 3600 * 1000;
+  return RACE_CALENDAR_2026.some(r => {
+    if (r.cancelled) return false;
+    const t = new Date(r.date).getTime();
+    return now >= t && now <= t + windowMs;
+  });
+}
+
+// Small chip rendered next to LIVE pills during post-race windows so users
+// know the app is polling more aggressively. Re-evaluates with the polling
+// interval so it disappears when the window closes.
+function RaceWindowChip() {
+  const [show, setShow] = useState(() => isInPostRaceWindow());
+  useEffect(() => {
+    const tick = setInterval(() => setShow(isInPostRaceWindow()), 5 * 60 * 1000);
+    return () => clearInterval(tick);
+  }, []);
+  if (!show) return null;
+  return (
+    <div style={{ display: "inline-flex", alignItems: "center", gap: 6, padding: "4px 12px", background: "rgba(225,6,0,0.10)", border: "1px solid rgba(225,6,0,0.35)", borderRadius: 20 }}>
+      <div style={{ width: 6, height: 6, borderRadius: "50%", background: "#e10600", boxShadow: "0 0 6px #e10600", animation: "pulse 1.5s infinite" }} />
+      <span style={{ fontSize: 10, color: "#e10600", fontFamily: "Orbitron", letterSpacing: 1 }}>RACE WINDOW · 30s POLLING</span>
+    </div>
+  );
+}
+
+// Returns `fastMs` while inside a post-race window, otherwise `normalMs`.
+// Re-evaluates every 5 min so a session left open during a race weekend
+// automatically picks up the faster cadence without a reload.
+function usePollingInterval(normalMs, fastMs) {
+  const [intervalMs, setIntervalMs] = useState(
+    () => (isInPostRaceWindow() ? fastMs : normalMs)
+  );
+  useEffect(() => {
+    const tick = setInterval(() => {
+      setIntervalMs(isInPostRaceWindow() ? fastMs : normalMs);
+    }, 5 * 60 * 1000);
+    return () => clearInterval(tick);
+  }, [normalMs, fastMs]);
+  return intervalMs;
+}
+
+// ─── FLAG GUIDE SECTION ──────────────────────────────────────────────────────
+const F1_FLAGS = [
+  { color: "#00C851", name: "Green Flag", symbol: "🟢", when: "Session starts or restarts after interruption", meaning: "Track is clear — push flat out", tip: "After a safety car, the restart zone is where the racing begins again. Watch for drivers jostling for position on the way to it." },
+  { color: "#FFD700", name: "Yellow Flag", symbol: "🟡", when: "Hazard on or near the track", meaning: "Slow down — overtaking is forbidden in the yellow zone", tip: "Single yellow means be ready to slow. Double yellow (both flags waving) means be prepared to stop. Drivers who ignore yellows face drive-through penalties." },
+  { color: "#FFD700", name: "Double Yellow", symbol: "🟡🟡", when: "Major hazard blocking part of the track, or marshals on track", meaning: "Significantly reduce speed, no overtaking, be ready to stop", tip: "This is serious. A marshal or car is on the racing line. Drivers who don't visibly slow down face a black & white flag or time penalty." },
+  { color: "#e10600", name: "Red Flag", symbol: "🔴", when: "Serious accident, debris blocking track, or dangerous conditions", meaning: "Session stopped immediately — return to pit lane at reduced speed", tip: "Positions are usually taken at the previous lap or safety car line. Red flags reset the clock in qualifying — teams rush back to improve before time expires." },
+  { color: "#3399ff", name: "Blue Flag", symbol: "🔵", when: "Shown to a slower car being lapped by a leader", meaning: "The lead cars are coming — move out of the way within 3 blue flags or you'll be penalised", tip: "Being 'blue-flagged' by your teammate in a team battle is one of the most controversial moments in F1. Teams have to let the leader past, even if it costs a teammate a position." },
+  { color: "#fff", name: "White Flag", symbol: "⬜", when: "A slow-moving vehicle (e.g. safety car or recovery vehicle) is on track ahead", meaning: "Caution — slow vehicle ahead, be prepared", tip: "Rare in modern F1. You're more likely to see the SC board or VSC board for slow conditions today." },
+  { color: "#111", name: "Chequered Flag", symbol: "🏁", when: "Leader crosses the finish line at the end of the race or session", meaning: "Session over — race won!", tip: "Every driver sees the chequered flag at their finish, even if they're a lap down. The race isn't over for them until they take the flag." },
+  { color: "#111", name: "Black Flag", symbol: "⬛", when: "Shown with a driver's car number", meaning: "That driver is disqualified and must return to the pits immediately", tip: "The nuclear option. Extremely rare in races — usually applied for serious rule violations. More common in junior series." },
+  { color: "#888", name: "Black & White Flag", symbol: "🏳️", when: "Shown with a driver's car number — first warning", meaning: "Warning for unsportsmanlike conduct (e.g. blocking, cutting a corner repeatedly)", tip: "Think of it as a yellow card. A second infringement usually results in a time penalty. Two black & whites in a session = possible black flag." },
+  { color: "#f90", name: "Black & Orange Flag", symbol: "🟠", when: "Shown with a car number — mechanical damage observed", meaning: "That car has a mechanical issue dangerous to others — return to the pits to fix it", tip: "Also called the 'meatball flag'. Drivers sometimes argue the damage isn't dangerous enough to warrant it — teams can appeal to race control." },
+  { color: "#FFD700", name: "SC Board", symbol: "🛡️", when: "Safety Car is deployed on track", meaning: "Follow the safety car in queue — no overtaking, stay within 10 car lengths of the car ahead", tip: "The safety car bunches up the field. Teams use this window to make 'free' pit stops — positions can change dramatically without passing on track." },
+  { color: "#3399ff", name: "VSC Board", symbol: "🔷", when: "Virtual Safety Car — electronic speed limits enforced through delta time", meaning: "Maintain a specific delta time shown on steering wheel — no sudden braking or acceleration", tip: "Introduced in 2015 to avoid deploying the full SC for minor incidents. Teams still use it for pit stops, but the time advantage is smaller than a real SC." },
+];
+
+function FlagGuideSection() {
+  const [selected, setSelected] = useState(null);
+  return (
+    <div>
+      <SectionHeader title="F1 Flag" accent="Guide" group="Learn the Basics" icon="🏁"
+        intro="Every flag in Formula 1 explained — what it means, when you'll see it, and what drivers must do." />
+      <div className="card" style={{ marginBottom: 20, borderLeft: "3px solid #FFD700" }}>
+        <p style={{ fontSize: 12, color: "var(--text2)", lineHeight: 1.75 }}>
+          <strong style={{ color: "#FFD700" }}>Pro tip:</strong> Flag signals come from marshals stationed around the circuit. In modern F1, electronic panels supplement physical flags so drivers see warnings on their steering wheels too — but the physical flags remain the official signal.
+        </p>
+      </div>
+      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(min(100%, 300px), 1fr))", gap: 12 }}>
+        {F1_FLAGS.map(flag => (
+          <div key={flag.name} className="card" onClick={() => setSelected(selected?.name === flag.name ? null : flag)}
+            style={{ cursor: "pointer", borderLeft: `4px solid ${flag.color}`, transition: "all 0.2s",
+              background: selected?.name === flag.name ? `${flag.color}10` : undefined }}>
+            <div style={{ display: "flex", alignItems: "center", gap: 12, marginBottom: 8 }}>
+              <div style={{ width: 40, height: 28, background: flag.color, borderRadius: 4, border: "1px solid rgba(255,255,255,0.1)", flexShrink: 0, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 14 }}>
+                {flag.color === "#111" ? (flag.name.includes("Chequered") ? "🏁" : "⬛") : ""}
+              </div>
+              <div>
+                <div style={{ fontFamily: "Orbitron", fontSize: 11, fontWeight: 700, color: "var(--text)" }}>{flag.name}</div>
+                <div style={{ fontSize: 10, color: flag.color, marginTop: 2 }}>{flag.symbol}</div>
+              </div>
+            </div>
+            <div style={{ fontSize: 11, color: "var(--text3)", lineHeight: 1.6, marginBottom: 6 }}>
+              <strong style={{ color: "var(--text2)" }}>When:</strong> {flag.when}
+            </div>
+            <div style={{ fontSize: 11, color: "var(--text2)", lineHeight: 1.6, fontWeight: 600 }}>{flag.meaning}</div>
+            {selected?.name === flag.name && (
+              <div style={{ marginTop: 10, padding: "10px 12px", background: "var(--bg3)", borderRadius: 6, fontSize: 11, color: "#00dc78", lineHeight: 1.7 }}>
+                💡 {flag.tip}
+              </div>
+            )}
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+// ─── WATCH YOUR FIRST RACE GUIDE ─────────────────────────────────────────────
+const FIRST_RACE_PHASES = [
+  {
+    icon: "🏁", phase: "Before the Race", time: "Formation lap",
+    tips: [
+      "The grid is set by qualifying — P1 starts at the front. Watch for drivers weaving to warm their tyres on the formation lap.",
+      "Check each driver's starting tyre choice (shown on-screen as C1–C5 or S/M/H). Softs are fastest but wear quickly — harder tyres go longer.",
+      "Teams broadcast their strategy on the timing screen. A driver starting on softs will almost certainly pit earlier than one on mediums.",
+    ],
+    radio: "\"Box, box, box\" — your first team radio call. But that comes later. Right now listen for tyre temperature updates.",
+  },
+  {
+    icon: "🚦", phase: "Lap 1", time: "The most important 90 seconds",
+    tips: [
+      "Turn 1 is chaos — drivers arrive 5 wide at 200mph. Someone almost always gets squeezed wide, spins, or makes contact. Don't blink.",
+      "Watch the cars at the back of the grid — they have the cleanest run and often make huge gains in the first few corners.",
+      "The starting grid order can become completely different by lap 2. If there's a Safety Car on lap 1, positions are taken at the previous lap.",
+    ],
+    radio: "\"Stay wide, stay wide\" — driver to engineer when fighting for position. \"P__ in sector 1\" — their position after the first split.",
+  },
+  {
+    icon: "🏎", phase: "Early Race (Laps 2–15)", time: "Tyre management",
+    tips: [
+      "Drivers are managing tyre wear, not just racing. A driver going slowly may be 'nursing' their tyres to go longer before pitting.",
+      "DRS (Drag Reduction System) opens the rear wing on straights when a driver is within 1 second of the car ahead — you'll see them fly past.",
+      "Watch the gap between P1 and P2 on the timing screen. If it's growing, the leader has pace. If it's shrinking, P2 is pushing.",
+    ],
+    radio: "\"The rears are going\" — driver warning the team the rear tyres are degrading. This triggers a pit stop conversation.",
+  },
+  {
+    icon: "🔧", phase: "Pit Window (Laps 15–40)", time: "Where races are won and lost",
+    tips: [
+      "The 'undercut' — pit before your rival, put on fresh tyres, go fast, and come out ahead of them thanks to tyre advantage. Teams plot this on their timing screens.",
+      "The 'overcut' — stay out while rivals pit, use the clear track to go faster, then pit and come out ahead. Works on long straights where track position matters.",
+      "A pit stop takes ~2.5 seconds for a tyre change. Add in the pit lane speed limit and entry/exit, and a stop costs around 20–25 seconds.",
+    ],
+    radio: "\"We think you should box this lap\" — team telling the driver to pit. Driver might push back if they feel the tyres have more life.",
+  },
+  {
+    icon: "⚠️", phase: "Late Race Drama", time: "Safety cars, rain & decisions",
+    tips: [
+      "A Safety Car (SC) bunches up the whole field — teams frantically decide whether to pit for free (giving up track position) or stay out (keeping position but on old tyres).",
+      "If it starts raining, the call to switch to intermediate or wet tyres is one of the hardest decisions in F1. Go too early, waste time. Go too late, spin off.",
+      "Watch for drivers pitting for the fastest lap point — P1 might pit with 2 laps left just to set a fast time and gain a bonus championship point.",
+    ],
+    radio: "\"Safety car, safety car\" — massive radio traffic starts immediately. Teams yelling pit or stay decisions in real time.",
+  },
+  {
+    icon: "🏆", phase: "The Final Lap", time: "Everything on the line",
+    tips: [
+      "The chequered flag is shown to the race winner and then to every car after. All cars must take the flag — even if they're 3 laps down.",
+      "Parc fermé begins after the chequered flag — cars can't be touched by mechanics until post-race scrutineering. No last-minute repairs.",
+      "The podium ceremony: P3 walks first, P1 walks last. National anthems play. Watch for the team principals joining on the stage — often more drama there.",
+    ],
+    radio: "\"Brilliant job, brilliant job\" — engineer to driver on the cool-down lap. Or \"we'll talk when you're in the garage\" if it went badly.",
+  },
+];
+
+function FirstRaceSection() {
+  const [openPhase, setOpenPhase] = useState(0);
+  return (
+    <div>
+      <SectionHeader title="Watch Your" accent="First Race" group="Learn the Basics" icon="🎬"
+        intro="A step-by-step guide to watching a Formula 1 race for the very first time — what to look for, when to pay attention, and what all those radio calls mean." />
+
+      <div className="card" style={{ marginBottom: 20, borderLeft: "3px solid #e10600" }}>
+        <p style={{ fontSize: 12, color: "var(--text2)", lineHeight: 1.75 }}>
+          <strong style={{ color: "#e10600" }}>New to F1?</strong> A race is typically 60–70 laps over 90 minutes. Loads happen simultaneously — use this guide phase by phase as the race unfolds. Click each phase to expand it.
+        </p>
+      </div>
+
+      <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+        {FIRST_RACE_PHASES.map((phase, i) => {
+          const isOpen = openPhase === i;
+          return (
+            <div key={phase.phase} className="card" style={{ padding: 0, overflow: "hidden", borderLeft: isOpen ? "3px solid #e10600" : "3px solid var(--border2)", transition: "all 0.2s" }}>
+              <button onClick={() => setOpenPhase(isOpen ? null : i)}
+                style={{ width: "100%", padding: "14px 18px", background: "none", border: "none", cursor: "pointer", display: "flex", alignItems: "center", gap: 12, textAlign: "left" }}>
+                <span style={{ fontSize: 22, flexShrink: 0 }}>{phase.icon}</span>
+                <div style={{ flex: 1 }}>
+                  <div style={{ fontFamily: "Orbitron", fontSize: 11, fontWeight: 700, color: isOpen ? "#e10600" : "var(--text)" }}>{phase.phase}</div>
+                  <div style={{ fontSize: 10, color: "var(--text4)", marginTop: 2 }}>{phase.time}</div>
+                </div>
+                <span style={{ fontSize: 14, color: "var(--text4)", transform: isOpen ? "rotate(180deg)" : "none", transition: "transform 0.2s" }}>▼</span>
+              </button>
+              {isOpen && (
+                <div style={{ padding: "0 18px 18px" }}>
+                  <div style={{ display: "flex", flexDirection: "column", gap: 8, marginBottom: 12 }}>
+                    {phase.tips.map((tip, j) => (
+                      <div key={j} style={{ display: "flex", gap: 10, fontSize: 12, color: "var(--text2)", lineHeight: 1.7 }}>
+                        <span style={{ color: "#e10600", fontWeight: 700, flexShrink: 0 }}>{j + 1}.</span>
+                        <span>{tip}</span>
+                      </div>
+                    ))}
+                  </div>
+                  <div style={{ padding: "10px 14px", background: "rgba(39,244,210,0.06)", border: "1px solid rgba(39,244,210,0.2)", borderRadius: 6 }}>
+                    <div style={{ fontSize: 9, color: "#27F4D2", fontFamily: "Orbitron", letterSpacing: 2, marginBottom: 4 }}>📻 TEAM RADIO</div>
+                    <div style={{ fontSize: 11, color: "var(--text2)", lineHeight: 1.6, fontStyle: "italic" }}>{phase.radio}</div>
+                  </div>
+                </div>
+              )}
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
+// ─── RELIABILITY / DNF TRACKER ───────────────────────────────────────────────
+function ReliabilitySection() {
+  const [races, setRaces] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
+  const [lastUpdated, setLastUpdated] = useState(null);
+  const YEAR = new Date().getFullYear();
+
+  async function loadData() {
+    setLoading(true); setError(null);
+    try {
+      // Paginated full-season fetch — Jolpica caps each response at 100 rows.
+      setRaces(await fetchAllSeasonResults(YEAR));
+      setLastUpdated(new Date());
+    } catch (e) {
+      setError(e.message);
+    } finally {
+      setLoading(false);
+    }
+  }
+  useEffect(() => { loadData(); }, []);
+  useAutoRefresh(loadData, usePollingInterval(120_000, 30_000));
+
+  const { dnfsByDriver, dnfsByTeam, raceCount } = useMemo(() => {
+    const dnfsByDriver = {};
+    const dnfsByTeam = {};
+    races.forEach(race => {
+      (race.Results || []).forEach(r => {
+        const isDNF = r.status !== "Finished" && !r.status?.startsWith("+");
+        if (!isDNF) return;
+        const dId = r.Driver.driverId;
+        const dName = `${r.Driver.givenName} ${r.Driver.familyName}`;
+        const cId = r.Constructor.constructorId;
+        const cName = r.Constructor.name;
+        if (!dnfsByDriver[dId]) dnfsByDriver[dId] = { name: dName, constructorId: cId, team: cName, count: 0, reasons: {} };
+        dnfsByDriver[dId].count++;
+        dnfsByDriver[dId].reasons[r.status] = (dnfsByDriver[dId].reasons[r.status] || 0) + 1;
+        if (!dnfsByTeam[cId]) dnfsByTeam[cId] = { name: cName, constructorId: cId, count: 0, reasons: {} };
+        dnfsByTeam[cId].count++;
+        dnfsByTeam[cId].reasons[r.status] = (dnfsByTeam[cId].reasons[r.status] || 0) + 1;
+      });
+    });
+    return { dnfsByDriver, dnfsByTeam, raceCount: races.length };
+  }, [races]);
+
+  const driverList = Object.values(dnfsByDriver).sort((a, b) => b.count - a.count);
+  const teamList = Object.values(dnfsByTeam).sort((a, b) => b.count - a.count);
+
+  function reasonStr(reasons) {
+    return Object.entries(reasons).sort((a, b) => b[1] - a[1]).slice(0, 3)
+      .map(([s, n]) => `${n}× ${s}`).join(", ");
+  }
+
+  return (
+    <div>
+      <SectionHeader title={`${YEAR}`} accent="Reliability Tracker" group="Race & Stats" icon="🔧"
+        intro={`Every DNF and retirement from the ${YEAR} season. Who's been most reliable — and which teams are struggling?`} />
+
+      <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 16, flexWrap: "wrap" }}>
+        <div style={{ display: "inline-flex", alignItems: "center", gap: 6, padding: "4px 12px", background: "rgba(0,220,120,0.08)", border: "1px solid rgba(0,220,120,0.25)", borderRadius: 20 }}>
+          <div style={{ width: 6, height: 6, borderRadius: "50%", background: loading ? "#666" : "#00dc78", boxShadow: loading ? "none" : "0 0 6px #00dc78" }} />
+          <span style={{ fontSize: 10, color: "#00dc78", fontFamily: "Orbitron", letterSpacing: 1 }}>LIVE · {raceCount} races analysed</span>
+        </div>
+        {lastUpdated && <span style={{ fontSize: 10, color: "var(--text4)" }}>Updated {lastUpdated.toLocaleTimeString()}</span>}
+        <button onClick={loadData} disabled={loading} style={{ marginLeft: "auto", padding: "6px 14px", background: "transparent", border: "1px solid var(--border2)", color: "var(--text3)", fontFamily: "Orbitron", fontSize: 9, letterSpacing: 2, cursor: loading ? "wait" : "pointer", borderRadius: 20 }}>
+          <span className={loading ? "spin" : ""}>↻</span> Refresh
+        </button>
+      </div>
+
+      {loading && (
+        <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 16 }}>
+          {[1, 2].map(i => <div key={i} className="skeleton-card"><div className="skeleton skel skel-title" />{[1,2,3,4,5].map(j => <div key={j} className="skeleton skel skel-line w-80" style={{ marginBottom: 8 }} />)}</div>)}
+        </div>
+      )}
+      {error && !loading && <div className="card" style={{ borderLeft: "3px solid #e10600", textAlign: "center", padding: 24 }}><div style={{ fontSize: 10, color: "#e10600", fontFamily: "Orbitron", letterSpacing: 2 }}>DATA UNAVAILABLE</div><p style={{ fontSize: 12, color: "var(--text3)", marginTop: 8 }}>{error}</p></div>}
+
+      {!loading && !error && raceCount === 0 && <EmptyState icon="🔧" title="NO DATA YET" sub="Reliability data will appear once race results are available." />}
+
+      {!loading && !error && raceCount > 0 && (
+        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(min(100%, 420px), 1fr))", gap: 20 }}>
+          {/* Driver DNF leaderboard */}
+          <div>
+            <div className="section-title" style={{ fontSize: "clamp(13px,3vw,18px)", marginBottom: 8 }}>Driver <span>Retirements</span></div>
+            <div className="section-line" />
+            {driverList.length === 0
+              ? <div style={{ padding: 20, color: "var(--text3)", fontSize: 12 }}>✅ No retirements recorded yet!</div>
+              : driverList.map(d => {
+                const col = ergastColor(d.constructorId);
+                return (
+                  <div key={d.name} className="card" style={{ padding: "12px 16px", marginBottom: 8, borderLeft: `3px solid ${col}` }}>
+                    <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+                      <span style={{ fontFamily: "Orbitron", fontWeight: 900, fontSize: 22, color: "#e10600", minWidth: 32 }}>{d.count}</span>
+                      <div style={{ flex: 1 }}>
+                        <div style={{ fontWeight: 700, fontSize: 13, color: "var(--text)" }}>{d.name}</div>
+                        <div style={{ fontSize: 10, color: "var(--text3)", marginTop: 2 }}>{d.team}</div>
+                      </div>
+                    </div>
+                    <div style={{ fontSize: 10, color: "var(--text4)", marginTop: 6, fontFamily: "Orbitron", letterSpacing: 1 }}>{reasonStr(d.reasons)}</div>
+                  </div>
+                );
+              })
+            }
+          </div>
+
+          {/* Constructor DNF leaderboard */}
+          <div>
+            <div className="section-title" style={{ fontSize: "clamp(13px,3vw,18px)", marginBottom: 8 }}>Constructor <span>Retirements</span></div>
+            <div className="section-line" />
+            {teamList.length === 0
+              ? <div style={{ padding: 20, color: "var(--text3)", fontSize: 12 }}>✅ No retirements recorded yet!</div>
+              : teamList.map(t => {
+                const col = ergastColor(t.constructorId);
+                return (
+                  <div key={t.name} className="card" style={{ padding: "12px 16px", marginBottom: 8, borderLeft: `3px solid ${col}` }}>
+                    <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+                      <span style={{ fontFamily: "Orbitron", fontWeight: 900, fontSize: 22, color: "#e10600", minWidth: 32 }}>{t.count}</span>
+                      <div style={{ flex: 1 }}>
+                        <div style={{ fontWeight: 700, fontSize: 13, color: "var(--text)" }}>{t.name}</div>
+                        <div style={{ fontSize: 10, color: "var(--text4)", marginTop: 6, fontFamily: "Orbitron", letterSpacing: 1 }}>{reasonStr(t.reasons)}</div>
+                      </div>
+                    </div>
+                  </div>
+                );
+              })
+            }
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+// ─── RACE WEEKEND SCHEDULE ────────────────────────────────────────────────────
+// Sessions data for remaining 2026 rounds (UTC times)
+const SESSION_DATA = {
+  // Round 7 — Emilia Romagna GP (Imola) — standard weekend
+  7:  { fp1: "2026-05-22T11:30:00Z", fp2: "2026-05-22T15:00:00Z", fp3: "2026-05-23T10:30:00Z", quali: "2026-05-23T14:00:00Z", race: "2026-05-24T13:00:00Z" },
+  // Round 8 — Monaco GP — standard weekend
+  8:  { fp1: "2026-06-05T11:30:00Z", fp2: "2026-06-05T15:00:00Z", fp3: "2026-06-06T10:30:00Z", quali: "2026-06-06T14:00:00Z", race: "2026-06-07T13:00:00Z" },
+  // Round 9 — Canadian GP (Montreal) — standard weekend
+  9:  { fp1: "2026-06-12T17:30:00Z", fp2: "2026-06-12T21:00:00Z", fp3: "2026-06-13T16:30:00Z", quali: "2026-06-13T20:00:00Z", race: "2026-06-14T18:00:00Z" },
+  // Round 10 — Spanish GP (Barcelona) — standard weekend
+  10: { fp1: "2026-06-26T11:30:00Z", fp2: "2026-06-26T15:00:00Z", fp3: "2026-06-27T10:30:00Z", quali: "2026-06-27T14:00:00Z", race: "2026-06-28T13:00:00Z" },
+  // Round 11 — Austrian GP (sprint)
+  11: { fp1: "2026-07-03T11:30:00Z", sprintQual: "2026-07-03T15:30:00Z", sprint: "2026-07-04T11:00:00Z", quali: "2026-07-04T15:00:00Z", race: "2026-07-05T13:00:00Z" },
+  // Round 12 — British GP (Silverstone) — standard weekend
+  12: { fp1: "2026-07-10T11:30:00Z", fp2: "2026-07-10T15:00:00Z", fp3: "2026-07-11T10:30:00Z", quali: "2026-07-11T14:00:00Z", race: "2026-07-12T14:00:00Z" },
+  // Round 13 — Belgian GP (Spa) — standard weekend
+  13: { fp1: "2026-07-17T11:30:00Z", fp2: "2026-07-17T15:00:00Z", fp3: "2026-07-18T10:30:00Z", quali: "2026-07-18T14:00:00Z", race: "2026-07-19T13:00:00Z" },
+  // Round 14 — Hungarian GP — standard weekend
+  14: { fp1: "2026-07-31T11:30:00Z", fp2: "2026-07-31T15:00:00Z", fp3: "2026-08-01T10:30:00Z", quali: "2026-08-01T14:00:00Z", race: "2026-08-02T13:00:00Z" },
+  // Round 15 — Dutch GP (Zandvoort) — standard weekend
+  15: { fp1: "2026-08-28T10:30:00Z", fp2: "2026-08-28T14:00:00Z", fp3: "2026-08-29T09:30:00Z", quali: "2026-08-29T13:00:00Z", race: "2026-08-30T13:00:00Z" },
+  // Round 16 — Italian GP (Monza) — standard weekend
+  16: { fp1: "2026-09-04T11:30:00Z", fp2: "2026-09-04T15:00:00Z", fp3: "2026-09-05T10:30:00Z", quali: "2026-09-05T14:00:00Z", race: "2026-09-06T13:00:00Z" },
+  // Round 17 — Azerbaijan GP (Baku) — standard weekend
+  17: { fp1: "2026-09-18T09:30:00Z", fp2: "2026-09-18T13:00:00Z", fp3: "2026-09-19T08:30:00Z", quali: "2026-09-19T12:00:00Z", race: "2026-09-20T11:00:00Z" },
+  // Round 18 — Singapore GP — standard weekend
+  18: { fp1: "2026-10-02T09:30:00Z", fp2: "2026-10-02T13:00:00Z", fp3: "2026-10-03T09:30:00Z", quali: "2026-10-03T13:00:00Z", race: "2026-10-04T12:00:00Z" },
+  // Round 19 — United States GP (Austin, sprint)
+  19: { fp1: "2026-10-16T16:30:00Z", sprintQual: "2026-10-16T20:30:00Z", sprint: "2026-10-17T16:00:00Z", quali: "2026-10-17T20:00:00Z", race: "2026-10-18T19:00:00Z" },
+  // Round 20 — Mexico City GP — standard weekend
+  20: { fp1: "2026-10-23T18:30:00Z", fp2: "2026-10-23T22:00:00Z", fp3: "2026-10-24T17:30:00Z", quali: "2026-10-24T21:00:00Z", race: "2026-10-25T20:00:00Z" },
+  // Round 21 — São Paulo GP (sprint)
+  21: { fp1: "2026-11-06T14:30:00Z", sprintQual: "2026-11-06T18:30:00Z", sprint: "2026-11-07T14:00:00Z", quali: "2026-11-07T18:00:00Z", race: "2026-11-08T17:00:00Z" },
+  // Round 22 — Las Vegas GP — standard weekend
+  22: { fp1: "2026-11-19T21:30:00Z", fp2: "2026-11-20T01:00:00Z", fp3: "2026-11-20T21:30:00Z", quali: "2026-11-21T01:00:00Z", race: "2026-11-21T22:00:00Z" },
+  // Round 23 — Qatar GP (sprint)
+  23: { fp1: "2026-11-27T12:30:00Z", sprintQual: "2026-11-27T16:30:00Z", sprint: "2026-11-28T13:00:00Z", quali: "2026-11-28T17:00:00Z", race: "2026-11-29T15:00:00Z" },
+  // Round 24 — Abu Dhabi GP — standard weekend
+  24: { fp1: "2026-12-04T09:30:00Z", fp2: "2026-12-04T13:00:00Z", fp3: "2026-12-05T09:30:00Z", quali: "2026-12-05T13:00:00Z", race: "2026-12-06T13:00:00Z" },
+};
+
+const SESSION_LABELS = {
+  fp1: "Free Practice 1", fp2: "Free Practice 2", fp3: "Free Practice 3",
+  sprintQual: "Sprint Qualifying", sprint: "Sprint Race",
+  quali: "Qualifying", race: "Race",
+};
+const SESSION_ICONS = {
+  fp1: "🔍", fp2: "🔍", fp3: "🔍", sprintQual: "⚡", sprint: "⚡", quali: "⏱", race: "🏁",
+};
+
+function RaceScheduleSection() {
+  const now = new Date();
+  const nextRace = RACE_CALENDAR_2026.find(r => !r.cancelled && new Date(r.date) > now)
+    || RACE_CALENDAR_2026[RACE_CALENDAR_2026.length - 1];
+  const sessions = nextRace ? SESSION_DATA[nextRace.round] : null;
+  const tz = Intl.DateTimeFormat().resolvedOptions().timeZone;
+  const [tick, setTick] = useState(0);
+
+  useEffect(() => {
+    const id = setInterval(() => setTick(t => t + 1), 1000);
+    return () => clearInterval(id);
+  }, []);
+
+  // Find current/next session
+  const sessionEntries = sessions
+    ? Object.entries(sessions).map(([key, iso]) => ({ key, iso, date: new Date(iso) })).sort((a, b) => a.date - b.date)
+    : [];
+
+  const nextSession = sessionEntries.find(s => s.date > now);
+  const currentSession = sessionEntries.slice().reverse().find(s => s.date <= now && now < new Date(s.date.getTime() + 90 * 60000));
+
+  function fmtDate(d) {
+    return d.toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short", timeZone: tz });
+  }
+  function fmtTime(d) {
+    return d.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", timeZone: tz });
+  }
+  function countdown(target) {
+    const diff = target - now;
+    if (diff <= 0) return "Now";
+    const h = Math.floor(diff / 3600000);
+    const m = Math.floor((diff % 3600000) / 60000);
+    const s = Math.floor((diff % 60000) / 1000);
+    if (h > 48) return `${Math.floor(h / 24)}d ${h % 24}h`;
+    if (h > 0) return `${h}h ${m}m`;
+    return `${m}m ${s}s`;
+  }
+
+  if (!nextRace) return <EmptyState icon="📅" title="SEASON COMPLETE" sub="All 2026 races finished." />;
+
+  return (
+    <div>
+      <SectionHeader title="Race Weekend" accent="Schedule" group="Race & Stats" icon="📅"
+        intro={`All session times for the next race — shown in your local timezone (${tz.replace(/_/g, " ")}).`} />
+
+      {/* Race header */}
+      <div className="card" style={{ marginBottom: 20, borderLeft: "4px solid #e10600" }}>
+        <div style={{ display: "flex", alignItems: "center", gap: 14 }}>
+          <span style={{ fontSize: 40 }}>{nextRace.flag}</span>
+          <div>
+            <div style={{ fontFamily: "Orbitron", fontSize: "clamp(14px,3vw,20px)", fontWeight: 900, color: "var(--text)" }}>{nextRace.name}</div>
+            <div style={{ fontSize: 12, color: "var(--text3)", marginTop: 2 }}>{nextRace.circuit} · Round {nextRace.round}</div>
+          </div>
+          {nextSession && (
+            <div style={{ marginLeft: "auto", textAlign: "right" }}>
+              <div style={{ fontSize: 9, color: "#e10600", fontFamily: "Orbitron", letterSpacing: 2 }}>NEXT SESSION IN</div>
+              <div style={{ fontFamily: "Orbitron", fontSize: "clamp(14px,3vw,20px)", fontWeight: 900, color: "#e10600" }}>{countdown(nextSession.date)}</div>
+            </div>
+          )}
+        </div>
+      </div>
+
+      {/* Session timetable */}
+      {sessions ? (
+        <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+          {sessionEntries.map(({ key, date }) => {
+            const isPast = date < now;
+            const isNext = nextSession?.key === key;
+            const isCurrent = currentSession?.key === key;
+            return (
+              <div key={key} className="card" style={{
+                padding: "14px 18px",
+                borderLeft: isCurrent ? "4px solid #00dc78" : isNext ? "4px solid #e10600" : isPast ? "4px solid var(--border2)" : "4px solid var(--border)",
+                opacity: isPast ? 0.55 : 1,
+                display: "flex", alignItems: "center", gap: 14,
+              }}>
+                <span style={{ fontSize: 22, flexShrink: 0 }}>{SESSION_ICONS[key]}</span>
+                <div style={{ flex: 1 }}>
+                  <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
+                    <span style={{ fontFamily: "Orbitron", fontSize: 12, fontWeight: 700, color: isCurrent ? "#00dc78" : isNext ? "#e10600" : "var(--text)" }}>
+                      {SESSION_LABELS[key]}
+                    </span>
+                    {isCurrent && <span style={{ fontSize: 9, background: "#00dc7820", color: "#00dc78", border: "1px solid #00dc7840", borderRadius: 10, padding: "1px 7px", fontFamily: "Orbitron", letterSpacing: 1 }}>LIVE</span>}
+                    {isPast && !isCurrent && <span style={{ fontSize: 9, color: "var(--text4)", fontFamily: "Orbitron" }}>DONE</span>}
+                  </div>
+                  <div style={{ fontSize: 11, color: "var(--text3)", marginTop: 3 }}>{fmtDate(date)} · {fmtTime(date)}</div>
+                </div>
+                {isNext && !isCurrent && (
+                  <div style={{ textAlign: "right", flexShrink: 0 }}>
+                    <div style={{ fontFamily: "Orbitron", fontWeight: 700, fontSize: 13, color: "#e10600" }}>{countdown(date)}</div>
+                    <div style={{ fontSize: 9, color: "var(--text4)", fontFamily: "Orbitron" }}>AWAY</div>
+                  </div>
+                )}
+              </div>
+            );
+          })}
+        </div>
+      ) : (
+        <div className="card" style={{ textAlign: "center", padding: 32 }}>
+          <div style={{ fontSize: 32, marginBottom: 10 }}>📅</div>
+          <div style={{ fontFamily: "Orbitron", fontSize: 10, color: "var(--text3)", letterSpacing: 2 }}>SESSION TIMES COMING SOON</div>
+          <p style={{ fontSize: 12, color: "var(--text4)", marginTop: 8 }}>Exact session times for Round {nextRace.round} will be added closer to the race weekend.</p>
+        </div>
+      )}
+
+      <div style={{ marginTop: 12, fontSize: 10, color: "var(--text4)", textAlign: "center" }}>
+        All times shown in your local timezone · {tz.replace(/_/g, " ")}
+      </div>
+    </div>
+  );
+}
+
+// ─── DRIVER PROFILE MODAL ────────────────────────────────────────────────────
+function DriverProfileModal({ driver: d, onClose, onCompare }) {
+  useEffect(() => {
+    document.body.style.overflow = "hidden";
+    return () => { document.body.style.overflow = ""; };
+  }, []);
+
+  const avg = { skill: 75, racecraft: 75, consistency: 75, media: 75 };
+  const axes = [
+    { label: "Raw Speed", key: "skill" },
+    { label: "Racecraft", key: "racecraft" },
+    { label: "Consistency", key: "consistency" },
+    { label: "Media Appeal", key: "media" },
+  ];
+
+  return (
+    <div onClick={onClose} style={{ position: "fixed", inset: 0, background: "rgba(0,0,0,0.75)", zIndex: 2000, display: "flex", alignItems: "flex-start", justifyContent: "center", overflowY: "auto", padding: "20px 16px 40px" }}>
+      <div onClick={e => e.stopPropagation()} style={{ background: "var(--bg2)", borderRadius: 16, maxWidth: 560, width: "100%", border: "1px solid var(--border2)", position: "relative", marginTop: 20 }}>
+        {/* Close */}
+        <button onClick={onClose} style={{ position: "absolute", top: 14, right: 14, background: "var(--bg3)", border: "none", color: "var(--text2)", fontSize: 18, width: 32, height: 32, borderRadius: "50%", cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center" }}>✕</button>
+
+        {/* Header */}
+        <div style={{ padding: "24px 24px 0", borderBottom: "1px solid var(--border)", paddingBottom: 20, borderTop: `4px solid ${d.teamColor}` }}>
+          <div style={{ display: "flex", alignItems: "center", gap: 16 }}>
+            <div style={{ fontFamily: "Orbitron", fontWeight: 900, fontSize: 48, color: d.teamColor + "40", lineHeight: 1 }}>#{d.number}</div>
+            <div>
+              <div style={{ fontFamily: "Orbitron", fontWeight: 900, fontSize: "clamp(16px,4vw,22px)", color: "var(--text)", lineHeight: 1.1 }}>{d.name}</div>
+              <div style={{ fontSize: 12, color: "var(--text3)", marginTop: 4 }}>{d.country}</div>
+              <div style={{ display: "inline-block", background: d.teamColor + "22", color: d.teamColor, border: `1px solid ${d.teamColor}44`, padding: "2px 8px", borderRadius: 4, fontSize: 10, fontWeight: 700, fontFamily: "Orbitron", marginTop: 6 }}>{d.team}</div>
+            </div>
+          </div>
+          {/* Stats row */}
+          <div style={{ display: "flex", gap: 20, marginTop: 16, flexWrap: "wrap" }}>
+            {[["🏆", d.championships, "Titles"], ["🏁", d.wins, "Wins"], ["🥇", d.poles, "Poles"], ["📅", d.seasons, "Active"]].map(([ic, v, l]) => (
+              <div key={l} style={{ textAlign: "center" }}>
+                <div style={{ fontFamily: "Orbitron", fontSize: 16, fontWeight: 900, color: d.teamColor }}>{ic} {v}</div>
+                <div style={{ fontSize: 9, color: "var(--text4)", letterSpacing: 1, fontFamily: "Orbitron" }}>{l}</div>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        <div style={{ padding: 24 }}>
+          {/* Ratings bars */}
+          <div style={{ marginBottom: 20 }}>
+            <div style={{ fontFamily: "Orbitron", fontSize: 9, color: "#e10600", letterSpacing: 2, marginBottom: 10 }}>RATINGS</div>
+            {axes.map(({ label, key }) => (
+              <div key={key} style={{ marginBottom: 10 }}>
+                <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 4 }}>
+                  <span style={{ fontSize: 11, color: "var(--text3)" }}>{label}</span>
+                  <span style={{ fontFamily: "Orbitron", fontSize: 12, fontWeight: 700, color: d.teamColor }}>{d[key]}</span>
+                </div>
+                <div style={{ height: 6, background: "var(--bg3)", borderRadius: 3, overflow: "hidden" }}>
+                  <div style={{ height: "100%", width: `${d[key]}%`, background: d.teamColor, boxShadow: `0 0 6px ${d.teamColor}80`, borderRadius: 3, transition: "width 0.7s" }} />
+                </div>
+              </div>
+            ))}
+          </div>
+
+          {/* Radar */}
+          <div style={{ marginBottom: 20 }}>
+            <div style={{ fontFamily: "Orbitron", fontSize: 9, color: "#e10600", letterSpacing: 2, marginBottom: 10 }}>RADAR vs AVERAGE (75)</div>
+            <div className="radar-wrap" style={{ maxWidth: 260, margin: "0 auto" }}>
+              <RadarChart d1={d} d2={avg} color1={d.teamColor} color2="rgba(255,255,255,0.2)" />
+            </div>
+          </div>
+
+          {/* Bio */}
+          <div style={{ marginBottom: 16 }}>
+            <div style={{ fontFamily: "Orbitron", fontSize: 9, color: "#e10600", letterSpacing: 2, marginBottom: 8 }}>DRIVER PROFILE</div>
+            <p style={{ fontSize: 12, color: "var(--text2)", lineHeight: 1.8 }}>{d.desc}</p>
+          </div>
+          {d.mediaNote && (
+            <div style={{ padding: "10px 14px", background: "rgba(153,102,255,0.08)", border: "1px solid rgba(153,102,255,0.2)", borderRadius: 6, marginBottom: 20 }}>
+              <div style={{ fontSize: 9, color: "#9966FF", fontFamily: "Orbitron", letterSpacing: 2, marginBottom: 4 }}>MEDIA & PERSONALITY</div>
+              <p style={{ fontSize: 11, color: "var(--text2)", lineHeight: 1.7 }}>{d.mediaNote}</p>
+            </div>
+          )}
+
+          {/* Compare button */}
+          <button onClick={() => { onCompare(d.id); onClose(); }}
+            style={{ width: "100%", padding: "12px 20px", background: "#e10600", border: "none", color: "#fff", fontFamily: "Orbitron", fontSize: 11, letterSpacing: 2, cursor: "pointer", borderRadius: 8, boxShadow: "0 4px 20px rgba(225,6,0,0.35)" }}>
+            COMPARE WITH ANOTHER DRIVER →
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ─── PIT WALL SECTION ────────────────────────────────────────────────────────
+const PW_TEAM_COLORS = {
+  mercedes: "var(--pw-mercedes)", ferrari: "var(--pw-ferrari)",
+  mclaren: "var(--pw-mclaren)", red_bull: "var(--pw-redbull)",
+  williams: "var(--pw-williams)", haas: "var(--pw-haas)",
+  alpine: "var(--pw-alpine)", sauber: "var(--pw-audi)",
+  rb: "var(--pw-racingbulls)", aston_martin: "var(--pw-aston)",
+  cadillac: "var(--pw-cadillac)",
+};
+
+function PitWallSection() {
+  const YEAR = new Date().getFullYear();
+
+  const [driverStandings, setDriverStandings] = useState([]);
+  const [ctorStandings, setCtorStandings] = useState([]);
+  const [lastRace, setLastRace] = useState(null);
+  const [news, setNews] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [lastUpdated, setLastUpdated] = useState(null);
+  const [standingsRound, setStandingsRound] = useState(null);
+  const [countdown, setCountdown] = useState({ d: "00", h: "00", m: "00", s: "00" });
+  const [greeting, setGreeting] = useState("");
+  const [dateline, setDateline] = useState("");
+  const calRef = useRef(null);
+
+  const nextRace = RACE_CALENDAR_2026.find(r => !r.cancelled && new Date(r.date) > new Date())
+    || RACE_CALENDAR_2026[RACE_CALENDAR_2026.length - 1];
+
+  const loadData = useCallback(async () => {
+    try {
+      // /last/results.json returns the latest *scheduled* round even when it
+      // hasn't been run yet (Jolpica sometimes pre-stamps future races as
+      // "Finished"). Use paginated full-season results instead and pick the
+      // most recent race whose date is in the past — avoids showing a future
+      // podium and avoids Jolpica's silent 100-row pagination cap.
+      const [drvData, ctorData, allRacesArr] = await Promise.all([
+        jolpicaGet(`/${YEAR}/driverStandings.json`),
+        jolpicaGet(`/${YEAR}/constructorStandings.json`),
+        fetchAllSeasonResults(YEAR),
+      ]);
+      const drvList = drvData?.MRData?.StandingsTable?.StandingsLists?.[0]?.DriverStandings || [];
+      const ctorList = ctorData?.MRData?.StandingsTable?.StandingsLists?.[0]?.ConstructorStandings || [];
+      const round = drvData?.MRData?.StandingsTable?.StandingsLists?.[0]?.round;
+      if (round) setStandingsRound(round);
+
+      setDriverStandings(drvList.map((d, i) => ({
+        pos: i + 1,
+        name: `${d.Driver.givenName} ${d.Driver.familyName}`,
+        code: d.Driver.code || d.Driver.familyName.slice(0, 3).toUpperCase(),
+        team: d.Constructors?.[0]?.name || "—",
+        constructorId: d.Constructors?.[0]?.constructorId || "",
+        pts: parseFloat(d.points),
+        wins: parseInt(d.wins),
+        gap: i === 0 ? null : parseFloat(drvList[0].points) - parseFloat(d.points),
+      })));
+
+      setCtorStandings(ctorList.map((c, i) => ({
+        pos: i + 1,
+        name: c.Constructor.name,
+        constructorId: c.Constructor.constructorId,
+        pts: parseFloat(c.points),
+        wins: parseInt(c.wins),
+      })));
+
+      // Pick the most recent race that has actually happened (date in the past)
+      // AND has result rows. Defends against Jolpica pre-stamping future races
+      // with status="Finished".
+      const nowTs = Date.now();
+      const completed = (allRacesArr || []).filter(r => r.Results?.length > 0 && new Date(r.date).getTime() < nowTs);
+      const latestRace = completed.length ? completed[completed.length - 1] : null;
+      if (latestRace) setLastRace(latestRace);
+      setLastUpdated(new Date());
+    } catch { /* keep existing state */ }
+    finally { setLoading(false); }
+  }, [YEAR]);
+
+  useEffect(() => { loadData(); }, [loadData]);
+  useAutoRefresh(loadData, usePollingInterval(60_000, 30_000));
+
+  const loadNews = useCallback(() => {
+    fetch("/api/news")
+      .then(r => { if (!r.ok) throw new Error(`HTTP ${r.status}`); return r.json(); })
+      .then(data => setNews(data.items?.slice(0, 4) || []))
+      .catch(() => {});
+  }, []);
+  useEffect(() => { loadNews(); }, [loadNews]);
+  useAutoRefresh(loadNews, 5 * 60_000);
+
+  useEffect(() => {
+    const now = new Date();
+    const h = now.getHours();
+    setGreeting(h < 12 ? "Good morning" : h < 17 ? "Good afternoon" : "Good evening");
+    const D = ["SUN", "MON", "TUE", "WED", "THU", "FRI", "SAT"];
+    const M = ["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"];
+    setDateline(`${D[now.getDay()]} · ${String(now.getDate()).padStart(2, "0")} ${M[now.getMonth()]} · ${now.getFullYear()}`);
+  }, []);
+
+  useEffect(() => {
+    if (!nextRace) return;
+    const target = new Date(nextRace.date).getTime();
+    const pad = n => String(n).padStart(2, "0");
+    function tick() {
+      const diff = target - Date.now();
+      if (diff <= 0) { setCountdown({ d: "00", h: "00", m: "00", s: "00" }); return; }
+      setCountdown({
+        d: pad(Math.floor(diff / 86400000)),
+        h: pad(Math.floor((diff % 86400000) / 3600000)),
+        m: pad(Math.floor((diff % 3600000) / 60000)),
+        s: pad(Math.floor((diff % 60000) / 1000)),
+      });
+    }
+    tick();
+    const id = setInterval(tick, 1000);
+    return () => clearInterval(id);
+  }, [nextRace?.date]);
+
+  useEffect(() => {
+    const t = setTimeout(() => {
+      const next = calRef.current?.querySelector(".pw-cal-round.next");
+      if (next) calRef.current.scrollTo({ left: next.offsetLeft - 60, behavior: "smooth" });
+    }, 1200);
+    return () => clearTimeout(t);
+  }, []);
+
+  const tickerItems = useMemo(() => {
+    const leader = driverStandings[0];
+    const second = driverStandings[1];
+    const ctorLeader = ctorStandings[0];
+    return [
+      leader ? { sym: "WDC", val: leader.code, pts: `${leader.pts} pts` } : null,
+      ctorLeader ? { sym: "WCC", val: ctorLeader.name.toUpperCase(), pts: `${ctorLeader.pts} pts` } : null,
+      nextRace ? { sym: "NEXT", val: nextRace.name.toUpperCase(), pts: new Date(nextRace.date).toLocaleDateString("en-GB", { day: "numeric", month: "short" }) } : null,
+      leader && second ? { sym: "LEAD", val: `+${(leader.pts - second.pts).toFixed(1)}`, pts: "PTS GAP" } : null,
+    ].filter(Boolean);
+  }, [driverStandings, ctorStandings, nextRace]);
+
+  const racesCompleted = RACE_CALENDAR_2026.filter(r => !r.cancelled && new Date(r.date) < new Date()).length;
+  const podium = lastRace?.Results?.slice(0, 3) || [];
+
+  return (
+    <div className="pitwall-root">
+      {/* ── Ticker ── */}
+      {tickerItems.length > 0 && (
+        <div className="pw-ticker-wrap">
+          <div className="pw-ticker-label">LIVE</div>
+          <div className="pw-ticker-track">
+            {[...tickerItems, ...tickerItems].map((item, i) => (
+              <span key={i} className="pw-ticker-item">
+                <span className="pw-ticker-sym">{item.sym}</span>
+                <span className="pw-ticker-val">{item.val}</span>
+                <span className="pw-ticker-pts">{item.pts}</span>
+                <span className="pw-ticker-sep">◆</span>
+              </span>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {/* ── Hero ── */}
+      <header className="pw-hero">
+        <div className="pw-hero-inner">
+          <div className="pw-hero-meta">
+            <div className="pw-dateline">{dateline}</div>
+            <div className="pw-edition">RACE INTELLIGENCE · {YEAR} SEASON</div>
+          </div>
+          <h1 className="pw-hero-title">The Pit Wall.</h1>
+          <p className="pw-hero-sub">{greeting}. Here's everything happening in Formula 1 right now.</p>
+          {lastUpdated && (
+            <div className="pw-hero-updated">
+              <span className="pw-live-dot" /> Live data · Updated {lastUpdated.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" })}
+              {standingsRound && (
+                <span style={{ marginLeft: 12, fontFamily: "'JetBrains Mono',monospace", fontSize: 9, letterSpacing: ".18em", color: "var(--pw-ink-3)", textTransform: "uppercase" }}>
+                  · Standings reflect Round {standingsRound}
+                </span>
+              )}
+            </div>
+          )}
+        </div>
+      </header>
+
+      {/* ── Race Block ── */}
+      {nextRace && (
+        <section className="pw-race-block">
+          <div className="pw-race-inner">
+            <div className="pw-race-left">
+              <div className="pw-race-tag">NEXT RACE</div>
+              <div className="pw-race-flag">{nextRace.flag}</div>
+              <div className="pw-race-name">{nextRace.name}</div>
+              <div className="pw-race-circuit">{nextRace.circuit}</div>
+              <div className="pw-race-date">
+                {new Date(nextRace.date).toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long", year: "numeric" })}
+              </div>
+              <div className="pw-race-round">Round {nextRace.round} of {RACE_CALENDAR_2026.filter(r => !r.cancelled).length}</div>
+            </div>
+            <div className="pw-race-right">
+              <div className="pw-countdown-label">RACE STARTS IN</div>
+              <div className="pw-countdown">
+                {[["d", "DAYS"], ["h", "HRS"], ["m", "MIN"], ["s", "SEC"]].map(([k, lbl]) => (
+                  <div key={k} className="pw-cd-unit">
+                    <div className="pw-cd-num">{countdown[k]}</div>
+                    <div className="pw-cd-lbl">{lbl}</div>
+                  </div>
+                ))}
+              </div>
+              <div className="pw-season-progress">
+                <div className="pw-sp-label">SEASON PROGRESS</div>
+                <div className="pw-sp-bar">
+                  <div className="pw-sp-fill" style={{ width: `${(racesCompleted / RACE_CALENDAR_2026.filter(r => !r.cancelled).length) * 100}%` }} />
+                </div>
+                <div className="pw-sp-text">{racesCompleted} of {RACE_CALENDAR_2026.filter(r => !r.cancelled).length} races complete</div>
+              </div>
+            </div>
+          </div>
+        </section>
+      )}
+
+      {/* ── Calendar Strip ── */}
+      <section className="pw-cal-section">
+        <div className="pw-cal-header">
+          <div className="pw-section-label">SEASON CALENDAR</div>
+        </div>
+        <div className="pw-cal-strip" ref={calRef}>
+          {RACE_CALENDAR_2026.filter(r => !r.cancelled).map(r => {
+            const isPast = new Date(r.date) < new Date();
+            const isNext = r.round === nextRace?.round;
+            return (
+              <div key={r.round} className={`pw-cal-round${isPast ? " done" : ""}${isNext ? " next" : ""}`}>
+                <div className="pw-cal-flag">{r.flag}</div>
+                <div className="pw-cal-rnum">R{r.round}</div>
+                <div className="pw-cal-rname">{r.name.replace(" Grand Prix", "").replace(" GP", "")}</div>
+                <div className="pw-cal-rdate">
+                  {new Date(r.date).toLocaleDateString("en-GB", { day: "numeric", month: "short" })}
+                </div>
+                {isPast && <div className="pw-cal-done-tick">✓</div>}
+                {isNext && <div className="pw-cal-next-badge">NEXT</div>}
+              </div>
+            );
+          })}
+        </div>
+      </section>
+
+      {/* ── Main Grid (3 cols) ── */}
+      <section className="pw-main-grid">
+        {/* ── Left: Last Race Podium ── */}
+        <div className="pw-col pw-col-left">
+          <div className="pw-section-label">LAST RACE</div>
+          {lastRace ? (
+            <>
+              <div className="pw-last-race-name">{lastRace.raceName}</div>
+              <div className="pw-last-race-date">
+                {new Date(lastRace.date).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" })}
+              </div>
+              {loading && podium.length === 0 ? (
+                <div className="pw-skeleton" style={{ height: 120, marginTop: 16 }} />
+              ) : podium.length > 0 ? (
+                <div className="pw-podium">
+                  {podium.map((r, i) => {
+                    const medals = ["🥇", "🥈", "🥉"];
+                    const cid = r.Constructor?.constructorId || "";
+                    const teamColor = PW_TEAM_COLORS[cid] || "var(--pw-racing)";
+                    return (
+                      <div key={r.position} className="pw-podium-row" style={{ "--team-color": teamColor }}>
+                        <span className="pw-podium-medal">{medals[i]}</span>
+                        <div className="pw-podium-info">
+                          <div className="pw-podium-driver">
+                            {r.Driver.givenName} {r.Driver.familyName}
+                          </div>
+                          <div className="pw-podium-team">{r.Constructor?.name}</div>
+                        </div>
+                        <div className="pw-podium-time">
+                          {r.Time?.time || (i === 0 ? "WINNER" : r.status)}
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              ) : (
+                <div className="pw-no-data">No result data yet</div>
+              )}
+            </>
+          ) : loading ? (
+            <>
+              <div className="pw-skeleton" style={{ height: 20, width: "70%", marginBottom: 8 }} />
+              <div className="pw-skeleton" style={{ height: 120 }} />
+            </>
+          ) : (
+            <div className="pw-no-data">No race results available yet</div>
+          )}
+
+          {/* Paddock News */}
+          <div className="pw-section-label" style={{ marginTop: 32 }}>PADDOCK NEWS</div>
+          {loading && news.length === 0 ? (
+            [1, 2, 3].map(n => <div key={n} className="pw-skeleton" style={{ height: 64, marginBottom: 8 }} />)
+          ) : news.length > 0 ? (
+            <div className="pw-news-list">
+              {news.map((item, i) => (
+                <a key={item.link || i} href={item.link} target="_blank" rel="noopener noreferrer" className="pw-news-item">
+                  {item.image && <img src={item.image} alt="" className="pw-news-thumb" loading="lazy" />}
+                  <div className="pw-news-body">
+                    <div className="pw-news-title">{item.title}</div>
+                    {item.pubDate && (
+                      <div className="pw-news-date">
+                        {new Date(item.pubDate).toLocaleDateString("en-GB", { day: "numeric", month: "short" })}
+                      </div>
+                    )}
+                  </div>
+                </a>
+              ))}
+            </div>
+          ) : (
+            <div className="pw-no-data">News temporarily unavailable</div>
+          )}
+        </div>
+
+        {/* ── Center: Driver Standings ── */}
+        <div className="pw-col pw-col-center">
+          <div className="pw-section-label">DRIVERS' CHAMPIONSHIP</div>
+          {loading && driverStandings.length === 0 ? (
+            Array.from({ length: 10 }).map((_, i) => (
+              <div key={i} className="pw-skeleton" style={{ height: 36, marginBottom: 4 }} />
+            ))
+          ) : driverStandings.length > 0 ? (
+            <table className="pw-standings-table">
+              <thead>
+                <tr>
+                  <th>POS</th>
+                  <th>DRIVER</th>
+                  <th>PTS</th>
+                  <th>GAP</th>
+                </tr>
+              </thead>
+              <tbody>
+                {driverStandings.map(d => {
+                  const teamColor = PW_TEAM_COLORS[d.constructorId] || "var(--pw-racing)";
+                  return (
+                    <tr key={d.code} className="pw-driver-row" style={{ "--team-color": teamColor }}>
+                      <td className="pw-pos">{d.pos}</td>
+                      <td className="pw-driver-cell">
+                        <span className="pw-team-stripe" style={{ background: teamColor }} />
+                        <span className="pw-driver-code">{d.code}</span>
+                        <span className="pw-driver-name">{d.name}</span>
+                      </td>
+                      <td className="pw-pts">{d.pts}</td>
+                      <td className="pw-gap">{d.gap != null ? `−${d.gap.toFixed(1)}` : "—"}</td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          ) : (
+            <div className="pw-no-data">Standings data unavailable</div>
+          )}
+        </div>
+
+        {/* ── Right: Constructor Standings ── */}
+        <div className="pw-col pw-col-right">
+          <div className="pw-section-label">CONSTRUCTORS' CHAMPIONSHIP</div>
+          {loading && ctorStandings.length === 0 ? (
+            Array.from({ length: 10 }).map((_, i) => (
+              <div key={i} className="pw-skeleton" style={{ height: 52, marginBottom: 8 }} />
+            ))
+          ) : ctorStandings.length > 0 ? (
+            <div className="pw-ctor-list">
+              {ctorStandings.map(c => {
+                const teamColor = PW_TEAM_COLORS[c.constructorId] || "var(--pw-racing)";
+                const barPct = ctorStandings[0].pts > 0 ? (c.pts / ctorStandings[0].pts) * 100 : 0;
+                return (
+                  <div key={c.constructorId} className="pw-ctor-row">
+                    <div className="pw-ctor-header">
+                      <span className="pw-ctor-pos">{c.pos}</span>
+                      <span className="pw-ctor-name">{c.name}</span>
+                      <span className="pw-ctor-pts">{c.pts} pts</span>
+                    </div>
+                    <div className="pw-ctor-bar-bg">
+                      <div className="pw-ctor-bar-fill" style={{ width: `${barPct}%`, background: teamColor }} />
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          ) : (
+            <div className="pw-no-data">Standings data unavailable</div>
+          )}
+        </div>
+      </section>
+
+      {/* ── Stats Ribbon ── */}
+      {driverStandings.length > 0 && (
+        <section className="pw-stats-ribbon">
+          {[
+            { label: "CHAMPIONSHIP LEADER", value: driverStandings[0]?.code || "—" },
+            { label: "LEADER POINTS", value: driverStandings[0]?.pts?.toString() || "—" },
+            { label: "POINTS GAP (P1–P2)", value: driverStandings[1] ? `${(driverStandings[0].pts - driverStandings[1].pts).toFixed(1)}` : "—" },
+            { label: "RACES DONE", value: racesCompleted.toString() },
+            { label: "RACES LEFT", value: (RACE_CALENDAR_2026.filter(r => !r.cancelled).length - racesCompleted).toString() },
+            { label: "CONSTRUCTOR LEADER", value: ctorStandings[0]?.name?.split(" ")[0] || "—" },
+          ].map(stat => (
+            <div key={stat.label} className="pw-stat-item">
+              <div className="pw-stat-label">{stat.label}</div>
+              <div className="pw-stat-value">{stat.value}</div>
+            </div>
+          ))}
+        </section>
+      )}
+
+      {/* ── Footer ── */}
+      <footer className="pw-footer">
+        <div className="pw-footer-inner">
+          <div className="pw-footer-brand">THE PIT WALL</div>
+          <div className="pw-footer-sub">Live F1 data powered by Jolpica · {YEAR} Season</div>
+          {lastUpdated && (
+            <div className="pw-footer-time">Last updated: {lastUpdated.toLocaleTimeString("en-GB")}</div>
+          )}
+        </div>
+      </footer>
+    </div>
+  );
+}
+
+export class ErrorBoundary extends Component {
+  state = { error: null };
+  static getDerivedStateFromError(e) { return { error: e }; }
+  render() {
+    if (this.state.error) {
+      return (
+        <div style={{ padding: 40, textAlign: "center", fontFamily: "Orbitron, sans-serif" }}>
+          <div style={{ fontSize: 32, marginBottom: 16 }}>⚠️</div>
+          <div style={{ color: "#e10600", fontSize: 14, letterSpacing: 2, marginBottom: 12 }}>SOMETHING WENT WRONG</div>
+          <button onClick={() => this.setState({ error: null })}
+            style={{ padding: "8px 20px", background: "#e10600", border: "none", color: "#fff", cursor: "pointer", borderRadius: 4, fontFamily: "Orbitron", fontSize: 11 }}>
+            RETRY
+          </button>
+        </div>
+      );
+    }
+    return this.props.children;
+  }
+}
+
 export default function F1Guide() {
   const [active, setActive] = useState("home");
   const [openGroup, setOpenGroup] = useState(null);
-  const [darkMode, setDarkMode] = useState(true);
+  const [darkMode, setDarkMode] = useState(() => {
+    const saved = localStorage.getItem("f1guide_darkmode");
+    return saved !== null ? saved === "true" : true;
+  });
   const [showOnboarding, setShowOnboarding] = useState(() => !localStorage.getItem("f1guide_visited"));
   const [bookmarks, setBookmarks] = useState(() => {
     try { return JSON.parse(localStorage.getItem("f1guide_bookmarks") || "[]"); } catch { return []; }
   });
 
-  // Persist bookmarks
+  // Persist bookmarks + dark mode preference
   useEffect(() => { localStorage.setItem("f1guide_bookmarks", JSON.stringify(bookmarks)); }, [bookmarks]);
+  useEffect(() => { localStorage.setItem("f1guide_darkmode", darkMode); }, [darkMode]);
 
   const [toastMsg, showToast] = useToast();
+  const [profileDriver, setProfileDriver] = useState(null);
+  // Bump on calendar sync so every child re-renders against the mutated
+  // RACE_CALENDAR_2026 (dates, cancellations, late-added rounds).
+  const [, setCalendarVersion] = useState(0);
+
+  // Sync the race calendar with Jolpica on mount — preserves static metadata
+  // but overrides volatile fields (date, cancellations, added rounds).
+  useEffect(() => {
+    let cancelled = false;
+    syncRaceCalendarFromAPI().then(changed => {
+      if (changed && !cancelled) setCalendarVersion(v => v + 1);
+    });
+    return () => { cancelled = true; };
+  }, []);
 
   function toggleBookmark(id) {
     setBookmarks(bms => {
@@ -5263,16 +7264,28 @@ export default function F1Guide() {
   }, []);
 
   function toggleGroup(label) { setOpenGroup(g => g === label ? null : label); }
+  function handleOnboardingClose() {
+    setShowOnboarding(false);
+    localStorage.setItem("f1guide_visited", "1");
+  }
+
+  // Deep-link: read hash on mount and navigate to it
+  useEffect(() => {
+    const hash = window.location.hash.slice(1);
+    const valid = NAV_GROUPS.flatMap(g => g.sections.map(s => s.id))
+      .concat(["home", "bookmarks"]);
+    if (hash && valid.includes(hash)) setActive(hash);
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+
   function selectSection(id) {
     setActive(id);
     setOpenGroup(null);
     window.scrollTo(0, 0);
-    localStorage.setItem("f1guide_visited", "1");
-  }
-
-  function handleOnboardingClose() {
-    setShowOnboarding(false);
-    localStorage.setItem("f1guide_visited", "1");
+    window.location.hash = id; // update URL for shareability
+    // If the onboarding modal is open, close it and mark as visited —
+    // navigating away is an implicit dismissal. Don't stamp localStorage
+    // on every nav click, or the modal never shows again after the first click.
+    if (showOnboarding) handleOnboardingClose();
   }
 
   return (
@@ -5322,10 +7335,10 @@ export default function F1Guide() {
               })}
               <div className="nav-search"><GlobalSearch onNavigate={selectSection} /></div>
               {/* Bookmarks button */}
-              <button className="theme-toggle" onClick={() => selectSection("bookmarks")} title="My Bookmarks" style={{ fontSize: 16 }}>
+              <button className="theme-toggle" onClick={() => selectSection("bookmarks")} title="My Bookmarks" aria-label="My Bookmarks" style={{ fontSize: 16 }}>
                 🔖
               </button>
-              <button className="theme-toggle" onClick={() => setDarkMode(d => !d)} title="Toggle light/dark mode">
+              <button className="theme-toggle" onClick={() => setDarkMode(d => !d)} title="Toggle light/dark mode" aria-label={darkMode ? "Switch to light mode" : "Switch to dark mode"}>
                 {darkMode ? "☀️" : "🌙"}
               </button>
             </div>
@@ -5339,6 +7352,7 @@ export default function F1Guide() {
                 <div style={{ display: "flex", justifyContent: "flex-end", marginBottom: -8 }}>
                   <button className="bookmark-btn" onClick={() => toggleBookmark(active)}
                     title={bookmarks.includes(active) ? "Remove bookmark" : "Bookmark this section"}
+                    aria-label={bookmarks.includes(active) ? "Remove bookmark" : "Bookmark this section"}
                     style={{ fontSize: 18, color: bookmarks.includes(active) ? "#FFD700" : "var(--text4)" }}>
                     {bookmarks.includes(active) ? "★" : "☆"}
                   </button>
@@ -5347,7 +7361,7 @@ export default function F1Guide() {
               {active === "home"         && <HomeSection onNavigate={selectSection} />}
               {active === "how"          && <HowItWorks />}
               {active === "points"       && <PointsSystem />}
-              {active === "drivers"      && <DriversSection />}
+              {active === "drivers"      && <DriversSection onProfile={setProfileDriver} />}
               {active === "teams"        && <TeamsSection />}
               {active === "history"      && <HistorySection />}
               {active === "circuits"     && <CircuitsSection />}
@@ -5367,11 +7381,23 @@ export default function F1Guide() {
               {active === "h2h"          && <HeadToHeadSection />}
               {active === "preview"      && <SeasonPreviewSection onNavigate={selectSection} />}
               {active === "bookmarks"    && <BookmarksSection bookmarks={bookmarks} onNavigate={selectSection} onRemove={id => toggleBookmark(id)} />}
+              {active === "pitwall"      && <PitWallSection />}
+              {active === "schedule"     && <RaceScheduleSection />}
+              {active === "flags"        && <FlagGuideSection />}
+              {active === "firstrace"    && <FirstRaceSection />}
+              {active === "reliability"  && <ReliabilitySection />}
             </div>
           </main>
           <MobileNav active={active} onSelect={selectSection} />
         </div>
       </div>
+      {profileDriver && (
+        <DriverProfileModal
+          driver={profileDriver}
+          onClose={() => setProfileDriver(null)}
+          onCompare={(id) => { setProfileDriver(null); selectSection("drivercompare"); }}
+        />
+      )}
     </>
   );
 }
