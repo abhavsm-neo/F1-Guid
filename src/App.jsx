@@ -2550,7 +2550,7 @@ const styles = `
 
   /* Team-coloured tile (drivers, teams) */
   button.tile { font: inherit; text-align: left; width: 100%; display: flex; flex-direction: column; align-items: stretch; }
-  .team-tile {
+  .team-tile { display: flex; flex-direction: column;
     color: #fff; border: none; min-height: 100%;
     background: linear-gradient(160deg, color-mix(in srgb, var(--team) 46%, #0b0b0d) 0%, color-mix(in srgb, var(--team) 16%, #0f0f12) 52%, #111114 100%);
   }
@@ -2749,6 +2749,42 @@ const styles = `
   .main table td { border-bottom: 1px solid var(--border); }
   .main table tr { border-bottom: none !important; }
   .race-tile .chip { background: rgba(255,255,255,0.08); }
+
+  /* Season review */
+  .review-list { display: grid; gap: 10px; }
+  .review-row { display: grid; grid-template-columns: 56px 1fr auto auto; align-items: center; gap: 18px; padding: 16px 20px; border-left: 4px solid var(--team); }
+  .rv-pos { font-size: 30px; font-weight: 800; color: var(--text3); text-align: center; }
+  .rv-pos.small { font-size: 18px; }
+  .rv-name { font-size: 19px; font-weight: 700; }
+  .rv-drivers { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 14px; color: var(--text3); margin-top: 3px; }
+  .rv-drivers b { color: var(--text2); font-weight: 600; }
+  .rv-stats { display: flex; gap: 8px; }
+  .rv-stats span { display: flex; flex-direction: column; min-width: 70px; padding: 8px 12px; border-radius: 14px; background: var(--tile-2); font-size: 12px; color: var(--text3); }
+  .rv-stats b { font-size: 20px; color: var(--text); }
+  .rv-podium { display: flex; gap: 8px; flex-wrap: wrap; }
+  .rv-podium span { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 999px; background: var(--tile-2); font-size: 14px; font-weight: 600; }
+  .rv-podium em { font-style: normal; font-weight: 400; color: var(--text3); }
+  .rv-podium i { width: 8px; height: 8px; border-radius: 50%; }
+  .rv-call { font-size: 13px; font-weight: 600; padding: 6px 12px; border-radius: 999px; white-space: nowrap; }
+  .rv-call.up { background: rgba(46,224,143,0.14); color: #2ee08f; }
+  .rv-call.down { background: rgba(255,90,110,0.14); color: #ff6b7d; }
+  .rv-call.same { background: var(--tile-2); color: var(--text2); }
+  @media (max-width: 860px) {
+    .review-row { grid-template-columns: 40px 1fr; }
+    .rv-stats, .rv-podium, .rv-call { grid-column: 2; justify-self: start; }
+  }
+
+  /* Flag emoji for Windows: a font that only covers regional-indicator flags,
+     merged into the Outfit family by unicode-range, so every existing flag on
+     the site renders as a flag instead of two letters. Twemoji (CC-BY 4.0)
+     packaged by talkjs/country-flag-emoji-polyfill (MIT). */
+  @font-face {
+    font-family: 'Outfit';
+    src: url('https://cdn.jsdelivr.net/npm/country-flag-emoji-polyfill@0.1/dist/TwemojiCountryFlags.woff2') format('woff2');
+    unicode-range: U+1F1E6-1F1FF, U+1F3F4, U+E0062-E0063, U+E0065, U+E0067, U+E006C, U+E006E, U+E0073-E0074, U+E0077, U+E007F;
+    font-weight: 100 900;
+    font-display: swap;
+  }
 
 `;
 
@@ -4736,7 +4772,7 @@ const SEARCH_INDEX = [
   { type: "Section", title: "Live Results", sub: "Race results, driver & constructor standings", section: "results", icon: "🏆", color: "#FFD700" },
   { type: "Section", title: "Live Standings", sub: "Current 2026 driver & constructor championship standings", section: "standings", icon: "📊", color: "#e10600" },
   { type: "Section", title: "All-Time Records", sub: "Most wins, poles, titles & fastest laps in history", section: "records", icon: "🎖️", color: "#cd7f32" },
-  { type: "Section", title: "2026 Season Preview", sub: "Power rankings, race previews & rookie spotlights", section: "preview", icon: "🔭", color: "#e10600" },
+  { type: "Section", title: "2026 Season Review", sub: "Team by team, race by race, and the young drivers", section: "preview", icon: "🔭", color: "#e10600" },
   { type: "Section", title: "F1 News", sub: "Latest headlines from Motorsport.com", section: "news", icon: "📰", color: "#00dc78" },
   { type: "Section", title: "Pit Wall", sub: "Live driver & constructor standings, calendar & paddock news", section: "pitwall", icon: "📡", color: "#d4a017" },
   { type: "Section", title: "Driver Changes", sub: "Every major move 2018–2026 explained", section: "history", icon: "📅", color: "#606080" },
@@ -6231,7 +6267,6 @@ function HomeSection({ onNavigate }) {
 // ─── SHARED UI ───────────────────────────────────────────────────────────────
 // Regional-indicator flag emoji render as two letters on Windows ("NL"), so
 // strip them from display strings and keep the country name.
-const stripFlag = (s = "") => s.replace(/[\u{1F1E6}-\u{1F1FF}]{2}\s*/gu, "").trim();
 function splitName(full = "") {
   const parts = full.trim().split(/\s+/);
   return parts.length > 1 ? [parts.slice(0, -1).join(" "), parts[parts.length - 1]] : ["", full];
@@ -6306,7 +6341,7 @@ const DriverCard = memo(function DriverCard({ driver: d, onProfile }) {
       <span className="tt-meta"><i />{dropped ? "No 2026 seat" : d.team}</span>
       <span className="tt-first">{first}</span>
       <span className="tt-last">{last}</span>
-      <span className="tt-sub">{stripFlag(d.country)}</span>
+      <span className="tt-sub">{d.country}</span>
       <span className="glass-row compact">
         <span className="glass"><b>{d.championships}</b><span>Titles</span></span>
         <span className="glass"><b>{d.wins}</b><span>Wins</span></span>
@@ -6374,7 +6409,7 @@ function DriverProfileModal({ driver: d, onClose, onCompare }) {
         <div className="tt-meta"><i />{d.team}</div>
         <div className="tt-first">{first}</div>
         <div className="tt-last">{last}</div>
-        <div className="tt-sub">{stripFlag(d.country)}{d.seasons ? ` · ${d.seasons}` : ""}</div>
+        <div className="tt-sub">{d.country}{d.seasons ? ` · ${d.seasons}` : ""}</div>
         <div className="glass-row">
           <div className="glass"><b>{d.championships}</b><span>Titles</span></div>
           <div className="glass"><b>{d.wins}</b><span>Wins</span></div>
@@ -6635,125 +6670,176 @@ function CircuitsSection() {
 }
 
 // ─── 2026 SEASON PREVIEW SECTION ─────────────────────────────────────────────
+// ─── SEASON REVIEW ───────────────────────────────────────────────────────────
+// Built from live Jolpica data so the copy can't go stale. The hand-written
+// POWER_RANKINGS_2026 / RACE_PREVIEWS_2026 / ROOKIES_2026 are kept only as the
+// "what we called early on" side of the comparison.
+const EARLY_RANK_TEAM_IDS = {
+  "Mercedes": "mercedes", "Ferrari": "ferrari", "McLaren": "mclaren", "Red Bull": "red_bull",
+  "Alpine": "alpine", "Williams": "williams", "Haas": "haas", "Racing Bulls": "rb",
+  "Audi F1": "audi", "Cadillac": "cadillac", "Aston Martin": "aston_martin",
+};
+const raceKey = (name = "") => name.toLowerCase().replace(/grand prix|gp/g, "").trim().split(/\s+/)[0];
+
 function SeasonPreviewSection({ onNavigate }) {
-  const [tab, setTab] = useState("power");
+  const [tab, setTab] = useState("teams");
+  const [data, setData] = useState({ loading: true });
+
+  useEffect(() => {
+    let alive = true;
+    Promise.allSettled([
+      jolpicaGet(`/${SEASON}/driverStandings.json`),
+      jolpicaGet(`/${SEASON}/constructorStandings.json`),
+      fetchAllSeasonResults(SEASON),
+    ]).then(([d, c, r]) => {
+      if (!alive) return;
+      const dl = d.value?.MRData?.StandingsTable?.StandingsLists?.[0];
+      setData({
+        loading: false,
+        failed: d.status === "rejected",
+        drivers: dl?.DriverStandings || [],
+        round: parseInt(dl?.round || "0", 10),
+        ctors: c.value?.MRData?.StandingsTable?.StandingsLists?.[0]?.ConstructorStandings || [],
+        races: (r.value || []).filter(x => x.Results?.length),
+      });
+    });
+    return () => { alive = false; };
+  }, []);
+
+  const { loading, failed, drivers = [], ctors = [], races = [], round } = data;
+  const seasonOver = !findNextRace();
+  const total = RACE_CALENDAR_2026.filter(r => !r.cancelled).length;
+
+  // Per-driver and per-team tallies from every classified result.
+  const stats = useMemo(() => {
+    const drv = {}, team = {};
+    races.forEach(race => race.Results.forEach(res => {
+      const id = res.Driver.driverId, tid = res.Constructor?.constructorId;
+      const pos = parseInt(res.position, 10);
+      const finished = /^\d+$/.test(res.positionText || "");
+      const d = (drv[id] ||= { best: 99, podiums: 0, points: 0, dnf: 0 });
+      const t = (team[tid] ||= { podiums: 0 });
+      if (finished) d.best = Math.min(d.best, pos); else d.dnf += 1;
+      if (finished && pos <= 3) { d.podiums += 1; t.podiums += 1; }
+      if (+res.points > 0) d.points += 1;
+    }));
+    return { drv, team };
+  }, [races]);
+  const winners = new Set(races.map(r => r.Results[0]?.Driver.driverId));
+  const champ = drivers[0];
+  const ctorChamp = ctors[0];
+
+  const intro = loading ? "Loading the season so far…"
+    : failed || !champ ? "Live season data couldn't be loaded right now. Try again in a minute."
+    : seasonOver
+      ? `The ${SEASON} season is done. ${champ.Driver.givenName} ${champ.Driver.familyName} won the title with ${champ.points} points and ${champ.wins} wins, ${ctorChamp?.Constructor.name} took the constructors' crown, and ${winners.size} different drivers won races. Here's how it played out, and how our early calls held up.`
+      : `After ${round} of ${total} rounds, ${champ.Driver.givenName} ${champ.Driver.familyName} leads on ${champ.points} points and ${ctorChamp?.Constructor.name} lead the constructors. ${winners.size} different drivers have won so far.`;
 
   return (
     <div>
-      <div className="section-title">2026 <span>Season Preview</span></div>
-      <div className="section-line" />
-      <p style={{ fontSize: 13, color: "var(--text3)", lineHeight: 1.75, marginBottom: 20 }}>
-        The 2026 season is the biggest regulation reset in F1 history. Three races in, Mercedes are dominant, Antonelli is the youngest championship leader ever, and Aston Martin haven't scored a point. Here's the full picture after 3 of 22 rounds.
-      </p>
-
-      <div style={{ display: "flex", gap: 8, marginBottom: 24, flexWrap: "wrap" }}>
-        {[["power","⚡ Power Rankings"], ["races","🏁 Race Picks"], ["rookies","🌱 Rookies to Watch"]].map(([k, l]) => (
-          <button key={k} className={`year-btn${tab === k ? " active" : ""}`} onClick={() => setTab(k)}>{l}</button>
-        ))}
+      <SectionHeader title={`${SEASON}`} accent={seasonOver ? "Season Review" : "Season So Far"} group="2026 Season" intro={intro} />
+      <div className="toolbar">
+        <Segmented value={tab} onChange={setTab} options={[["teams", "Team by team"], ["races", "Race by race"], ["rookies", "Young drivers"]]} />
       </div>
 
-      {tab === "power" && (
-        <div>
-          <div className="card" style={{ marginBottom: 20 }}>
-            <p style={{ fontSize: 12, color: "var(--text2)", lineHeight: 1.75 }}>
-              <strong style={{ color: "#e10600" }}>Updated after 3 rounds (Japan):</strong> Rankings now reflect actual 2026 race results. Standings: Mercedes 135pts, Ferrari 90, McLaren 56, Red Bull 16. Antonelli leads the Drivers' Championship on 72pts — the youngest leader in F1 history.
-            </p>
+      {loading && <div className="tile-grid">{[1, 2, 3].map(i => <div key={i} className="skel-block" style={{ height: 180, borderRadius: 22 }} />)}</div>}
+
+      {!loading && tab === "teams" && (
+        <>
+          <div className="note-tile">
+            We ranked the teams after round 3. The tag on each card shows where we had them then, next to where they {seasonOver ? "finished" : "are now"}.
           </div>
-          {POWER_RANKINGS_2026.map(r => (
-            <div key={r.team} className="preview-team-card" style={{ borderLeftColor: r.color, paddingLeft: 22 }}>
-              <div style={{ position: "absolute", left: 0, top: 0, bottom: 0, width: 4, background: r.color, borderRadius: "14px 0 0 14px", boxShadow: `0 0 10px ${r.color}60` }} />
-              <div style={{ display: "flex", alignItems: "flex-start", gap: 14, flexWrap: "wrap" }}>
-                <div style={{ fontFamily: "Outfit", fontSize: 28, fontWeight: 900, color: r.color, minWidth: 36, lineHeight: 1 }}>
-                  {r.pos <= 3 ? ["🥇","🥈","🥉"][r.pos - 1] : `P${r.pos}`}
-                </div>
-                <div style={{ flex: 1, minWidth: 200 }}>
-                  <div style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap", marginBottom: 4 }}>
-                    <span style={{ fontFamily: "Outfit", fontSize: 14, fontWeight: 900, color: "var(--text)" }}>{r.team}</span>
-                    <span className="prediction-badge" style={{ background: r.color + "18", color: r.color, border: `1px solid ${r.color}30` }}>{r.tag}</span>
-                  </div>
-                  <div style={{ fontSize: 13, color: "var(--text3)", marginBottom: 8 }}>
-                    {r.drivers}
-                  </div>
-                  <p style={{ fontSize: 12, color: "var(--text2)", lineHeight: 1.75 }}>{r.verdict}</p>
-                  <div style={{ display: "flex", alignItems: "center", gap: 10, marginTop: 10 }}>
-                    <div style={{ flex: 1, height: 6, background: "var(--bg3)", borderRadius: 8, overflow: "hidden" }}>
-                      <div style={{ height: "100%", width: `${r.power}%`, background: `linear-gradient(to right, ${r.color}80, ${r.color})`, borderRadius: 8, transition: "width 0.8s", boxShadow: `0 0 8px ${r.color}60` }} />
+          <div className="review-list">
+            {ctors.map(c => {
+              const id = c.Constructor.constructorId;
+              const col = ergastColor(id);
+              const early = POWER_RANKINGS_2026.find(r => EARLY_RANK_TEAM_IDS[r.team] === id);
+              const pos = +c.position;
+              const delta = early ? early.pos - pos : 0;
+              const teamDrivers = drivers.filter(d => d.Constructors?.[d.Constructors.length - 1]?.constructorId === id);
+              return (
+                <div key={id} className="tile review-row" style={{ "--team": col }}>
+                  <div className="rv-pos">{pos}</div>
+                  <div className="rv-main">
+                    <div className="rv-name">{c.Constructor.name}</div>
+                    <div className="rv-drivers">
+                      {teamDrivers.map(d => <span key={d.Driver.driverId}>{d.Driver.familyName} <b>{d.points}</b></span>)}
                     </div>
-                    <span style={{ fontFamily: "Outfit", fontSize: 12, color: r.color, fontWeight: 700 }}>{r.power}/100</span>
                   </div>
+                  <div className="rv-stats">
+                    <span><b>{c.points}</b>Points</span>
+                    <span><b>{c.wins}</b>Wins</span>
+                    <span><b>{stats.team[id]?.podiums || 0}</b>Podiums</span>
+                  </div>
+                  {early && (
+                    <span className={`rv-call ${delta > 0 ? "up" : delta < 0 ? "down" : "same"}`}>
+                      {delta === 0 ? `Called it: P${early.pos}` : delta > 0 ? `Beat our P${early.pos} call` : `We had them P${early.pos}`}
+                    </span>
+                  )}
                 </div>
+              );
+            })}
+          </div>
+        </>
+      )}
+
+      {!loading && tab === "races" && (
+        <div className="review-list">
+          {races.slice().reverse().map(race => {
+            const podium = race.Results.slice(0, 3);
+            const win = podium[0];
+            const pick = RACE_PREVIEWS_2026.find(p => raceKey(p.name) === raceKey(race.raceName));
+            const pickName = pick?.pick.replace(/[✓✗]/g, "").trim();
+            const knownDriver = pickName && DRIVERS_2025.some(d => d.name.endsWith(pickName));
+            const right = knownDriver && win.Driver.familyName === pickName;
+            return (
+              <div key={race.round} className="tile review-row race" style={{ "--team": ergastColor(win.Constructor?.constructorId) }}>
+                <div className="rv-pos small">R{race.round}</div>
+                <div className="rv-main">
+                  <div className="rv-name">{race.raceName}</div>
+                  <div className="rv-drivers">{race.Circuit?.circuitName} · {new Date(race.date).toLocaleDateString("en-GB", { day: "numeric", month: "short" })}</div>
+                </div>
+                <div className="rv-podium">
+                  {podium.map((r, i) => (
+                    <span key={r.Driver.driverId}><em>P{i + 1}</em><i style={{ background: ergastColor(r.Constructor?.constructorId) }} />{r.Driver.familyName}</span>
+                  ))}
+                </div>
+                {knownDriver && <span className={`rv-call ${right ? "up" : "down"}`}>{right ? `Called it: ${pickName}` : `Our pick was ${pickName}`}</span>}
               </div>
-            </div>
-          ))}
+            );
+          })}
+          {races.length === 0 && <EmptyState title="No races yet" sub="Results appear here after the first race." />}
         </div>
       )}
 
-      {tab === "races" && (
-        <div>
-          <div className="card" style={{ marginBottom: 20 }}>
-            <p style={{ fontSize: 12, color: "var(--text2)", lineHeight: 1.75 }}>
-              <strong style={{ color: "#e10600" }}>Disclaimer:</strong> These are analyst-style picks, not predictions. F1 is inherently unpredictable — the fun is seeing how wrong (or right) these calls turn out to be. Updated after each race.
-            </p>
-          </div>
-          {RACE_PREVIEWS_2026.map(r => (
-            <div key={r.round} className="preview-race-card" style={{ borderLeft: r.result ? "3px solid #27F4D2" : undefined }}>
-              <div style={{ display: "flex", alignItems: "center", gap: 12, marginBottom: 10 }}>
-                <span style={{ fontSize: 28 }}>{r.flag}</span>
-                <div style={{ flex: 1 }}>
-                  <div style={{ fontFamily: "Outfit", fontSize: 12, fontWeight: 900, color: "var(--text)" }}>{r.name}</div>
-                  <div style={{ fontSize: 12, color: "var(--text3)" }}>R{r.round} · {r.circuit} · {r.date}</div>
-                </div>
-                <div style={{ display: "flex", flexDirection: "column", alignItems: "flex-end", gap: 4 }}>
-                  {r.result && <span style={{ fontSize: 12, color: "#27F4D2", fontFamily: "Outfit", background: "rgba(39,244,210,0.1)", border: "1px solid rgba(39,244,210,0.3)", borderRadius: 8, padding: "2px 6px" }}>Race result</span>}
-                  <div style={{ fontSize: 12, color: "var(--text4)" }}>{r.rating}</div>
-                </div>
+      {!loading && tab === "rookies" && (
+        <div className="tile-grid">
+          {ROOKIES_2026.map(r => {
+            const last = r.name.split(" ").slice(-1)[0];
+            const st = drivers.find(d => d.Driver.familyName === last);
+            const s = st && stats.drv[st.Driver.driverId];
+            const [first, lastName] = splitName(r.name);
+            return (
+              <div key={r.name} className="tile team-tile" style={{ "--team": r.color }}>
+                <span className="car-no" aria-hidden="true">{r.number}</span>
+                <span className="tt-meta"><i />{r.team} · age {r.age}</span>
+                <span className="tt-first">{r.flag} {first}</span>
+                <span className="tt-last">{lastName}</span>
+                <span className="glass-row compact">
+                  <span className="glass"><b>{st ? `P${st.position}` : "—"}</b><span>Championship</span></span>
+                  <span className="glass"><b>{st ? st.points : "—"}</b><span>Points</span></span>
+                  <span className="glass"><b>{s && s.best < 99 ? `P${s.best}` : "—"}</b><span>Best finish</span></span>
+                </span>
+                <span className="tt-desc" style={{ WebkitLineClamp: 4 }}>{r.background}</span>
               </div>
-              <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 8 }}>
-                <span style={{ fontSize: 12, color: "var(--text4)", fontFamily: "Outfit" }}>{r.result ? "WINNER:" : "Our pick:"}</span>
-                <span style={{ fontFamily: "Outfit", fontSize: 13, fontWeight: 900, color: r.pickColor, textShadow: `0 0 10px ${r.pickColor}60` }}>{r.pick}</span>
-              </div>
-              <p style={{ fontSize: 12, color: "var(--text3)", lineHeight: 1.75, marginBottom: 8 }}>{r.prediction}</p>
-              <div style={{ fontSize: 12, color: r.result ? "#27F4D2" : "#00dc78", background: r.result ? "rgba(39,244,210,0.08)" : "rgba(0,220,120,0.08)", border: `1px solid ${r.result ? "rgba(39,244,210,0.2)" : "rgba(0,220,120,0.2)"}`, borderRadius: 6, padding: "4px 10px", display: "inline-block" }}>
-                {r.result ? "🏁" : "👀"} {r.watchFor}
-              </div>
-            </div>
-          ))}
-          <div className="card" style={{ marginTop: 16, textAlign: "center", padding: 20 }}>
-            <div style={{ fontFamily: "Outfit", fontSize: 12, color: "var(--text3)" }}>More race previews</div>
-            <p style={{ fontSize: 12, color: "var(--text4)", marginTop: 6 }}>Full-season previews will update as the 2026 calendar progresses.</p>
-          </div>
+            );
+          })}
         </div>
       )}
 
-      {tab === "rookies" && (
-        <div>
-          <div className="card" style={{ marginBottom: 20, borderLeft: "3px solid #00dc78" }}>
-            <p style={{ fontSize: 12, color: "var(--text2)", lineHeight: 1.75 }}>
-              <strong style={{ color: "#00dc78" }}>5 rookies or near-rookies</strong> on the 2026 grid — the highest number in a decade. All of them have genuine speed. Several of them might be future world champions.
-            </p>
-          </div>
-          <div className="rookie-grid">
-            {ROOKIES_2026.map(r => (
-              <div key={r.name} className="rookie-card" style={{ borderTop: `2px solid ${r.color}` }}>
-                <div style={{ display: "flex", align: "center", justifyContent: "space-between", marginBottom: 8 }}>
-                  <span style={{ fontSize: 18 }}>{r.flag}</span>
-                  <span style={{ fontFamily: "Outfit", fontSize: 20, fontWeight: 900, color: r.color + "40" }}>#{r.number}</span>
-                </div>
-                <div style={{ fontFamily: "Outfit", fontSize: 13, fontWeight: 900, color: "var(--text)", marginBottom: 2 }}>{r.name}</div>
-                <div style={{ fontSize: 12, color: r.color, marginBottom: 8, fontFamily: "Outfit" }}>{r.team} · Age {r.age}</div>
-                <p style={{ fontSize: 13, color: "var(--text3)", lineHeight: 1.7, marginBottom: 10 }}>{r.background}</p>
-                <div style={{ borderTop: "1px solid var(--border)", paddingTop: 8 }}>
-                  <div style={{ fontSize: 12, color: "var(--text4)", fontFamily: "Outfit", marginBottom: 4 }}>Ceiling</div>
-                  <div style={{ height: 6, background: "var(--bg3)", borderRadius: 8, overflow: "hidden", marginBottom: 6 }}>
-                    <div style={{ height: "100%", width: `${r.potential}%`, background: r.color, boxShadow: `0 0 6px ${r.color}60`, borderRadius: 8 }} />
-                  </div>
-                  <div style={{ fontSize: 12, color: "#00dc78", lineHeight: 1.5 }}>👀 {r.watchFor}</div>
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-      )}
+      <div className="home-credit" style={{ marginTop: 24 }}>
+        Results from the Jolpica F1 API, updated after every race. <button className="tile-more" onClick={() => onNavigate("results")}>See full results</button>
+      </div>
     </div>
   );
 }
@@ -6778,7 +6864,7 @@ const NAV_GROUPS = [
     label: "2026 Season",
     short: "Season",
     sections: [
-      { id: "preview",      icon: "🔭", label: "Season Preview",   desc: "Power rankings, race picks & rookie spotlights" },
+      { id: "preview",      icon: "🔭", label: "Season Review",    desc: "How 2026 played out, team by team and race by race" },
       { id: "drivers",      icon: "🏎️", label: "Drivers",          desc: "All 22 drivers with ratings, stats & profiles" },
       { id: "teams",        icon: "🔧", label: "Teams",             desc: "All 11 constructors across 2025 & 2026" },
       { id: "history",      icon: "📅", label: "Driver Changes",    desc: "Every major move 2018–2026 and the reason why" },
