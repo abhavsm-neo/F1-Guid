@@ -1,7 +1,9 @@
 import { useState, useEffect, useRef, useMemo, useCallback, memo, Component } from "react";
+import { createPortal } from "react-dom";
+import { CIRCUIT_PATHS } from "./circuitPaths.js";
 
 const styles = `
-  @import url('https://fonts.googleapis.com/css2?family=Exo+2:wght@300;400;600;700;900&family=Orbitron:wght@400;700;900&display=swap');
+  @import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap');
 
   *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
   :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
@@ -49,7 +51,7 @@ const styles = `
     min-height: 100vh;
     background: var(--bg);
     color: var(--text);
-    font-family: 'Exo 2', sans-serif;
+    font-family: 'Outfit', sans-serif;
     transition: background 0.4s, color 0.4s;
   }
 
@@ -109,7 +111,7 @@ const styles = `
   .hero::before {
     content: 'F1';
     position: absolute;
-    font-family: 'Orbitron', sans-serif;
+    font-family: 'Outfit', sans-serif;
     font-size: clamp(120px, 32vw, 380px);
     font-weight: 900;
     color: transparent;
@@ -140,12 +142,10 @@ const styles = `
     to { transform: translateX(0px); }
   }
   .hero-title {
-    font-family: 'Orbitron', sans-serif;
+    font-family: 'Outfit', sans-serif;
     font-size: clamp(22px, 6vw, 60px);
     font-weight: 900;
     color: var(--text);
-    letter-spacing: clamp(3px, 1.2vw, 6px);
-    text-transform: uppercase;
     position: relative; z-index: 1;
     text-shadow: 0 0 40px rgba(255,255,255,0.05);
   }
@@ -156,8 +156,6 @@ const styles = `
   .hero-sub {
     font-size: clamp(9px, 2.2vw, 13px);
     color: var(--text3);
-    letter-spacing: clamp(3px, 1.2vw, 8px);
-    text-transform: uppercase;
     margin-top: 10px;
     position: relative; z-index: 1;
   }
@@ -174,16 +172,13 @@ const styles = `
   .countdown-label {
     font-size: clamp(8px, 1.8vw, 10px);
     color: var(--text4);
-    letter-spacing: clamp(3px, 1.2vw, 6px);
-    text-transform: uppercase;
-    font-family: 'Orbitron', sans-serif;
+    font-family: 'Outfit', sans-serif;
   }
   .countdown-race {
     font-size: clamp(10px, 2.5vw, 14px);
     color: #e10600;
-    font-family: 'Orbitron', sans-serif;
+    font-family: 'Outfit', sans-serif;
     font-weight: 700;
-    letter-spacing: 2px;
     text-shadow: 0 0 20px rgba(225,6,0,0.4);
   }
   .countdown-tiles {
@@ -198,7 +193,7 @@ const styles = `
     gap: 4px;
   }
   .countdown-num {
-    font-family: 'Orbitron', sans-serif;
+    font-family: 'Outfit', sans-serif;
     font-size: clamp(22px, 5vw, 40px);
     font-weight: 900;
     color: var(--text);
@@ -217,9 +212,7 @@ const styles = `
   .countdown-unit {
     font-size: clamp(7px, 1.5vw, 9px);
     color: var(--text4);
-    letter-spacing: 2px;
-    text-transform: uppercase;
-    font-family: 'Orbitron', sans-serif;
+    font-family: 'Outfit', sans-serif;
   }
 
   /* ── Circuits ── */
@@ -252,21 +245,18 @@ const styles = `
   }
   .circuit-flag { font-size: 28px; line-height: 1; }
   .circuit-name {
-    font-family: 'Orbitron', sans-serif;
-    font-size: 11px;
+    font-family: 'Outfit', sans-serif;
+    font-size: 13px;
     font-weight: 700;
     color: var(--text);
-    letter-spacing: 1px;
-    text-transform: uppercase;
     margin-bottom: 3px;
   }
-  .circuit-country { font-size: 11px; color: var(--text3); }
+  .circuit-country { font-size: 13px; color: var(--text3); }
   .circuit-round {
     margin-left: auto;
-    font-family: 'Orbitron', sans-serif;
-    font-size: 9px;
+    font-family: 'Outfit', sans-serif;
+    font-size: 12px;
     color: #e10600;
-    letter-spacing: 1px;
     white-space: nowrap;
     text-shadow: 0 0 10px rgba(225,6,0,0.3);
   }
@@ -278,7 +268,7 @@ const styles = `
     margin-bottom: 10px;
   }
   .circuit-stat-item { display: flex; flex-direction: column; gap: 2px; }
-  .circuit-stat-lbl { font-size: 9px; color: var(--text4); text-transform: uppercase; letter-spacing: 1px; font-family: 'Orbitron', sans-serif; }
+  .circuit-stat-lbl { font-size: 12px; color: var(--text4); font-family: 'Outfit', sans-serif; }
   .circuit-stat-val { font-size: 12px; color: var(--text2); font-weight: 600; }
   .circuit-desc { font-size: 12px; color: var(--text3); line-height: 1.7; margin-top: 8px; }
   .circuit-tag {
@@ -288,11 +278,9 @@ const styles = `
     background: rgba(225,6,0,0.07);
     border: 1px solid rgba(225,6,0,0.2);
     border-radius: 20px;
-    font-size: 9px;
+    font-size: 12px;
     color: #e10600;
-    letter-spacing: 1px;
-    font-family: 'Orbitron', sans-serif;
-    text-transform: uppercase;
+    font-family: 'Outfit', sans-serif;
   }
 
   /* ── Nav ── */
@@ -331,12 +319,10 @@ const styles = `
     justify-content: center;
     gap: 6px;
     padding: 14px 10px;
-    font-family: 'Exo 2', sans-serif;
+    font-family: 'Outfit', sans-serif;
     font-size: clamp(10px, 2.5vw, 13px);
     font-weight: 600;
     color: var(--text2);
-    letter-spacing: 1px;
-    text-transform: uppercase;
     cursor: pointer;
     transition: color 0.2s;
     white-space: nowrap;
@@ -353,7 +339,7 @@ const styles = `
     text-shadow: 0 0 20px rgba(225,6,0,0.3);
   }
   .nav-chevron {
-    font-size: 8px;
+    font-size: 12px;
     color: var(--text4);
     transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
     flex-shrink: 0;
@@ -410,24 +396,22 @@ const styles = `
   .nav-dropdown-item.active { background: rgba(225,6,0,0.1); border-left: 2px solid #e10600; padding-left: 10px; }
   .nav-dropdown-icon { font-size: 18px; flex-shrink: 0; margin-top: 1px; }
   .nav-dropdown-title {
-    font-family: 'Exo 2', sans-serif;
+    font-family: 'Outfit', sans-serif;
     font-size: 13px;
     font-weight: 700;
     color: var(--text);
     margin-bottom: 2px;
   }
   .nav-dropdown-item.active .nav-dropdown-title { color: #e10600; }
-  .nav-dropdown-desc { font-size: 11px; color: var(--text3); line-height: 1.4; }
+  .nav-dropdown-desc { font-size: 13px; color: var(--text3); line-height: 1.4; }
   .nav-btn {
     padding: clamp(5px, 1.5vw, 8px) clamp(8px, 2vw, 14px);
     background: transparent;
     border: 1px solid var(--border2);
     color: var(--text3);
-    font-family: 'Exo 2', sans-serif;
+    font-family: 'Outfit', sans-serif;
     font-size: clamp(9px, 2vw, 12px);
     font-weight: 600;
-    letter-spacing: 1px;
-    text-transform: uppercase;
     cursor: pointer;
     transition: all 0.2s;
     border-radius: 4px;
@@ -509,12 +493,10 @@ const styles = `
   .card-grid > *:nth-child(n+5), .circuit-grid > *:nth-child(n+5), .records-grid > *:nth-child(n+5), .news-grid > *:nth-child(n+5) { animation-delay: 0.25s; }
 
   .section-title {
-    font-family: 'Orbitron', sans-serif;
+    font-family: 'Outfit', sans-serif;
     font-size: clamp(16px, 4vw, 32px);
     font-weight: 900;
     color: var(--text);
-    text-transform: uppercase;
-    letter-spacing: 3px;
     margin-bottom: 8px;
   }
   .section-title span {
@@ -534,10 +516,9 @@ const styles = `
     background: transparent;
     border: 1px solid var(--border2);
     color: var(--text3);
-    font-family: 'Orbitron', sans-serif;
-    font-size: 11px;
+    font-family: 'Outfit', sans-serif;
+    font-size: 13px;
     font-weight: 700;
-    letter-spacing: 2px;
     cursor: pointer;
     transition: all 0.25s;
     border-radius: 6px;
@@ -550,13 +531,11 @@ const styles = `
     background: rgba(0,220,120,0.12);
     border: 1px solid rgba(0,220,120,0.35);
     color: #00dc78;
-    font-size: 9px;
+    font-size: 12px;
     font-weight: 700;
-    letter-spacing: 1px;
     border-radius: 20px;
     margin-left: 6px;
     vertical-align: middle;
-    text-transform: uppercase;
     box-shadow: 0 0 8px rgba(0,220,120,0.15);
   }
 
@@ -596,11 +575,9 @@ const styles = `
   }
   .how-card:hover { transform: translateY(-3px); box-shadow: var(--shadow-hover); border-left-color: #ff3020; }
   .how-card h3 {
-    font-family: 'Orbitron', sans-serif;
-    font-size: 11px;
+    font-family: 'Outfit', sans-serif;
+    font-size: 13px;
     color: #e10600;
-    letter-spacing: 2px;
-    text-transform: uppercase;
     margin-bottom: 8px;
     text-shadow: 0 0 10px rgba(225,6,0,0.25);
   }
@@ -610,7 +587,7 @@ const styles = `
   .quiz-option {
     width: 100%; text-align: left; padding: 13px 16px;
     background: var(--card-bg); border: 1px solid var(--glass-border);
-    color: var(--text); font-family: 'Exo 2', sans-serif; font-size: 13px;
+    color: var(--text); font-family: 'Outfit', sans-serif; font-size: 13px;
     cursor: pointer; border-radius: 8px; transition: all 0.2s; margin-bottom: 8px;
     display: flex; align-items: center; gap: 10px;
     backdrop-filter: blur(8px); box-shadow: var(--shadow);
@@ -628,7 +605,7 @@ const styles = `
 
   /* ── Mobile responsive helpers (added) ── */
   @media (max-width: 600px) {
-    .nav-group-label { padding: 12px 6px; font-size: 11px; letter-spacing: 0.5px; }
+    .nav-group-label { padding: 12px 6px; font-size: 13px; }
     .nav-dropdown { min-width: 200px; }
     .countdown-tiles { gap: 6px; }
     .countdown-num { padding: 6px 10px; min-width: 44px; }
@@ -643,7 +620,7 @@ const styles = `
   .predictor-driver-btn {
     display: flex; align-items: center; gap: 10px; width: 100%;
     padding: 9px 12px; background: var(--card-bg); border: 1px solid var(--glass-border);
-    color: var(--text); font-family: 'Exo 2', sans-serif; font-size: 12px;
+    color: var(--text); font-family: 'Outfit', sans-serif; font-size: 12px;
     cursor: pointer; border-radius: 6px; transition: all 0.2s; text-align: left;
     backdrop-filter: blur(8px);
   }
@@ -656,7 +633,7 @@ const styles = `
     backdrop-filter: blur(8px); transition: all 0.2s;
   }
   .predictor-slot:hover { box-shadow: 0 4px 12px rgba(0,0,0,0.3); }
-  .predictor-slot-num { font-family: 'Orbitron', sans-serif; font-size: 10px; color: #e10600; font-weight: 700; min-width: 20px; text-shadow: 0 0 8px rgba(225,6,0,0.3); }
+  .predictor-slot-num { font-family: 'Outfit', sans-serif; font-size: 12px; color: #e10600; font-weight: 700; min-width: 20px; text-shadow: 0 0 8px rgba(225,6,0,0.3); }
 
   /* ── News ── */
   .news-card {
@@ -667,9 +644,9 @@ const styles = `
   }
   .news-card:hover { border-color: rgba(225,6,0,0.35); transform: translateY(-4px); box-shadow: var(--shadow-hover); }
   .news-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%,340px),1fr)); gap: 16px; }
-  .news-source { font-family: 'Orbitron', sans-serif; font-size: 9px; color: #e10600; letter-spacing: 2px; text-transform: uppercase; margin-bottom: 6px; text-shadow: 0 0 8px rgba(225,6,0,0.25); }
+  .news-source { font-family: 'Outfit', sans-serif; font-size: 12px; color: #e10600; margin-bottom: 6px; text-shadow: 0 0 8px rgba(225,6,0,0.25); }
   .news-title { font-size: 14px; font-weight: 700; color: var(--text); line-height: 1.4; margin-bottom: 8px; }
-  .news-date { font-size: 11px; color: var(--text3); }
+  .news-date { font-size: 13px; color: var(--text3); }
   .news-img { width: 100%; height: 160px; object-fit: cover; border-radius: 6px; margin-bottom: 12px; background: var(--bg3); }
 
   /* ── Session Times ── */
@@ -681,9 +658,9 @@ const styles = `
     transition: all 0.25s;
   }
   .session-card:hover { transform: translateY(-2px); box-shadow: var(--shadow-hover); }
-  .session-type { font-family: 'Orbitron', sans-serif; font-size: 9px; color: #e10600; letter-spacing: 2px; text-transform: uppercase; margin-bottom: 6px; }
-  .session-time { font-family: 'Orbitron', sans-serif; font-size: 16px; font-weight: 700; color: var(--text); }
-  .session-date { font-size: 11px; color: var(--text3); margin-top: 4px; }
+  .session-type { font-family: 'Outfit', sans-serif; font-size: 12px; color: #e10600; margin-bottom: 6px; }
+  .session-time { font-family: 'Outfit', sans-serif; font-size: 16px; font-weight: 700; color: var(--text); }
+  .session-date { font-size: 13px; color: var(--text3); margin-top: 4px; }
 
   /* ── Points Graph ── */
   .graph-wrap { overflow-x: auto; margin-bottom: 24px; }
@@ -691,7 +668,7 @@ const styles = `
   .graph-bar-name { font-size: 12px; color: var(--text2); min-width: 130px; text-align: right; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .graph-bar-track { flex: 1; height: 22px; background: var(--bg3); border-radius: 4px; overflow: hidden; position: relative; min-width: 0; }
   .graph-bar-fill { height: 100%; border-radius: 4px; transition: width 0.8s cubic-bezier(0.22, 1, 0.36, 1); display: flex; align-items: center; justify-content: flex-end; padding-right: 8px; box-shadow: 0 0 8px currentColor; }
-  .graph-bar-val { font-family: 'Orbitron', sans-serif; font-size: 9px; font-weight: 700; color: #fff; white-space: nowrap; }
+  .graph-bar-val { font-family: 'Outfit', sans-serif; font-size: 12px; font-weight: 700; color: #fff; white-space: nowrap; }
 
   /* ── Pos badges ── */
   .points-table td { padding: 8px 12px; border-bottom: 1px solid var(--border); color: var(--text2); }
@@ -701,7 +678,7 @@ const styles = `
     display: inline-flex; align-items: center; justify-content: center;
     width: 28px; height: 28px;
     background: var(--bg3); border: 1px solid var(--border2);
-    border-radius: 50%; font-weight: 700; color: var(--text); font-size: 11px;
+    border-radius: 50%; font-weight: 700; color: var(--text); font-size: 13px;
     transition: all 0.2s;
   }
   .pos-badge.p1 { background: #e10600; border-color: #e10600; color: #fff; box-shadow: 0 0 12px rgba(225,6,0,0.4); }
@@ -732,7 +709,7 @@ const styles = `
     background: linear-gradient(135deg, rgba(225,6,0,0.04), transparent);
   }
   .driver-number {
-    font-family: 'Orbitron', sans-serif;
+    font-family: 'Outfit', sans-serif;
     font-size: clamp(22px, 4vw, 32px);
     font-weight: 900;
     color: #e10600;
@@ -743,25 +720,21 @@ const styles = `
   }
   .driver-info { flex: 1; min-width: 0; }
   .driver-name {
-    font-family: 'Orbitron', sans-serif;
+    font-family: 'Outfit', sans-serif;
     font-size: clamp(10px, 2.2vw, 13px);
     font-weight: 700;
     color: var(--text);
-    text-transform: uppercase;
-    letter-spacing: 1px;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
   }
-  .driver-country { font-size: 11px; color: var(--text3); margin-top: 2px; }
+  .driver-country { font-size: 13px; color: var(--text3); margin-top: 2px; }
   .driver-team-badge {
     flex-shrink: 0;
     padding: 4px 8px;
     border-radius: 20px;
-    font-size: 9px;
+    font-size: 12px;
     font-weight: 700;
-    letter-spacing: 1px;
-    text-transform: uppercase;
     white-space: nowrap;
   }
   .driver-body { padding: 14px; }
@@ -777,19 +750,19 @@ const styles = `
   }
   .driver-stat:hover { border-color: rgba(225,6,0,0.3); background: rgba(225,6,0,0.04); }
   .driver-stat-val {
-    font-family: 'Orbitron', sans-serif;
+    font-family: 'Outfit', sans-serif;
     font-size: clamp(13px, 2.5vw, 18px);
     font-weight: 700;
     color: #e10600;
     text-shadow: 0 0 12px rgba(225,6,0,0.3);
   }
-  .driver-stat-lbl { font-size: 9px; color: var(--text3); letter-spacing: 1px; text-transform: uppercase; margin-top: 2px; }
+  .driver-stat-lbl { font-size: 12px; color: var(--text3); margin-top: 2px; }
   .driver-desc { font-size: 12px; color: var(--text2); line-height: 1.7; margin-bottom: 10px; }
   .driver-media { font-size: 12px; color: var(--text3); font-style: italic; border-left: 2px solid #e10600; padding-left: 10px; margin-top: 8px; box-shadow: -2px 0 8px rgba(225,6,0,0.1); }
 
   /* ── Animated rating bars ── */
   .rating-bar-wrap { margin: 6px 0; }
-  .rating-label { display: flex; justify-content: space-between; font-size: 10px; color: var(--text3); margin-bottom: 4px; }
+  .rating-label { display: flex; justify-content: space-between; font-size: 12px; color: var(--text3); margin-bottom: 4px; }
   .rating-bar { height: 4px; background: var(--border); border-radius: 4px; overflow: hidden; }
   @keyframes barSlide {
     from { width: 0; }
@@ -825,14 +798,12 @@ const styles = `
   }
   .team-color-block { width: 5px; height: 52px; border-radius: 4px; flex-shrink: 0; box-shadow: 0 0 12px currentColor; }
   .team-name {
-    font-family: 'Orbitron', sans-serif;
+    font-family: 'Outfit', sans-serif;
     font-size: clamp(10px, 2.2vw, 14px);
     font-weight: 700;
     color: var(--text);
-    text-transform: uppercase;
-    letter-spacing: 1px;
   }
-  .team-base { font-size: 11px; color: var(--text3); margin-top: 3px; }
+  .team-base { font-size: 13px; color: var(--text3); margin-top: 3px; }
   .team-body { padding: 14px; }
 
   /* ── How-grid etc ── */
@@ -846,8 +817,8 @@ const styles = `
   .points-table th {
     background: #e10600; color: #fff;
     padding: 9px 12px; text-align: left;
-    font-family: 'Orbitron', sans-serif;
-    font-size: 10px; letter-spacing: 2px; text-transform: uppercase;
+    font-family: 'Outfit', sans-serif;
+    font-size: 12px;
   }
   .points-table td { padding: 8px 12px; border-bottom: 1px solid var(--border); color: var(--text2); }
   .points-table tr:nth-child(even) td { background: var(--card-bg); }
@@ -861,7 +832,7 @@ const styles = `
     border-radius: 8px;
     padding: 11px 14px 11px 38px;
     color: var(--text);
-    font-family: 'Exo 2', sans-serif;
+    font-family: 'Outfit', sans-serif;
     font-size: 14px;
     outline: none;
     transition: all 0.25s;
@@ -878,10 +849,10 @@ const styles = `
     border: 1px solid var(--glass-border);
     border-radius: 20px;
     color: var(--text3);
-    font-size: 10px;
+    font-size: 12px;
     cursor: pointer;
     transition: all 0.2s;
-    font-family: 'Exo 2', sans-serif;
+    font-family: 'Outfit', sans-serif;
     backdrop-filter: blur(8px);
   }
   .filter-pill:hover { border-color: rgba(225,6,0,0.4); color: var(--text); transform: translateY(-1px); }
@@ -892,11 +863,9 @@ const styles = `
     border: 1px solid var(--border2);
     color: var(--text3);
     padding: 6px 12px;
-    font-size: 10px;
+    font-size: 12px;
     cursor: pointer;
-    font-family: 'Exo 2', sans-serif;
-    letter-spacing: 1px;
-    text-transform: uppercase;
+    font-family: 'Outfit', sans-serif;
     margin-top: 10px;
     transition: all 0.2s;
     border-radius: 20px;
@@ -904,7 +873,7 @@ const styles = `
   .expand-btn:hover { border-color: #e10600; color: #e10600; box-shadow: 0 0 10px rgba(225,6,0,0.15); }
 
   .champ-table { width: 100%; border-collapse: collapse; }
-  .champ-table th { background: var(--bg3); color: #e10600; padding: 8px 10px; font-size: 9px; letter-spacing: 2px; text-transform: uppercase; text-align: left; font-family: 'Orbitron', sans-serif; }
+  .champ-table th { background: var(--bg3); color: #e10600; padding: 8px 10px; font-size: 12px; text-align: left; font-family: 'Outfit', sans-serif; }
   .champ-table td { padding: 8px 10px; border-bottom: 1px solid var(--border); font-size: 12px; color: var(--text2); }
   .champ-table tr:hover td { background: var(--card-bg); }
   .gold { color: #ffd700; font-weight: 700; text-shadow: 0 0 8px rgba(255,215,0,0.3); }
@@ -926,7 +895,7 @@ const styles = `
     border: 2px solid var(--bg);
     box-shadow: 0 0 8px rgba(225,6,0,0.5);
   }
-  .timeline-year { font-family: 'Orbitron', sans-serif; font-size: 12px; color: #e10600; font-weight: 700; letter-spacing: 2px; margin-bottom: 5px; text-shadow: 0 0 10px rgba(225,6,0,0.3); }
+  .timeline-year { font-family: 'Outfit', sans-serif; font-size: 12px; color: #e10600; font-weight: 700; margin-bottom: 5px; text-shadow: 0 0 10px rgba(225,6,0,0.3); }
   .timeline-content { font-size: 13px; color: var(--text2); line-height: 1.7; }
   .timeline-change {
     background: var(--card-bg); border: 1px solid var(--glass-border);
@@ -939,8 +908,7 @@ const styles = `
   .timeline-change:hover { transform: translateX(4px); box-shadow: var(--shadow-hover); }
   .change-tag {
     display: inline-block; padding: 2px 8px; border-radius: 20px;
-    font-size: 9px; font-weight: 700; letter-spacing: 1px;
-    text-transform: uppercase; margin-right: 4px; margin-bottom: 4px;
+    font-size: 12px; font-weight: 700; margin-right: 4px; margin-bottom: 4px;
   }
   .tag-in { background: rgba(0,200,100,0.12); color: #00c864; border: 1px solid rgba(0,200,100,0.25); }
   .tag-out { background: rgba(225,6,0,0.12); color: #e10600; border: 1px solid rgba(225,6,0,0.25); }
@@ -964,12 +932,10 @@ const styles = `
   }
   .glossary-card:hover { background: rgba(225,6,0,0.04); border-color: rgba(225,6,0,0.35); transform: translateX(4px); box-shadow: var(--shadow-hover); }
   .glossary-term {
-    font-family: 'Orbitron', sans-serif;
-    font-size: 11px;
+    font-family: 'Outfit', sans-serif;
+    font-size: 13px;
     font-weight: 700;
     color: #e10600;
-    letter-spacing: 1px;
-    text-transform: uppercase;
     margin-bottom: 5px;
     display: flex;
     align-items: center;
@@ -981,10 +947,8 @@ const styles = `
     display: inline-block;
     padding: 1px 8px;
     border-radius: 20px;
-    font-size: 8px;
-    letter-spacing: 1px;
-    text-transform: uppercase;
-    font-family: 'Orbitron', sans-serif;
+    font-size: 12px;
+    font-family: 'Outfit', sans-serif;
     margin-left: 6px;
   }
 
@@ -1009,12 +973,10 @@ const styles = `
   }
   .rule-icon { font-size: 20px; flex-shrink: 0; }
   .rule-title {
-    font-family: 'Orbitron', sans-serif;
-    font-size: 11px;
+    font-family: 'Outfit', sans-serif;
+    font-size: 13px;
     font-weight: 700;
     color: var(--text);
-    letter-spacing: 1px;
-    text-transform: uppercase;
     flex: 1;
   }
   .rule-chevron { color: var(--text3); font-size: 12px; transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1); }
@@ -1036,20 +998,17 @@ const styles = `
   .compare-table { width: 100%; border-collapse: collapse; }
   .compare-table th {
     padding: 10px 14px;
-    font-family: 'Orbitron', sans-serif;
-    font-size: 10px;
-    letter-spacing: 2px;
-    text-transform: uppercase;
+    font-family: 'Outfit', sans-serif;
+    font-size: 12px;
     text-align: left;
   }
   .compare-table td { padding: 12px 14px; border-bottom: 1px solid var(--border); font-size: 13px; color: var(--text2); vertical-align: top; }
   .compare-table tr:hover td { background: rgba(225,6,0,0.02); }
-  .compare-aspect { font-weight: 700; color: var(--text3); font-size: 10px; text-transform: uppercase; letter-spacing: 1px; font-family: 'Orbitron', sans-serif; }
+  .compare-aspect { font-weight: 700; color: var(--text3); font-size: 12px; font-family: 'Outfit', sans-serif; }
   .compare-winner { color: #00dc78; font-weight: 700; text-shadow: 0 0 8px rgba(0,220,120,0.3); }
   .compare-badge {
     display: inline-block; padding: 2px 8px; border-radius: 20px;
-    font-size: 9px; font-weight: 700; letter-spacing: 1px; font-family: 'Orbitron', sans-serif;
-    text-transform: uppercase; margin-bottom: 3px;
+    font-size: 12px; font-weight: 700; font-family: 'Outfit', sans-serif; margin-bottom: 3px;
   }
 
   .records-grid {
@@ -1076,12 +1035,10 @@ const styles = `
     gap: 10px;
   }
   .record-title {
-    font-family: 'Orbitron', sans-serif;
-    font-size: 11px;
+    font-family: 'Outfit', sans-serif;
+    font-size: 13px;
     font-weight: 700;
     color: var(--text);
-    letter-spacing: 1px;
-    text-transform: uppercase;
   }
   .record-icon { font-size: 22px; }
   .record-body { padding: 12px 16px; }
@@ -1097,7 +1054,7 @@ const styles = `
   .record-row:hover { padding-left: 4px; }
   .record-rank { font-size: 16px; min-width: 26px; }
   .record-driver-name { font-size: 13px; font-weight: 600; color: var(--text); }
-  .record-value { font-family: 'Orbitron', sans-serif; font-size: 13px; font-weight: 700; color: #e10600; margin-left: auto; text-shadow: 0 0 8px rgba(225,6,0,0.25); }
+  .record-value { font-family: 'Outfit', sans-serif; font-size: 13px; font-weight: 700; color: #e10600; margin-left: auto; text-shadow: 0 0 8px rgba(225,6,0,0.25); }
 
   .team-row { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 4px; }
   .team-pill {
@@ -1105,7 +1062,7 @@ const styles = `
     background: var(--bg3);
     border: 1px solid var(--border);
     border-radius: 20px;
-    font-size: 11px;
+    font-size: 13px;
     color: var(--text2);
   }
   .team-detail { font-size: 12px; color: var(--text3); line-height: 1.7; }
@@ -1209,15 +1166,14 @@ const styles = `
   .featured-race-flag { font-size: 44px; line-height: 1; flex-shrink: 0; }
   .featured-race-info { flex: 1; min-width: 160px; }
   .featured-race-label {
-    font-size: 9px; font-family: 'Orbitron', sans-serif;
-    color: #e10600; letter-spacing: 3px; text-transform: uppercase;
+    font-size: 12px; font-family: 'Outfit', sans-serif;
+    color: #e10600;
     margin-bottom: 4px; opacity: 0.8;
   }
   .featured-race-name {
-    font-family: 'Orbitron', sans-serif;
+    font-family: 'Outfit', sans-serif;
     font-size: clamp(14px, 3vw, 20px);
     font-weight: 900; color: var(--text);
-    text-transform: uppercase; letter-spacing: 1px;
     text-shadow: 0 0 20px rgba(255,255,255,0.05);
   }
   .featured-race-sub {
@@ -1237,13 +1193,12 @@ const styles = `
   }
   .light-mode .featured-tile { background: rgba(255,255,255,0.6); }
   .featured-tile-num {
-    font-family: 'Orbitron', sans-serif;
+    font-family: 'Outfit', sans-serif;
     font-size: 20px; font-weight: 900; color: var(--text); line-height: 1;
   }
   .featured-tile-label {
-    font-size: 8px; color: var(--text4);
-    text-transform: uppercase; letter-spacing: 1px;
-    font-family: 'Orbitron', sans-serif; margin-top: 3px;
+    font-size: 12px; color: var(--text4);
+    font-family: 'Outfit', sans-serif; margin-top: 3px;
   }
 
   /* ── Bottom mobile nav ── */
@@ -1280,8 +1235,8 @@ const styles = `
   }
   .mobile-nav-icon { font-size: 18px; }
   .mobile-nav-label {
-    font-size: 9px; font-family: 'Exo 2', sans-serif;
-    color: var(--text3); letter-spacing: 0.5px; text-align: center;
+    font-size: 12px; font-family: 'Outfit', sans-serif;
+    color: var(--text3); text-align: center;
     white-space: nowrap;
   }
   .mobile-nav-btn.active .mobile-nav-label { color: #e10600; }
@@ -1354,8 +1309,7 @@ const styles = `
   }
   .empty-state-icon { font-size: 48px; margin-bottom: 14px; opacity: 0.5; }
   .empty-state-title {
-    font-family: 'Orbitron', sans-serif; font-size: 12px;
-    letter-spacing: 2px; color: var(--text3); margin-bottom: 6px;
+    font-family: 'Outfit', sans-serif; font-size: 12px; color: var(--text3); margin-bottom: 6px;
   }
   .empty-state-sub { font-size: 12px; color: var(--text4); max-width: 240px; line-height: 1.6; }
 
@@ -1366,11 +1320,9 @@ const styles = `
     border: 1px solid var(--border2);
     color: var(--text3);
     padding: 7px 14px;
-    font-size: 11px;
+    font-size: 13px;
     cursor: pointer;
-    font-family: 'Exo 2', sans-serif;
-    letter-spacing: 1px;
-    text-transform: uppercase;
+    font-family: 'Outfit', sans-serif;
     margin-top: 12px;
     transition: all 0.2s;
     border-radius: 20px;
@@ -1384,10 +1336,9 @@ const styles = `
   /* ── Breadcrumb ── */
   .breadcrumb {
     display: flex; align-items: center; gap: 6px;
-    font-size: 10px; color: var(--text4);
-    font-family: 'Orbitron', sans-serif; letter-spacing: 1px;
+    font-size: 12px; color: var(--text4);
+    font-family: 'Outfit', sans-serif;
     margin-bottom: 16px;
-    text-transform: uppercase;
   }
   .breadcrumb-sep { color: var(--text4); opacity: 0.5; }
   .breadcrumb-current { color: #e10600; }
@@ -1429,12 +1380,11 @@ const styles = `
   .search-result-icon { font-size: 18px; flex-shrink: 0; width: 32px; text-align: center; }
   .search-result-body { flex: 1; min-width: 0; }
   .search-result-title { font-size: 13px; font-weight: 700; color: var(--text); margin-bottom: 1px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .search-result-meta { font-size: 10px; color: var(--text3); letter-spacing: 0.5px; }
+  .search-result-meta { font-size: 12px; color: var(--text3); }
   .search-result-type {
-    font-size: 9px; padding: 2px 8px; border-radius: 20px;
+    font-size: 12px; padding: 2px 8px; border-radius: 20px;
     background: rgba(225,6,0,0.08); color: #e10600;
-    font-family: 'Orbitron', sans-serif; letter-spacing: 1px;
-    text-transform: uppercase; flex-shrink: 0;
+    font-family: 'Outfit', sans-serif; flex-shrink: 0;
     border: 1px solid rgba(225,6,0,0.15);
   }
 
@@ -1486,7 +1436,7 @@ const styles = `
   .compare-select-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 24px; }
   .compare-driver-select {
     background: var(--card-bg); border: 1px solid var(--glass-border);
-    border-radius: 8px; color: var(--text); font-family: 'Exo 2', sans-serif;
+    border-radius: 8px; color: var(--text); font-family: 'Outfit', sans-serif;
     font-size: 13px; padding: 10px 12px; width: 100%; outline: none;
     cursor: pointer; transition: border-color 0.2s;
   }
@@ -1495,7 +1445,7 @@ const styles = `
   .compare-stat-row { display: grid; grid-template-columns: 1fr auto 1fr; gap: 8px; align-items: center; margin-bottom: 10px; }
   .compare-bar-left { height: 8px; border-radius: 4px; margin-left: auto; transition: width 0.6s cubic-bezier(0.22,1,0.36,1); }
   .compare-bar-right { height: 8px; border-radius: 4px; margin-right: auto; transition: width 0.6s cubic-bezier(0.22,1,0.36,1); }
-  .compare-stat-label { font-family: 'Orbitron', sans-serif; font-size: 9px; color: var(--text3); letter-spacing: 1px; text-align: center; }
+  .compare-stat-label { font-family: 'Outfit', sans-serif; font-size: 12px; color: var(--text3); text-align: center; }
 
   /* ── Championship Tracker ── */
   .tracker-year-tabs { display: flex; gap: 8px; margin-bottom: 20px; flex-wrap: wrap; }
@@ -1506,8 +1456,7 @@ const styles = `
   .drama-badge {
     display: inline-block; padding: 3px 10px; border-radius: 20px;
     background: rgba(225,6,0,0.12); border: 1px solid rgba(225,6,0,0.3);
-    font-size: 9px; color: #e10600; font-family: 'Orbitron', sans-serif;
-    letter-spacing: 1px; text-transform: uppercase; margin-left: 8px;
+    font-size: 12px; color: #e10600; font-family: 'Outfit', sans-serif; margin-left: 8px;
     box-shadow: 0 0 8px rgba(225,6,0,0.15);
   }
 
@@ -1519,20 +1468,19 @@ const styles = `
     backdrop-filter: blur(14px); box-shadow: var(--shadow);
   }
   .team-result-name {
-    font-family: 'Orbitron', sans-serif; font-size: 24px; font-weight: 900;
-    letter-spacing: 2px; text-transform: uppercase; margin: 12px 0 8px;
+    font-family: 'Outfit', sans-serif; font-size: 24px; font-weight: 900; margin: 12px 0 8px;
   }
 
   /* ── Tyre Strategy ── */
   .tyre-legend { display: flex; gap: 12px; margin-bottom: 16px; flex-wrap: wrap; }
   .tyre-dot { width: 12px; height: 12px; border-radius: 50%; }
   .strategy-row { margin-bottom: 20px; }
-  .strategy-label { font-size: 11px; color: var(--text3); margin-bottom: 6px; font-family: 'Orbitron', sans-serif; letter-spacing: 1px; }
+  .strategy-label { font-size: 13px; color: var(--text3); margin-bottom: 6px; font-family: 'Outfit', sans-serif; }
   .strategy-track { height: 32px; background: var(--bg3); border-radius: 6px; overflow: hidden; display: flex; position: relative; border: 1px solid var(--glass-border); }
   .strategy-seg {
     height: 100%; display: flex; align-items: center; justify-content: center;
-    font-size: 9px; font-family: 'Orbitron', sans-serif; color: #000;
-    font-weight: 700; letter-spacing: 1px; position: relative;
+    font-size: 12px; font-family: 'Outfit', sans-serif; color: #000;
+    font-weight: 700; position: relative;
     transition: filter 0.2s; cursor: default;
     border-right: 2px solid rgba(0,0,0,0.3);
   }
@@ -1555,8 +1503,8 @@ const styles = `
   .share-btn {
     display: flex; align-items: center; gap: 8px;
     padding: 10px 20px; background: linear-gradient(135deg, #e10600, #ff4020);
-    border: none; color: #fff; font-family: 'Orbitron', sans-serif;
-    font-size: 11px; letter-spacing: 2px; cursor: pointer;
+    border: none; color: #fff; font-family: 'Outfit', sans-serif;
+    font-size: 13px; cursor: pointer;
     border-radius: 8px; transition: all 0.25s; margin-top: 14px;
     box-shadow: 0 4px 20px rgba(225,6,0,0.3);
   }
@@ -1576,7 +1524,7 @@ const styles = `
 
   @media (max-width: 600px) {
     .points-wrap { grid-template-columns: 1fr; }
-    .filter-pill { font-size: 9px; padding: 4px 9px; }
+    .filter-pill { font-size: 12px; padding: 4px 9px; }
     .compare-select-row { grid-template-columns: 1fr; }
     .tracker-year-tabs { gap: 6px; }
   }
@@ -1591,7 +1539,7 @@ const styles = `
   }
   .home-hero::after {
     content: 'F1'; position: absolute; right: -20px; top: -30px;
-    font-size: 140px; font-family: 'Orbitron', sans-serif; font-weight: 900;
+    font-size: 140px; font-family: 'Outfit', sans-serif; font-weight: 900;
     color: rgba(225,6,0,0.04); pointer-events: none; line-height: 1;
     letter-spacing: -8px;
   }
@@ -1610,11 +1558,11 @@ const styles = `
   .home-quick-card:hover { transform: translateY(-3px); border-color: rgba(225,6,0,0.3); box-shadow: var(--shadow-hover); }
   .home-quick-card:active { transform: scale(0.98); }
   .home-quick-icon { font-size: 22px; }
-  .home-quick-label { font-family: 'Orbitron', sans-serif; font-size: 10px; color: var(--text); font-weight: 700; letter-spacing: 1px; }
-  .home-quick-sub { font-size: 10px; color: var(--text4); line-height: 1.4; }
+  .home-quick-label { font-family: 'Outfit', sans-serif; font-size: 12px; color: var(--text); font-weight: 700; }
+  .home-quick-sub { font-size: 12px; color: var(--text4); line-height: 1.4; }
   .home-section-title {
-    font-family: 'Orbitron', sans-serif; font-size: 10px;
-    color: #e10600; letter-spacing: 3px; text-transform: uppercase;
+    font-family: 'Outfit', sans-serif; font-size: 12px;
+    color: #e10600;
     margin-bottom: 12px; margin-top: 4px;
     display: flex; align-items: center; gap: 8px;
   }
@@ -1631,7 +1579,7 @@ const styles = `
   }
   .power-rank-row:hover { transform: translateX(4px); box-shadow: var(--shadow-hover); }
   .power-rank-num {
-    font-family: 'Orbitron', sans-serif; font-size: 18px;
+    font-family: 'Outfit', sans-serif; font-size: 18px;
     font-weight: 900; color: var(--text4); min-width: 28px;
   }
   .power-rank-bar {
@@ -1706,8 +1654,7 @@ const styles = `
   .prediction-badge {
     display: inline-flex; align-items: center; gap: 4px;
     padding: 3px 10px; border-radius: 20px;
-    font-size: 9px; font-family: 'Orbitron', sans-serif;
-    letter-spacing: 1px; text-transform: uppercase;
+    font-size: 12px; font-family: 'Outfit', sans-serif;
   }
 
   /* ─── PIT WALL SECTION — scoped under .pitwall-root ─────────────────────── */
@@ -1774,7 +1721,7 @@ const styles = `
     --pw-aston:    #229971; --pw-cadillac: #8A9099;
     background: var(--pw-paper);
     color: var(--pw-ink);
-    font-family: 'Inter', sans-serif;
+    font-family: 'Outfit', sans-serif;
     -webkit-font-smoothing: antialiased;
     overflow-x: hidden;
     border-radius: 8px;
@@ -1799,13 +1746,12 @@ const styles = `
   .pitwall-root .pw-ticker-track:hover { animation-play-state:paused; }
   .pitwall-root .pw-tick {
     display:inline-flex; align-items:center; gap:8px; padding:0 26px;
-    font-family:'JetBrains Mono',monospace; font-size:11px; font-weight:500;
-    letter-spacing:.08em; text-transform:uppercase; color:rgba(255,255,255,0.55);
+    font-family:'Outfit',sans-serif; font-size: 13px; font-weight:500; color:rgba(255,255,255,0.55);
   }
-  .pitwall-root .pw-tick .sym { color:var(--pw-racing-h); font-weight:600; letter-spacing:.14em; }
+  .pitwall-root .pw-tick .sym { color:var(--pw-racing-h); font-weight:600; }
   .pitwall-root .pw-tick .val { color:#fff; font-weight:600; }
   .pitwall-root .pw-tick .pts { color:var(--pw-gold); font-weight:500; }
-  .pitwall-root .pw-tick-dot { color:rgba(255,255,255,.2); padding:0 4px; font-size:9px; }
+  .pitwall-root .pw-tick-dot { color:rgba(255,255,255,.2); padding:0 4px; font-size: 12px; }
 
   /* Hero */
   .pitwall-root .pw-hero {
@@ -1827,8 +1773,7 @@ const styles = `
   }
   .pitwall-root .pw-brand-eyebrow {
     display:inline-flex; align-items:center; gap:16px;
-    font-family:'JetBrains Mono',monospace; font-size:11px; font-weight:600;
-    letter-spacing:.24em; text-transform:uppercase; color:var(--pw-ink);
+    font-family:'Outfit',sans-serif; font-size: 13px; font-weight:600; color:var(--pw-ink);
     animation: pw-checkerFadeIn 0.9s cubic-bezier(.2,.8,.2,1) both 0.5s;
   }
   .pitwall-root .pw-checker {
@@ -1840,16 +1785,15 @@ const styles = `
   }
   .pitwall-root .pw-brand-right { text-align:right; animation: pw-fadeUpSlow 1s ease both 0.7s; }
   .pitwall-root .pw-greeting {
-    font-family:'Playfair Display',serif; font-style:italic; font-size:15px;
+    font-family:'Outfit',sans-serif;  font-size:15px;
     color:var(--pw-ink-2); margin-bottom:4px;
   }
   .pitwall-root .pw-dateline {
-    font-family:'JetBrains Mono',monospace; font-size:10px;
-    letter-spacing:.16em; text-transform:uppercase; color:var(--pw-ink-3);
+    font-family:'Outfit',sans-serif; font-size: 12px; color:var(--pw-ink-3);
   }
   .pitwall-root .pw-title-wrap { position:relative; margin-bottom:24px; padding-bottom:20px; }
   .pitwall-root .pw-hero-title {
-    font-family:'Playfair Display',serif; font-weight:800;
+    font-family:'Outfit',sans-serif; font-weight:800;
     line-height:0.95; letter-spacing:-0.03em; color:var(--pw-ink);
   }
   .pitwall-root .pw-hero-title .line1 {
@@ -1859,7 +1803,7 @@ const styles = `
     display:inline-block; animation: pw-maskRevealUp 1.1s cubic-bezier(.2,.9,.25,1) both 0.9s;
   }
   .pitwall-root .pw-hero-title .line2 {
-    display:block; font-size:clamp(48px,8vw,112px); font-style:italic; color:var(--pw-racing);
+    display:block; font-size:clamp(48px,8vw,112px);  color:var(--pw-racing);
     line-height:1.1; overflow:hidden; margin-top:-0.05em; padding-bottom:0.05em;
   }
   .pitwall-root .pw-hero-title .line2 span {
@@ -1871,15 +1815,14 @@ const styles = `
     animation: pw-underlineDraw 1.2s cubic-bezier(.3,.9,.3,1) both 2.2s;
   }
   .pitwall-root .pw-hero-sub {
-    font-family:'JetBrains Mono',monospace; font-size:11px; letter-spacing:.18em;
-    text-transform:uppercase; color:var(--pw-ink-2); padding-top:18px;
+    font-family:'Outfit',sans-serif; font-size: 13px; color:var(--pw-ink-2); padding-top:18px;
     border-top:1px solid var(--pw-ink);
     display:flex; justify-content:space-between; align-items:center;
     animation: pw-fadeUpSlow 1s ease both 2.8s; flex-wrap:wrap; gap:10px;
   }
   .pitwall-root .pw-live-badge {
     display:inline-flex; align-items:center; gap:10px; padding:8px 14px;
-    background:var(--pw-racing); color:#fff; font-weight:700; letter-spacing:.2em;
+    background:var(--pw-racing); color:#fff; font-weight:700;
   }
   .pitwall-root .pw-live-badge::before {
     content:''; display:inline-block; width:7px; height:7px;
@@ -1910,16 +1853,15 @@ const styles = `
   }
   .pitwall-root .pw-race-meta-row { display:flex; align-items:center; gap:14px; margin-bottom:16px; }
   .pitwall-root .pw-race-round {
-    font-family:'JetBrains Mono',monospace; font-size:11px; font-weight:600;
-    letter-spacing:.22em; text-transform:uppercase; color:var(--pw-racing-h);
+    font-family:'Outfit',sans-serif; font-size: 13px; font-weight:600; color:var(--pw-racing-h);
     padding:7px 13px; border:1px solid var(--pw-racing); background:rgba(225,6,0,0.12);
   }
   .pitwall-root .pw-race-flag-big { font-size:32px; animation: pw-flagWave 2.8s ease-in-out infinite; }
   .pitwall-root .pw-race-name {
-    font-family:'Playfair Display',serif; font-size:clamp(36px,5vw,68px); font-weight:700;
+    font-family:'Outfit',sans-serif; font-size:clamp(36px,5vw,68px); font-weight:700;
     line-height:0.92; letter-spacing:-0.025em; color:#fff; margin-bottom:14px;
   }
-  .pitwall-root .pw-race-name em { font-style:italic; color:var(--pw-racing-h); font-weight:500; }
+  .pitwall-root .pw-race-name em {  color:var(--pw-racing-h); font-weight:500; }
   .pitwall-root .pw-race-circuit { font-size:13px; color:rgba(255,255,255,0.68); margin-bottom:5px; }
   .pitwall-root .pw-race-circuit strong { color:#fff; font-weight:500; }
   .pitwall-root .pw-race-stats {
@@ -1928,16 +1870,14 @@ const styles = `
   }
   .pitwall-root .pw-race-stat { display:flex; flex-direction:column; }
   .pitwall-root .pw-race-stat-label {
-    font-family:'JetBrains Mono',monospace; font-size:9px; letter-spacing:.18em;
-    text-transform:uppercase; color:rgba(255,255,255,0.5); margin-bottom:6px;
+    font-family:'Outfit',sans-serif; font-size: 12px; color:rgba(255,255,255,0.5); margin-bottom:6px;
   }
   .pitwall-root .pw-race-stat-val {
-    font-family:'JetBrains Mono',monospace; font-size:14px; font-weight:500; color:#fff;
+    font-family:'Outfit',sans-serif; font-size:14px; font-weight:500; color:#fff;
   }
   .pitwall-root .pw-race-right { display:flex; flex-direction:column; justify-content:center; }
   .pitwall-root .pw-cd-label {
-    font-family:'JetBrains Mono',monospace; font-size:10px; letter-spacing:.26em;
-    text-transform:uppercase; color:rgba(255,255,255,0.55); margin-bottom:18px;
+    font-family:'Outfit',sans-serif; font-size: 12px; color:rgba(255,255,255,0.55); margin-bottom:18px;
     display:flex; align-items:center; gap:10px;
   }
   .pitwall-root .pw-cd-label::before {
@@ -1950,13 +1890,12 @@ const styles = `
     border:1px solid rgba(255,255,255,0.08);
   }
   .pitwall-root .pw-cd-num {
-    font-family:'JetBrains Mono',monospace; font-size:clamp(30px,3.6vw,44px);
+    font-family:'Outfit',sans-serif; font-size:clamp(30px,3.6vw,44px);
     font-weight:700; color:#fff; line-height:1; letter-spacing:-0.03em;
     font-variant-numeric:tabular-nums; animation: pw-numCountUp 0.8s ease both 3.8s;
   }
   .pitwall-root .pw-cd-label-sub {
-    font-family:'JetBrains Mono',monospace; font-size:9px; letter-spacing:.22em;
-    text-transform:uppercase; color:rgba(255,255,255,0.55); margin-top:10px;
+    font-family:'Outfit',sans-serif; font-size: 12px; color:rgba(255,255,255,0.55); margin-top:10px;
   }
 
   /* Calendar strip */
@@ -1965,13 +1904,12 @@ const styles = `
     display:flex; align-items:baseline; justify-content:space-between; margin-bottom:18px;
   }
   .pitwall-root .pw-cal-title {
-    font-family:'Playfair Display',serif; font-size:26px; font-weight:500;
+    font-family:'Outfit',sans-serif; font-size:26px; font-weight:500;
     letter-spacing:-0.015em; color:var(--pw-ink);
   }
-  .pitwall-root .pw-cal-title em { font-style:italic; color:var(--pw-racing); font-weight:700; }
+  .pitwall-root .pw-cal-title em {  color:var(--pw-racing); font-weight:700; }
   .pitwall-root .pw-cal-meta {
-    font-family:'JetBrains Mono',monospace; font-size:10px; letter-spacing:.18em;
-    text-transform:uppercase; color:var(--pw-ink-3); font-weight:500;
+    font-family:'Outfit',sans-serif; font-size: 12px; color:var(--pw-ink-3); font-weight:500;
   }
   .pitwall-root .pw-cal-strip-wrap {
     position:relative; overflow:hidden;
@@ -2005,7 +1943,7 @@ const styles = `
   .pitwall-root .pw-cal-round.next .pw-cal-date { color:rgba(255,255,255,0.75); }
   .pitwall-root .pw-cal-round.next .pw-cal-country { color:rgba(255,255,255,0.55); }
   .pitwall-root .pw-cal-rnum {
-    font-family:'JetBrains Mono',monospace; font-size:10px; letter-spacing:.14em;
+    font-family:'Outfit',sans-serif; font-size: 12px;
     color:var(--pw-ink-3); margin-bottom:10px; font-weight:600;
     display:flex; align-items:center; justify-content:space-between;
   }
@@ -2017,20 +1955,18 @@ const styles = `
   .pitwall-root .pw-cal-round.next .pw-cal-dot { background:var(--pw-racing); animation: pw-pulseDot 1.6s ease infinite; }
   .pitwall-root .pw-cal-flag-emoji { font-size:22px; line-height:1; margin-bottom:7px; }
   .pitwall-root .pw-cal-country {
-    font-family:'JetBrains Mono',monospace; font-size:9px; color:var(--pw-ink-3);
-    letter-spacing:.14em; text-transform:uppercase; margin-bottom:3px; font-weight:500;
+    font-family:'Outfit',sans-serif; font-size: 12px; color:var(--pw-ink-3); margin-bottom:3px; font-weight:500;
   }
   .pitwall-root .pw-cal-flag-name {
-    font-family:'Playfair Display',serif; font-size:16px; font-weight:500;
+    font-family:'Outfit',sans-serif; font-size:16px; font-weight:500;
     color:var(--pw-ink); letter-spacing:-.01em; line-height:1.1; margin-bottom:auto;
   }
   .pitwall-root .pw-cal-date {
-    font-family:'JetBrains Mono',monospace; font-size:11px; color:var(--pw-ink-2);
-    letter-spacing:.04em; margin-top:12px; font-weight:500;
+    font-family:'Outfit',sans-serif; font-size: 13px; color:var(--pw-ink-2); margin-top:12px; font-weight:500;
   }
   .pitwall-root .pw-cal-winner {
-    font-family:'JetBrains Mono',monospace; font-size:10px; color:var(--pw-gold);
-    margin-top:5px; font-weight:600; letter-spacing:.02em;
+    font-family:'Outfit',sans-serif; font-size: 12px; color:var(--pw-gold);
+    margin-top:5px; font-weight:600;
     display:flex; align-items:center; gap:5px;
   }
   .pitwall-root .pw-cal-winner::before {
@@ -2051,17 +1987,15 @@ const styles = `
     background:var(--pw-paper); position:sticky; top:0; z-index:5;
   }
   .pitwall-root .pw-col-num {
-    font-family:'JetBrains Mono',monospace; font-size:9px; color:var(--pw-ink-3);
-    letter-spacing:.18em; margin-bottom:6px; font-weight:500;
+    font-family:'Outfit',sans-serif; font-size: 12px; color:var(--pw-ink-3); margin-bottom:6px; font-weight:500;
   }
   .pitwall-root .pw-col-name {
-    font-family:'Playfair Display',serif; font-size:22px; font-weight:700;
+    font-family:'Outfit',sans-serif; font-size:22px; font-weight:700;
     letter-spacing:-0.015em; color:var(--pw-ink); line-height:1;
   }
-  .pitwall-root .pw-col-name em { font-style:italic; color:var(--pw-racing); font-weight:500; }
+  .pitwall-root .pw-col-name em {  color:var(--pw-racing); font-weight:500; }
   .pitwall-root .pw-col-sub {
-    font-family:'JetBrains Mono',monospace; font-size:9px; letter-spacing:.16em;
-    text-transform:uppercase; color:var(--pw-ink-3); margin-top:8px;
+    font-family:'Outfit',sans-serif; font-size: 12px; color:var(--pw-ink-3); margin-top:8px;
   }
 
   /* Driver rows */
@@ -2080,32 +2014,31 @@ const styles = `
     background:linear-gradient(90deg,rgba(212,160,23,0.12) 0%,transparent 60%);
   }
   .pitwall-root .pw-driver-pos {
-    font-family:'JetBrains Mono',monospace; font-size:12px;
+    font-family:'Outfit',sans-serif; font-size:12px;
     font-weight:700; color:var(--pw-ink-2); font-variant-numeric:tabular-nums;
   }
   .pitwall-root .pw-driver-info { display:flex; flex-direction:column; }
   .pitwall-root .pw-driver-line { display:flex; align-items:center; gap:7px; }
   .pitwall-root .pw-driver-name {
-    font-family:'Playfair Display',serif; font-size:15px; font-weight:500;
+    font-family:'Outfit',sans-serif; font-size:15px; font-weight:500;
     color:var(--pw-ink); letter-spacing:-0.01em;
   }
   .pitwall-root .pw-driver-code {
-    font-family:'JetBrains Mono',monospace; font-size:9px; font-weight:700;
+    font-family:'Outfit',sans-serif; font-size: 12px; font-weight:700;
     color:#fff; background:var(--pw-team-color,var(--pw-ink-3));
-    padding:2px 5px; letter-spacing:.06em;
+    padding:2px 5px;
   }
-  .pitwall-root .pw-driver-team { font-size:10px; color:var(--pw-ink-3); margin-top:2px; }
+  .pitwall-root .pw-driver-team { font-size: 12px; color:var(--pw-ink-3); margin-top:2px; }
   .pitwall-root .pw-driver-gap {
-    color:var(--pw-ink-2); font-family:'JetBrains Mono',monospace; font-size:10px; font-weight:500;
+    color:var(--pw-ink-2); font-family:'Outfit',sans-serif; font-size: 12px; font-weight:500;
   }
   .pitwall-root .pw-pts-wrap { text-align:right; }
   .pitwall-root .pw-pts {
-    font-family:'JetBrains Mono',monospace; font-size:18px; font-weight:700;
+    font-family:'Outfit',sans-serif; font-size:18px; font-weight:700;
     color:var(--pw-ink); font-variant-numeric:tabular-nums; line-height:1;
   }
   .pitwall-root .pw-pts-sub {
-    font-family:'JetBrains Mono',monospace; font-size:8px; color:var(--pw-ink-3);
-    letter-spacing:.12em; text-transform:uppercase; margin-top:2px;
+    font-family:'Outfit',sans-serif; font-size: 12px; color:var(--pw-ink-3); margin-top:2px;
   }
 
   /* Constructor rows */
@@ -2123,10 +2056,10 @@ const styles = `
     display:grid; grid-template-columns:24px 1fr auto; align-items:center;
     gap:12px; margin-bottom:8px;
   }
-  .pitwall-root .pw-con-pos { font-family:'JetBrains Mono',monospace; font-size:11px; font-weight:700; color:var(--pw-ink-2); font-variant-numeric:tabular-nums; }
-  .pitwall-root .pw-con-name { font-family:'Playfair Display',serif; font-size:14px; font-weight:500; color:var(--pw-ink); letter-spacing:-0.01em; }
-  .pitwall-root .pw-con-engine { font-size:10px; color:var(--pw-ink-3); margin-top:1px; }
-  .pitwall-root .pw-con-pts { font-family:'JetBrains Mono',monospace; font-size:16px; font-weight:700; color:var(--pw-ink); font-variant-numeric:tabular-nums; }
+  .pitwall-root .pw-con-pos { font-family:'Outfit',sans-serif; font-size: 13px; font-weight:700; color:var(--pw-ink-2); font-variant-numeric:tabular-nums; }
+  .pitwall-root .pw-con-name { font-family:'Outfit',sans-serif; font-size:14px; font-weight:500; color:var(--pw-ink); letter-spacing:-0.01em; }
+  .pitwall-root .pw-con-engine { font-size: 12px; color:var(--pw-ink-3); margin-top:1px; }
+  .pitwall-root .pw-con-pts { font-family:'Outfit',sans-serif; font-size:16px; font-weight:700; color:var(--pw-ink); font-variant-numeric:tabular-nums; }
   .pitwall-root .pw-con-bar { height:4px; background:var(--pw-paper-3); position:relative; overflow:hidden; }
   .pitwall-root .pw-con-bar-fill {
     height:100%; background:var(--pw-team-color);
@@ -2137,8 +2070,7 @@ const styles = `
   /* Paddock intel: podium + news */
   .pitwall-root .pw-podium-block { padding:20px 22px; border-bottom:1px solid var(--pw-rule); }
   .pitwall-root .pw-podium-head {
-    font-family:'JetBrains Mono',monospace; font-size:10px; letter-spacing:.16em;
-    text-transform:uppercase; color:var(--pw-ink-3); margin-bottom:12px; font-weight:500;
+    font-family:'Outfit',sans-serif; font-size: 12px; color:var(--pw-ink-3); margin-bottom:12px; font-weight:500;
   }
   .pitwall-root .pw-podium-list { display:flex; flex-direction:column; gap:5px; }
   .pitwall-root .pw-pod-row {
@@ -2150,15 +2082,15 @@ const styles = `
   .pitwall-root .pw-pod-row.p2 { background:linear-gradient(90deg,rgba(160,160,160,0.12),transparent); }
   .pitwall-root .pw-pod-row.p3 { background:linear-gradient(90deg,rgba(176,108,48,0.12),transparent); }
   .pitwall-root .pw-pod-badge {
-    font-family:'JetBrains Mono',monospace; font-size:10px; font-weight:700;
-    text-align:center; padding:5px 0; color:#fff; letter-spacing:.04em;
+    font-family:'Outfit',sans-serif; font-size: 12px; font-weight:700;
+    text-align:center; padding:5px 0; color:#fff;
   }
   .pitwall-root .pw-pod-row.p1 .pw-pod-badge { background:#d4a017; }
   .pitwall-root .pw-pod-row.p2 .pw-pod-badge { background:#a0a0a0; }
   .pitwall-root .pw-pod-row.p3 .pw-pod-badge { background:#b06c30; }
-  .pitwall-root .pw-pod-driver-name { font-family:'Playfair Display',serif; font-size:14px; font-weight:500; color:var(--pw-ink); letter-spacing:-0.01em; line-height:1; }
-  .pitwall-root .pw-pod-driver-team { font-size:10px; color:var(--pw-ink-3); margin-top:2px; }
-  .pitwall-root .pw-pod-time { font-family:'JetBrains Mono',monospace; font-size:10px; color:var(--pw-ink-2); font-weight:500; }
+  .pitwall-root .pw-pod-driver-name { font-family:'Outfit',sans-serif; font-size:14px; font-weight:500; color:var(--pw-ink); letter-spacing:-0.01em; line-height:1; }
+  .pitwall-root .pw-pod-driver-team { font-size: 12px; color:var(--pw-ink-3); margin-top:2px; }
+  .pitwall-root .pw-pod-time { font-family:'Outfit',sans-serif; font-size: 12px; color:var(--pw-ink-2); font-weight:500; }
 
   /* News */
   .pitwall-root .pw-news-item {
@@ -2170,15 +2102,14 @@ const styles = `
   .pitwall-root .pw-news-item:hover::before { width:4px; }
   .pitwall-root .pw-news-meta { display:flex; align-items:center; justify-content:space-between; margin-bottom:7px; }
   .pitwall-root .pw-news-kicker {
-    font-family:'JetBrains Mono',monospace; font-size:8px; letter-spacing:.18em;
-    text-transform:uppercase; padding:2px 6px; background:var(--pw-racing); color:#fff; font-weight:600;
+    font-family:'Outfit',sans-serif; font-size: 12px; padding:2px 6px; background:var(--pw-racing); color:#fff; font-weight:600;
   }
-  .pitwall-root .pw-news-num { font-family:'JetBrains Mono',monospace; font-size:9px; color:var(--pw-ink-3); font-weight:500; }
+  .pitwall-root .pw-news-num { font-family:'Outfit',sans-serif; font-size: 12px; color:var(--pw-ink-3); font-weight:500; }
   .pitwall-root .pw-news-headline {
-    font-family:'Playfair Display',serif; font-size:14px; font-weight:500;
+    font-family:'Outfit',sans-serif; font-size:14px; font-weight:500;
     line-height:1.35; color:var(--pw-ink); letter-spacing:-0.01em; margin-bottom:5px;
   }
-  .pitwall-root .pw-news-body { font-size:11px; line-height:1.6; color:var(--pw-ink-2); }
+  .pitwall-root .pw-news-body { font-size: 13px; line-height:1.6; color:var(--pw-ink-2); }
 
   /* Stats ribbon */
   .pitwall-root .pw-stats-section { padding:36px 36px 0; }
@@ -2194,17 +2125,17 @@ const styles = `
   .pitwall-root .pw-stat:hover { background:var(--pw-carbon-2); }
   .pitwall-root .pw-stat::after { content:''; position:absolute; bottom:0; left:0; height:3px; width:0; background:var(--pw-racing); transition:width 0.5s ease; }
   .pitwall-root .pw-stat:hover::after { width:100%; }
-  .pitwall-root .pw-stat-label { font-family:'JetBrains Mono',monospace; font-size:9px; letter-spacing:.22em; text-transform:uppercase; color:rgba(255,255,255,0.55); margin-bottom:12px; }
-  .pitwall-root .pw-stat-big { font-family:'Playfair Display',serif; font-size:clamp(26px,2.8vw,36px); font-weight:700; color:#fff; line-height:1; letter-spacing:-0.02em; margin-bottom:8px; }
-  .pitwall-root .pw-stat-big em { font-style:italic; color:var(--pw-racing-h); font-weight:500; }
-  .pitwall-root .pw-stat-sub { font-size:11px; color:rgba(255,255,255,0.58); }
+  .pitwall-root .pw-stat-label { font-family:'Outfit',sans-serif; font-size: 12px; color:rgba(255,255,255,0.55); margin-bottom:12px; }
+  .pitwall-root .pw-stat-big { font-family:'Outfit',sans-serif; font-size:clamp(26px,2.8vw,36px); font-weight:700; color:#fff; line-height:1; letter-spacing:-0.02em; margin-bottom:8px; }
+  .pitwall-root .pw-stat-big em {  color:var(--pw-racing-h); font-weight:500; }
+  .pitwall-root .pw-stat-sub { font-size: 13px; color:rgba(255,255,255,0.58); }
 
   /* Footer */
   .pitwall-root .pw-footer-wrap { padding:28px 36px 36px; }
   .pitwall-root .pw-footer { border-top:1px solid var(--pw-ink); padding-top:20px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; }
-  .pitwall-root .pw-f-note { font-family:'JetBrains Mono',monospace; font-size:9px; color:var(--pw-ink-3); letter-spacing:.18em; text-transform:uppercase; }
+  .pitwall-root .pw-f-note { font-family:'Outfit',sans-serif; font-size: 12px; color:var(--pw-ink-3); }
   .pitwall-root .pw-f-dot { display:inline-block; width:4px; height:4px; background:var(--pw-racing); vertical-align:middle; margin:0 8px; border-radius:50%; position:relative; top:-2px; }
-  .pitwall-root .pw-f-brand { font-family:'Playfair Display',serif; font-size:14px; font-style:italic; color:var(--pw-ink-2); }
+  .pitwall-root .pw-f-brand { font-family:'Outfit',sans-serif; font-size:14px;  color:var(--pw-ink-2); }
   .pitwall-root .pw-f-brand em { color:var(--pw-racing); font-weight:500; }
 
   /* Loading skeleton for pitwall */
@@ -2235,59 +2166,59 @@ const styles = `
   }
 
   /* ── JSX component class names (matched to PitWallSection render) ── */
-  .pitwall-root .pw-ticker-label { background:var(--pw-racing); color:#fff; font-family:'JetBrains Mono',monospace; font-size:9px; font-weight:700; letter-spacing:.2em; padding:0 10px; display:flex; align-items:center; flex-shrink:0; }
+  .pitwall-root .pw-ticker-label { background:var(--pw-racing); color:#fff; font-family:'Outfit',sans-serif; font-size: 12px; font-weight:700; padding:0 10px; display:flex; align-items:center; flex-shrink:0; }
   .pitwall-root .pw-ticker-item { display:inline-flex; align-items:center; gap:8px; padding:0 18px; }
-  .pitwall-root .pw-ticker-sym { font-family:'JetBrains Mono',monospace; font-size:9px; font-weight:700; letter-spacing:.2em; color:var(--pw-gold); }
-  .pitwall-root .pw-ticker-val { font-family:'JetBrains Mono',monospace; font-size:10px; font-weight:600; color:#fff; }
-  .pitwall-root .pw-ticker-pts { font-family:'JetBrains Mono',monospace; font-size:9px; color:rgba(255,255,255,.6); }
-  .pitwall-root .pw-ticker-sep { color:rgba(255,255,255,.2); font-size:8px; padding:0 6px; }
+  .pitwall-root .pw-ticker-sym { font-family:'Outfit',sans-serif; font-size: 12px; font-weight:700; color:var(--pw-gold); }
+  .pitwall-root .pw-ticker-val { font-family:'Outfit',sans-serif; font-size: 12px; font-weight:600; color:#fff; }
+  .pitwall-root .pw-ticker-pts { font-family:'Outfit',sans-serif; font-size: 12px; color:rgba(255,255,255,.6); }
+  .pitwall-root .pw-ticker-sep { color:rgba(255,255,255,.2); font-size: 12px; padding:0 6px; }
 
   .pitwall-root .pw-hero-inner { padding:44px 36px 36px; position:relative; z-index:1; }
   .pitwall-root .pw-hero-meta { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px; margin-bottom:20px; }
-  .pitwall-root .pw-edition { font-family:'JetBrains Mono',monospace; font-size:9px; letter-spacing:.24em; color:var(--pw-ink-3); text-transform:uppercase; }
-  .pitwall-root .pw-hero-updated { display:flex; align-items:center; gap:6px; font-family:'JetBrains Mono',monospace; font-size:10px; color:var(--pw-ink-3); margin-top:12px; }
+  .pitwall-root .pw-edition { font-family:'Outfit',sans-serif; font-size: 12px; color:var(--pw-ink-3); }
+  .pitwall-root .pw-hero-updated { display:flex; align-items:center; gap:6px; font-family:'Outfit',sans-serif; font-size: 12px; color:var(--pw-ink-3); margin-top:12px; }
   .pitwall-root .pw-live-dot { width:6px; height:6px; border-radius:50%; background:var(--pw-racing); display:inline-block; animation:pw-pulseDot 1.4s ease infinite; flex-shrink:0; }
 
   .pitwall-root .pw-race-inner { display:grid; grid-template-columns:1fr 1fr; gap:32px; padding:32px 36px; background:var(--pw-carbon); color:#fff; }
   .pitwall-root .pw-race-left { display:flex; flex-direction:column; justify-content:center; gap:6px; }
   .pitwall-root .pw-race-right { display:flex; flex-direction:column; justify-content:center; gap:16px; }
-  .pitwall-root .pw-race-tag { font-family:'JetBrains Mono',monospace; font-size:9px; letter-spacing:.24em; color:var(--pw-racing); text-transform:uppercase; margin-bottom:4px; }
+  .pitwall-root .pw-race-tag { font-family:'Outfit',sans-serif; font-size: 12px; color:var(--pw-racing); margin-bottom:4px; }
   .pitwall-root .pw-race-flag { font-size:40px; line-height:1; animation:pw-flagWave 2.8s ease-in-out infinite; }
   .pitwall-root .pw-race-date { font-size:13px; color:rgba(255,255,255,.7); }
-  .pitwall-root .pw-countdown-label { font-family:'JetBrains Mono',monospace; font-size:9px; letter-spacing:.24em; color:rgba(255,255,255,.5); text-transform:uppercase; margin-bottom:8px; }
+  .pitwall-root .pw-countdown-label { font-family:'Outfit',sans-serif; font-size: 12px; color:rgba(255,255,255,.5); margin-bottom:8px; }
   .pitwall-root .pw-cd-unit { display:flex; flex-direction:column; align-items:center; background:rgba(255,255,255,.07); border:1px solid rgba(255,255,255,.12); border-radius:6px; padding:12px 8px 8px; min-width:52px; }
-  .pitwall-root .pw-cd-lbl { font-family:'JetBrains Mono',monospace; font-size:8px; letter-spacing:.18em; color:rgba(255,255,255,.45); margin-top:4px; }
+  .pitwall-root .pw-cd-lbl { font-family:'Outfit',sans-serif; font-size: 12px; color:rgba(255,255,255,.45); margin-top:4px; }
   .pitwall-root .pw-season-progress { display:flex; flex-direction:column; gap:4px; }
-  .pitwall-root .pw-sp-label { font-family:'JetBrains Mono',monospace; font-size:9px; letter-spacing:.2em; color:rgba(255,255,255,.5); }
+  .pitwall-root .pw-sp-label { font-family:'Outfit',sans-serif; font-size: 12px; color:rgba(255,255,255,.5); }
   .pitwall-root .pw-sp-bar { height:4px; background:rgba(255,255,255,.15); border-radius:2px; overflow:hidden; }
   .pitwall-root .pw-sp-fill { height:100%; background:var(--pw-racing); border-radius:2px; transition:width 1s ease; }
-  .pitwall-root .pw-sp-text { font-family:'JetBrains Mono',monospace; font-size:9px; color:rgba(255,255,255,.4); }
+  .pitwall-root .pw-sp-text { font-family:'Outfit',sans-serif; font-size: 12px; color:rgba(255,255,255,.4); }
 
   .pitwall-root .pw-cal-section { padding:36px 36px 0; }
   .pitwall-root .pw-cal-header { display:flex; align-items:center; justify-content:space-between; margin-bottom:14px; }
-  .pitwall-root .pw-cal-done-tick { font-family:'JetBrains Mono',monospace; font-size:9px; color:var(--pw-ink-3); margin-top:4px; }
-  .pitwall-root .pw-cal-next-badge { font-family:'JetBrains Mono',monospace; font-size:8px; font-weight:700; letter-spacing:.2em; color:var(--pw-racing); text-transform:uppercase; margin-top:4px; animation:pw-blink 1.2s step-end infinite; }
+  .pitwall-root .pw-cal-done-tick { font-family:'Outfit',sans-serif; font-size: 12px; color:var(--pw-ink-3); margin-top:4px; }
+  .pitwall-root .pw-cal-next-badge { font-family:'Outfit',sans-serif; font-size: 12px; font-weight:700; color:var(--pw-racing); margin-top:4px; animation:pw-blink 1.2s step-end infinite; }
 
-  .pitwall-root .pw-section-label { font-family:'JetBrains Mono',monospace; font-size:9px; letter-spacing:.24em; text-transform:uppercase; color:var(--pw-ink-3); margin-bottom:14px; padding-bottom:8px; border-bottom:1px solid var(--pw-rule); }
+  .pitwall-root .pw-section-label { font-family:'Outfit',sans-serif; font-size: 12px; color:var(--pw-ink-3); margin-bottom:14px; padding-bottom:8px; border-bottom:1px solid var(--pw-rule); }
 
   .pitwall-root .pw-main-grid { display:grid; grid-template-columns:1fr 1.5fr 1fr; gap:0; padding:36px 36px 0; border-top:2px solid var(--pw-ink); margin-top:32px; }
   .pitwall-root .pw-col-left { padding-right:28px; }
   .pitwall-root .pw-col-center { padding:0 28px; }
   .pitwall-root .pw-col-right { padding-left:28px; }
 
-  .pitwall-root .pw-last-race-name { font-family:'Playfair Display',serif; font-size:18px; font-weight:700; color:var(--pw-ink); margin-bottom:4px; }
-  .pitwall-root .pw-last-race-date { font-family:'JetBrains Mono',monospace; font-size:10px; color:var(--pw-ink-3); margin-bottom:16px; }
+  .pitwall-root .pw-last-race-name { font-family:'Outfit',sans-serif; font-size:18px; font-weight:700; color:var(--pw-ink); margin-bottom:4px; }
+  .pitwall-root .pw-last-race-date { font-family:'Outfit',sans-serif; font-size: 12px; color:var(--pw-ink-3); margin-bottom:16px; }
   .pitwall-root .pw-skeleton { background:var(--pw-paper-3); border-radius:4px; animation:pw-pulseDot 1.4s ease infinite; opacity:.7; }
-  .pitwall-root .pw-no-data { font-family:'JetBrains Mono',monospace; font-size:10px; color:var(--pw-ink-3); padding:16px 0; }
+  .pitwall-root .pw-no-data { font-family:'Outfit',sans-serif; font-size: 12px; color:var(--pw-ink-3); padding:16px 0; }
 
   .pitwall-root .pw-podium { display:flex; flex-direction:column; gap:6px; margin-top:4px; }
   .pitwall-root .pw-podium-row { display:flex; align-items:center; gap:10px; padding:10px 12px; background:var(--pw-paper-2); border-radius:4px; border-left:3px solid var(--team-color,var(--pw-racing)); transition:transform .2s; }
   .pitwall-root .pw-podium-row:hover { transform:translateX(3px); }
   .pitwall-root .pw-podium-medal { font-size:18px; flex-shrink:0; }
   .pitwall-root .pw-podium-info { flex:1; }
-  .pitwall-root .pw-podium-driver { font-family:'Playfair Display',serif; font-size:13px; font-weight:600; color:var(--pw-ink); }
-  .pitwall-root .pw-podium-team { font-size:10px; color:var(--pw-ink-3); margin-top:2px; }
-  .pitwall-root .pw-podium-time { font-family:'JetBrains Mono',monospace; font-size:10px; color:var(--pw-ink-2); }
+  .pitwall-root .pw-podium-driver { font-family:'Outfit',sans-serif; font-size:13px; font-weight:600; color:var(--pw-ink); }
+  .pitwall-root .pw-podium-team { font-size: 12px; color:var(--pw-ink-3); margin-top:2px; }
+  .pitwall-root .pw-podium-time { font-family:'Outfit',sans-serif; font-size: 12px; color:var(--pw-ink-2); }
 
   .pitwall-root .pw-news-list { display:flex; flex-direction:column; gap:0; }
   .pitwall-root .pw-news-item { display:flex; align-items:flex-start; gap:10px; padding:12px 0; border-bottom:1px solid var(--pw-rule); text-decoration:none; color:inherit; transition:background .2s; }
@@ -2295,42 +2226,42 @@ const styles = `
   .pitwall-root .pw-news-item:hover { background:var(--pw-paper-2); margin:0 -8px; padding:12px 8px; border-radius:4px; }
   .pitwall-root .pw-news-thumb { width:60px; height:44px; object-fit:cover; border-radius:3px; flex-shrink:0; }
   .pitwall-root .pw-news-body { flex:1; }
-  .pitwall-root .pw-news-title { font-family:'Playfair Display',serif; font-size:13px; font-weight:600; color:var(--pw-ink); line-height:1.4; margin-bottom:4px; }
-  .pitwall-root .pw-news-date { font-family:'JetBrains Mono',monospace; font-size:9px; color:var(--pw-ink-3); }
+  .pitwall-root .pw-news-title { font-family:'Outfit',sans-serif; font-size:13px; font-weight:600; color:var(--pw-ink); line-height:1.4; margin-bottom:4px; }
+  .pitwall-root .pw-news-date { font-family:'Outfit',sans-serif; font-size: 12px; color:var(--pw-ink-3); }
 
   .pitwall-root .pw-standings-table { width:100%; border-collapse:collapse; }
-  .pitwall-root .pw-standings-table th { font-family:'JetBrains Mono',monospace; font-size:8px; letter-spacing:.2em; color:var(--pw-ink-3); text-transform:uppercase; padding:6px 4px; border-bottom:2px solid var(--pw-rule); text-align:left; }
+  .pitwall-root .pw-standings-table th { font-family:'Outfit',sans-serif; font-size: 12px; color:var(--pw-ink-3); padding:6px 4px; border-bottom:2px solid var(--pw-rule); text-align:left; }
   .pitwall-root .pw-standings-table td { padding:8px 4px; border-bottom:1px solid var(--pw-rule); vertical-align:middle; }
   .pitwall-root .pw-driver-row { transition:background .15s; }
   .pitwall-root .pw-driver-row:hover { background:var(--pw-paper-2); }
-  .pitwall-root .pw-pos { font-family:'JetBrains Mono',monospace; font-size:11px; font-weight:700; color:var(--pw-ink-2); width:28px; }
+  .pitwall-root .pw-pos { font-family:'Outfit',sans-serif; font-size: 13px; font-weight:700; color:var(--pw-ink-2); width:28px; }
   .pitwall-root .pw-driver-cell { display:flex; align-items:center; gap:8px; }
   .pitwall-root .pw-team-stripe { width:3px; height:28px; border-radius:2px; flex-shrink:0; }
-  .pitwall-root .pw-driver-code { font-family:'JetBrains Mono',monospace; font-size:11px; font-weight:700; color:var(--pw-ink); min-width:32px; }
-  .pitwall-root .pw-driver-name { font-family:'Playfair Display',serif; font-size:13px; color:var(--pw-ink); }
-  .pitwall-root .pw-pts { font-family:'JetBrains Mono',monospace; font-size:13px; font-weight:700; color:var(--pw-ink); text-align:right; }
-  .pitwall-root .pw-gap { font-family:'JetBrains Mono',monospace; font-size:10px; color:var(--pw-ink-3); text-align:right; white-space:nowrap; }
+  .pitwall-root .pw-driver-code { font-family:'Outfit',sans-serif; font-size: 13px; font-weight:700; color:var(--pw-ink); min-width:32px; }
+  .pitwall-root .pw-driver-name { font-family:'Outfit',sans-serif; font-size:13px; color:var(--pw-ink); }
+  .pitwall-root .pw-pts { font-family:'Outfit',sans-serif; font-size:13px; font-weight:700; color:var(--pw-ink); text-align:right; }
+  .pitwall-root .pw-gap { font-family:'Outfit',sans-serif; font-size: 12px; color:var(--pw-ink-3); text-align:right; white-space:nowrap; }
 
   .pitwall-root .pw-ctor-list { display:flex; flex-direction:column; gap:12px; }
   .pitwall-root .pw-ctor-row { display:flex; flex-direction:column; gap:5px; }
   .pitwall-root .pw-ctor-header { display:flex; align-items:center; gap:8px; }
-  .pitwall-root .pw-ctor-pos { font-family:'JetBrains Mono',monospace; font-size:10px; font-weight:700; color:var(--pw-ink-3); min-width:20px; }
-  .pitwall-root .pw-ctor-name { font-family:'Playfair Display',serif; font-size:14px; font-weight:500; color:var(--pw-ink); flex:1; }
-  .pitwall-root .pw-ctor-pts { font-family:'JetBrains Mono',monospace; font-size:12px; font-weight:700; color:var(--pw-ink); }
+  .pitwall-root .pw-ctor-pos { font-family:'Outfit',sans-serif; font-size: 12px; font-weight:700; color:var(--pw-ink-3); min-width:20px; }
+  .pitwall-root .pw-ctor-name { font-family:'Outfit',sans-serif; font-size:14px; font-weight:500; color:var(--pw-ink); flex:1; }
+  .pitwall-root .pw-ctor-pts { font-family:'Outfit',sans-serif; font-size:12px; font-weight:700; color:var(--pw-ink); }
   .pitwall-root .pw-ctor-bar-bg { height:4px; background:var(--pw-paper-3); border-radius:2px; overflow:hidden; }
   .pitwall-root .pw-ctor-bar-fill { height:100%; border-radius:2px; transition:width 1.2s ease; }
 
   .pitwall-root .pw-stats-ribbon { display:flex; flex-wrap:wrap; background:var(--pw-carbon); margin-top:32px; border-top:1px solid rgba(255,255,255,.08); }
   .pitwall-root .pw-stat-item { flex:1; min-width:140px; padding:20px 24px; border-right:1px solid rgba(255,255,255,.08); }
   .pitwall-root .pw-stat-item:last-child { border-right:none; }
-  .pitwall-root .pw-stat-label { font-family:'JetBrains Mono',monospace; font-size:8px; letter-spacing:.22em; text-transform:uppercase; color:rgba(255,255,255,.45); margin-bottom:8px; }
-  .pitwall-root .pw-stat-value { font-family:'Playfair Display',serif; font-size:clamp(18px,2vw,26px); font-weight:700; color:#fff; line-height:1.1; }
+  .pitwall-root .pw-stat-label { font-family:'Outfit',sans-serif; font-size: 12px; color:rgba(255,255,255,.45); margin-bottom:8px; }
+  .pitwall-root .pw-stat-value { font-family:'Outfit',sans-serif; font-size:clamp(18px,2vw,26px); font-weight:700; color:#fff; line-height:1.1; }
 
   .pitwall-root .pw-footer { background:var(--pw-paper); border-top:2px solid var(--pw-ink); padding:24px 36px; }
   .pitwall-root .pw-footer-inner { display:flex; flex-direction:column; gap:4px; }
-  .pitwall-root .pw-footer-brand { font-family:'Playfair Display',serif; font-size:18px; font-weight:700; font-style:italic; color:var(--pw-ink); }
-  .pitwall-root .pw-footer-sub { font-family:'JetBrains Mono',monospace; font-size:10px; color:var(--pw-ink-3); letter-spacing:.14em; }
-  .pitwall-root .pw-footer-time { font-family:'JetBrains Mono',monospace; font-size:9px; color:var(--pw-ink-3); }
+  .pitwall-root .pw-footer-brand { font-family:'Outfit',sans-serif; font-size:18px; font-weight:700;  color:var(--pw-ink); }
+  .pitwall-root .pw-footer-sub { font-family:'Outfit',sans-serif; font-size: 12px; color:var(--pw-ink-3); }
+  .pitwall-root .pw-footer-time { font-family:'Outfit',sans-serif; font-size: 12px; color:var(--pw-ink-3); }
 
   @media (max-width:900px) {
     .pitwall-root .pw-race-inner { grid-template-columns:1fr; gap:20px; }
@@ -2342,6 +2273,483 @@ const styles = `
     .pitwall-root .pw-stats-ribbon { flex-direction:column; }
     .pitwall-root .pw-stat-item { border-right:none; border-bottom:1px solid rgba(255,255,255,.08); }
   }
+  /* ═══════════════════════════════════════════════════════════════════════
+     REDESIGN LAYER: tile-based dark UI (Outfit, dot grid, rounded widgets).
+     Sits last in the sheet so it overrides the legacy rules above.
+     ═══════════════════════════════════════════════════════════════════════ */
+  :root {
+    --bg: #0c0c0e;
+    --bg2: #161619;
+    --bg3: #1e1e22;
+    --border: rgba(255,255,255,0.07);
+    --border2: rgba(255,255,255,0.12);
+    --text: #f5f5f7;
+    --text2: rgba(245,245,247,0.74);
+    --text3: rgba(245,245,247,0.52);
+    --text4: rgba(245,245,247,0.36);
+    --card-bg: #161619;
+    --glass: rgba(255,255,255,0.05);
+    --glass-border: rgba(255,255,255,0.07);
+    --glow: transparent;
+    --glow-strong: transparent;
+    --shadow: none;
+    --shadow-hover: 0 12px 32px rgba(0,0,0,0.35);
+    --tile: #161619;
+    --tile-2: #1e1e22;
+    --dot: rgba(255,255,255,0.06);
+    --radius: 26px;
+    --radius-sm: 16px;
+  }
+  .light-mode {
+    --bg: #f1f1f3;
+    --bg2: #ffffff;
+    --bg3: #ebebee;
+    --border: rgba(0,0,0,0.07);
+    --border2: rgba(0,0,0,0.12);
+    --text: #111114;
+    --text2: rgba(17,17,20,0.74);
+    --text3: rgba(17,17,20,0.55);
+    --text4: rgba(17,17,20,0.4);
+    --card-bg: #ffffff;
+    --glass: rgba(0,0,0,0.04);
+    --glass-border: rgba(0,0,0,0.07);
+    --shadow: none;
+    --shadow-hover: 0 12px 32px rgba(0,0,0,0.08);
+    --tile: #ffffff;
+    --tile-2: #f3f3f5;
+    --dot: rgba(0,0,0,0.07);
+  }
+  html, body, #root { font-family: 'Outfit', system-ui, sans-serif; font-variant-numeric: tabular-nums; }
+  .f1-app {
+    background-color: var(--bg);
+    background-image: radial-gradient(var(--dot) 1px, transparent 1px);
+    background-size: 22px 22px;
+  }
+  .grid-bg, .orb { display: none; }
+
+  /* Top bar */
+  .topbar {
+    position: sticky; top: 0; z-index: 100;
+    background: color-mix(in srgb, var(--bg) 82%, transparent);
+    backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
+    border-bottom: 1px solid var(--border);
+  }
+  .topbar-inner {
+    max-width: 1240px; margin: 0 auto; padding: 12px clamp(14px, 3vw, 28px);
+    display: flex; align-items: center; gap: 18px;
+  }
+  .brand { display: flex; align-items: center; gap: 10px; background: none; border: none; cursor: pointer; color: var(--text); font: 700 17px 'Outfit', sans-serif; padding: 0; }
+  .brand-mark { width: 32px; height: 32px; border-radius: 10px; background: #e10600; display: grid; place-items: center; }
+  .topbar .nav-inner { display: flex; gap: 4px; width: auto; max-width: none; justify-content: flex-start; align-items: center; flex: 1; }
+  .topbar .nav-group { flex: none; }
+  .pill, .topbar .nav-group-label {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 8px 14px; border-radius: 999px; border: none; background: transparent;
+    font: 500 14px 'Outfit', sans-serif; color: var(--text2);
+    letter-spacing: 0; text-transform: none; cursor: pointer; text-shadow: none; white-space: nowrap;
+    border-bottom: none; width: auto; transition: background 0.15s, color 0.15s;
+  }
+  .pill:hover, .topbar .nav-group-label:hover { color: var(--text); background: var(--glass); }
+  .pill.active,
+  .topbar .nav-group.has-active .nav-group-label,
+  .topbar .nav-group.open .nav-group-label { color: var(--text); background: var(--tile-2); text-shadow: none; border-bottom: none; }
+  .topbar .nav-group:hover .nav-group-label { color: var(--text); text-shadow: none; }
+  .topbar .nav-chevron { font-size: 0; width: 8px; height: 8px; border-right: 1.5px solid currentColor; border-bottom: 1.5px solid currentColor; transform: translateY(-2px) rotate(45deg); opacity: 0.5; }
+  .topbar .nav-group.open .nav-chevron, .topbar .nav-group:hover .nav-chevron { transform: translateY(1px) rotate(225deg); color: inherit; }
+  .topbar .nav-dropdown {
+    top: calc(100% + 8px); left: 0; transform: translateY(-6px);
+    background: var(--tile); border: 1px solid var(--border); border-top: 1px solid var(--border);
+    border-radius: 20px; padding: 8px; min-width: 300px;
+    box-shadow: 0 24px 60px rgba(0,0,0,0.45);
+    backdrop-filter: none;
+  }
+  .topbar .nav-group.open .nav-dropdown, .topbar .nav-group:hover .nav-dropdown { transform: translateY(0); }
+  .topbar .nav-group:first-child .nav-dropdown, .topbar .nav-group:last-child .nav-dropdown { left: 0; right: auto; }
+  .topbar .nav-dropdown-item { border-radius: 12px; padding: 9px 12px; border-left: none; }
+  .topbar .nav-dropdown-item:hover { background: var(--glass); transform: none; }
+  .topbar .nav-dropdown-item.active { background: var(--tile-2); border-left: none; padding-left: 12px; }
+  .topbar .nav-dropdown-item.active .nav-dropdown-title { color: var(--text); }
+  .nav-dropdown-icon { display: none; }
+  .nav-dropdown-title { font-weight: 600; font-size: 14px; }
+  .topbar-actions { display: flex; align-items: center; gap: 8px; margin-left: auto; }
+  .icon-btn {
+    width: 38px; height: 38px; border-radius: 50%;
+    display: grid; place-items: center;
+    background: var(--glass); border: 1px solid var(--border); color: var(--text2);
+    cursor: pointer; transition: background 0.15s, color 0.15s;
+  }
+  .icon-btn:hover { color: var(--text); background: var(--tile-2); }
+  .icon-btn.on { color: #ffcc33; }
+  .topbar-search { width: min(320px, 30vw); }
+  .global-search-bar { display: none; }
+
+  .main { max-width: 1240px; padding: clamp(18px, 3vw, 32px) clamp(14px, 3vw, 28px) 48px; }
+
+  /* Section headings */
+  .breadcrumb { font-size: 13px; letter-spacing: 0; text-transform: none; color: var(--text3); font-family: 'Outfit', sans-serif; }
+  .breadcrumb-current { color: var(--text2); }
+  .section-title { text-transform: none; letter-spacing: -0.015em; font-weight: 800; font-size: clamp(28px, 4.4vw, 44px); line-height: 1.05; margin: 6px 0 12px; }
+  .section-title span { color: inherit; text-shadow: none; }
+  .section-line { display: none; }
+  .section-intro { border-left: none; padding-left: 0; font-size: 16px; color: var(--text3); line-height: 1.6; margin-bottom: 24px; }
+
+  /* Cards become rounded tiles */
+  .card, .driver-card, .team-card, .circuit-card, .glossary-card, .rule-card, .record-card, .news-card,
+  .session-card, .how-card, .bookmark-card, .skeleton-card, .tracker-chart, .preview-team-card, .preview-race-card,
+  .rookie-card, .team-quiz-result, .featured-race-card, .onboarding-modal {
+    background: var(--tile); border: 1px solid var(--border); border-radius: var(--radius-sm);
+    box-shadow: none; backdrop-filter: none; -webkit-backdrop-filter: none;
+  }
+  .card { border-radius: 22px; }
+  .card:hover, .driver-card:hover, .team-card:hover, .circuit-card:hover, .glossary-card:hover,
+  .record-card:hover, .news-card:hover, .how-card:hover, .bookmark-card:hover {
+    border-color: var(--border2); box-shadow: var(--shadow-hover);
+  }
+  .year-btn, .filter-pill, .expand-btn, .nav-btn {
+    border-radius: 999px; letter-spacing: 0; text-transform: none; font-family: 'Outfit', sans-serif; font-weight: 600;
+  }
+  .year-btn.active, .nav-btn.active { box-shadow: none; }
+  .search-input { border-radius: 999px; }
+  .card-grid > *, .circuit-grid > *, .records-grid > *, .news-grid > * { animation-duration: 0.3s; }
+
+  /* Mobile bottom bar */
+  .mobile-nav { background: color-mix(in srgb, var(--bg) 90%, transparent); box-shadow: none; }
+  .mobile-nav-btn.active::after { display: none; }
+  .mobile-nav-btn.active .mobile-nav-label { color: var(--text); font-weight: 700; }
+  .mobile-nav-label { font-size: 13px; font-family: 'Outfit', sans-serif; }
+  .mobile-nav-sheet-inner { background: var(--tile); border-top: 1px solid var(--border); border-radius: 26px 26px 0 0; }
+  .mobile-nav-icon svg { display: block; }
+  @media (max-width: 900px) { .topbar .nav-inner { display: none; } .topbar-search { width: auto; flex: 1; } }
+  @media (max-width: 640px) { .topbar-search { display: none; } .topbar-actions .icon-btn.desk { display: none; } }
+
+  /* ── Home board ── */
+  .board { display: grid; grid-template-columns: repeat(12, 1fr); gap: 16px; }
+  .tile {
+    position: relative; overflow: hidden;
+    background: var(--tile); border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 22px; color: var(--text);
+  }
+  .tile.link { cursor: pointer; transition: border-color 0.15s, transform 0.2s; }
+  .tile.link:hover { border-color: var(--border2); }
+  .span-7 { grid-column: span 7; } .span-5 { grid-column: span 5; } .span-4 { grid-column: span 4; }
+  .span-3 { grid-column: span 3; } .span-6 { grid-column: span 6; } .span-12 { grid-column: span 12; }
+  .tile-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 14px; }
+  .tile-title { font-size: 15px; font-weight: 600; color: var(--text2); }
+  .tile-more { font-size: 13px; color: var(--text3); background: none; border: none; cursor: pointer; font-family: inherit; padding: 4px 0; }
+  .tile-more:hover { color: var(--text); }
+  .eyebrow { display: inline-flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 500; color: rgba(255,255,255,0.8); }
+  .eyebrow i { width: 8px; height: 8px; border-radius: 50%; background: currentColor; box-shadow: 0 0 0 3px color-mix(in srgb, currentColor 28%, transparent); }
+
+  .hero-tile { min-height: 400px; display: flex; flex-direction: column; justify-content: space-between; color: #fff; border: none; }
+  .hero-tile .car-no {
+    position: absolute; right: -14px; top: -40px; font-size: 300px; font-weight: 800; line-height: 1;
+    color: transparent; -webkit-text-stroke: 1.5px rgba(255,255,255,0.13); pointer-events: none; letter-spacing: -0.04em;
+  }
+  .hero-tile .first { font-size: 30px; font-weight: 300; margin-top: 36px; }
+  .hero-tile .last { font-size: clamp(48px, 6.4vw, 76px); font-weight: 800; line-height: 0.98; letter-spacing: -0.02em; }
+  .hero-tile .team-line { display: flex; align-items: center; gap: 10px; margin-top: 14px; font-size: 16px; color: rgba(255,255,255,0.78); }
+  .hero-tile .team-line b { width: 22px; height: 4px; border-radius: 2px; }
+  .glass-row { display: flex; gap: 10px; margin-top: 26px; position: relative; flex-wrap: wrap; }
+  .glass {
+    flex: 1; min-width: 92px; padding: 14px 16px; border-radius: 18px;
+    background: rgba(255,255,255,0.07); border: 1px solid rgba(255,255,255,0.12);
+    backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+  }
+  .glass b { display: block; font-size: 28px; font-weight: 700; line-height: 1.1; }
+  .glass span { font-size: 13px; color: rgba(255,255,255,0.65); }
+
+  .race-tile { color: #fff; border: none; background: linear-gradient(160deg, #3a2406 0%, #1f1405 55%, #120d07 100%); display: flex; flex-direction: column; }
+  .race-tile .eyebrow { color: #f5a623; }
+  .race-tile .eyebrow span { color: rgba(255,255,255,0.85); }
+  .race-name { font-size: clamp(30px, 3.2vw, 40px); font-weight: 800; line-height: 1.02; letter-spacing: -0.015em; margin-top: 12px; }
+  .race-sub { color: #f5b041; font-size: 15px; margin-top: 8px; }
+  .stage { position: relative; height: 230px; margin: 4px -10px 0; perspective: 900px; }
+  .model {
+    position: absolute; left: 50%; top: 50%; width: 260px; height: 260px; margin: -130px 0 0 -130px;
+    transform-style: preserve-3d; transform: rotateX(58deg) rotateZ(-34deg);
+    transition: transform 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .race-tile:hover .model { transform: rotateX(52deg) rotateZ(-8deg); }
+  .model svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+  .model .shadow { filter: blur(10px); opacity: 0.55; }
+  .countdown-row { display: flex; gap: 8px; margin-top: auto; }
+  .countdown-row .glass { min-width: 0; padding: 10px 12px; text-align: left; }
+  .countdown-row .glass b { font-size: 24px; }
+
+  .list-row { display: flex; align-items: center; gap: 12px; padding: 9px 0; border-top: 1px solid var(--border); font-size: 15px; }
+  .list-row:first-of-type { border-top: none; }
+  .list-row .pos { width: 18px; color: var(--text3); font-size: 14px; }
+  .list-row .bar { width: 4px; height: 18px; border-radius: 2px; flex-shrink: 0; }
+  .list-row .who { flex: 1; min-width: 0; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .list-row .who span { color: var(--text3); font-weight: 400; margin-left: 6px; font-size: 13px; }
+  .list-row .val { font-weight: 700; }
+
+  .podium { display: flex; gap: 8px; margin-top: 12px; }
+  .pod { flex: 1; background: var(--tile-2); border-radius: 16px; padding: 12px; min-width: 0; }
+  .pod .p { font-size: 13px; color: var(--text3); }
+  .pod .who { font-size: 18px; font-weight: 700; margin-top: 4px; line-height: 1.2; }
+  .pod .who span { display: block; font-size: 13px; color: var(--text3); font-weight: 400; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .pod .t { font-size: 13px; color: var(--text2); margin-top: 6px; }
+  .flat-track { height: 150px; display: flex; justify-content: center; }
+  .flat-track svg { height: 100%; width: auto; overflow: visible; }
+
+  .cbar { margin-top: 12px; }
+  .cbar:first-of-type { margin-top: 0; }
+  .cbar .top { display: flex; justify-content: space-between; font-size: 14px; margin-bottom: 6px; }
+  .cbar .top b { font-weight: 700; }
+  .cbar .track { height: 8px; border-radius: 4px; background: var(--tile-2); overflow: hidden; }
+  .cbar .fill { height: 100%; border-radius: 4px; }
+
+  .mini-tile { display: flex; flex-direction: column; gap: 22px; min-height: 150px; }
+  .mini-tile .ic { width: 42px; height: 42px; border-radius: 14px; display: grid; place-items: center; }
+  .mini-tile .t1 { font-size: 18px; font-weight: 700; }
+  .mini-tile .t2 { font-size: 14px; color: var(--text3); margin-top: 3px; line-height: 1.4; }
+  .home-credit { grid-column: span 12; font-size: 12px; color: var(--text4); text-align: center; padding-top: 8px; }
+  .home-credit a { color: inherit; }
+  .skel-block { background: var(--tile-2); border-radius: 10px; animation: skelPulse 1.4s ease-in-out infinite; }
+  @keyframes skelPulse { 50% { opacity: 0.5; } }
+  .light-mode .tile.hero-tile .glass, .light-mode .race-tile .glass { background: rgba(255,255,255,0.12); }
+
+  @media (max-width: 1000px) {
+    .span-7, .span-5, .span-4, .span-6 { grid-column: span 12; }
+    .span-3 { grid-column: span 6; }
+  }
+  @media (max-width: 620px) {
+    .board { gap: 12px; }
+    .span-3 { grid-column: span 12; }
+    .tile { padding: 18px; border-radius: 22px; }
+    .hero-tile { min-height: 360px; }
+    .hero-tile .car-no { font-size: 210px; top: -24px; }
+    .hero-tile .first { font-size: 24px; }
+    .mini-tile { min-height: 0; flex-direction: row; align-items: center; gap: 14px; }
+  }
+
+  /* ── Shared page parts ── */
+  .toolbar { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; margin-bottom: 16px; }
+  .seg { display: inline-flex; padding: 4px; gap: 2px; border-radius: 999px; background: var(--tile); border: 1px solid var(--border); }
+  .seg button { border: none; background: none; color: var(--text3); font: 600 14px 'Outfit', sans-serif; padding: 8px 16px; border-radius: 999px; cursor: pointer; white-space: nowrap; }
+  .seg button:hover { color: var(--text); }
+  .seg button.on { background: var(--text); color: var(--bg); }
+  .search-field { flex: 1; min-width: 220px; display: flex; align-items: center; gap: 10px; padding: 0 16px; height: 44px; border-radius: 999px; background: var(--tile); border: 1px solid var(--border); color: var(--text3); }
+  .search-field:focus-within { border-color: var(--border2); color: var(--text2); }
+  .search-field input { flex: 1; background: none; border: none; outline: none; color: var(--text); font: 400 15px 'Outfit', sans-serif; min-width: 0; }
+  .chip-row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 20px; }
+  .chip-row.tight { margin-bottom: 0; gap: 6px; }
+  .chip { display: inline-flex; align-items: center; gap: 8px; padding: 7px 14px; border-radius: 999px; border: 1px solid var(--border); background: var(--tile); color: var(--text2); font: 500 14px 'Outfit', sans-serif; cursor: pointer; white-space: nowrap; }
+  .chip i { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+  .chip:hover { color: var(--text); border-color: var(--border2); }
+  .chip.on { background: var(--text); color: var(--bg); border-color: var(--text); }
+  .chip.static { cursor: default; background: var(--tile-2); padding: 5px 12px; font-size: 13px; }
+  .tile-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); gap: 16px; align-items: start; }
+  .note-tile { background: var(--tile); border: 1px solid var(--border); border-left: 4px solid var(--team, #e10600); border-radius: 18px; padding: 16px 20px; font-size: 15px; color: var(--text2); line-height: 1.6; margin-bottom: 18px; }
+  .note-tile b { color: var(--text); }
+  .btn-primary { display: inline-flex; align-items: center; justify-content: center; gap: 8px; width: 100%; margin-top: 22px; padding: 14px 20px; border-radius: 999px; border: none; background: var(--text); color: var(--bg); font: 600 15px 'Outfit', sans-serif; cursor: pointer; }
+  .btn-primary:hover { filter: brightness(0.9); }
+  .empty-state-icon { display: none; }
+  .empty-state-title { font-family: 'Outfit', sans-serif; letter-spacing: 0; text-transform: none; font-size: 18px; }
+
+  /* Team-coloured tile (drivers, teams) */
+  button.tile { font: inherit; text-align: left; width: 100%; display: flex; flex-direction: column; align-items: stretch; }
+  .team-tile {
+    color: #fff; border: none; min-height: 100%;
+    background: linear-gradient(160deg, color-mix(in srgb, var(--team) 46%, #0b0b0d) 0%, color-mix(in srgb, var(--team) 16%, #0f0f12) 52%, #111114 100%);
+  }
+  .team-tile:hover { transform: translateY(-2px); }
+  .team-tile .car-no, .sheet-hero .car-no {
+    position: absolute; right: -8px; top: -26px; font-size: 170px; font-weight: 800; line-height: 1; letter-spacing: -0.04em;
+    color: transparent; -webkit-text-stroke: 1.5px rgba(255,255,255,0.15); pointer-events: none;
+  }
+  .tt-meta { position: relative; display: inline-flex; align-items: center; gap: 8px; font-size: 14px; color: rgba(255,255,255,0.82); }
+  .tt-meta i { width: 8px; height: 8px; border-radius: 50%; background: var(--team, #e10600); box-shadow: 0 0 0 3px color-mix(in srgb, var(--team, #e10600) 30%, transparent); }
+  .tt-first { position: relative; font-size: 22px; font-weight: 300; margin-top: 30px; line-height: 1.1; }
+  .tt-last { position: relative; font-size: 40px; font-weight: 800; line-height: 1; letter-spacing: -0.015em; }
+  .tt-team { position: relative; font-size: 26px; font-weight: 800; line-height: 1.08; margin: 22px 0 14px; letter-spacing: -0.01em; }
+  .tt-sub { position: relative; font-size: 15px; color: rgba(255,255,255,0.66); margin-top: 8px; }
+  .tt-desc { position: relative; font-size: 14px; color: rgba(255,255,255,0.7); line-height: 1.55; margin-top: 16px;
+    display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+  .tt-cta { position: relative; display: inline-flex; align-items: center; gap: 6px; margin-top: 16px; font-size: 14px; font-weight: 600; color: #fff; opacity: 0.85; }
+  .team-tile:hover .tt-cta { opacity: 1; }
+  .glass-row.compact { margin-top: 18px; gap: 8px; }
+  .glass-row.compact .glass { padding: 10px 12px; min-width: 0; border-radius: 14px; }
+  .glass-row.compact .glass b { font-size: 22px; }
+  .glass-row.compact .glass span { font-size: 12px; }
+  .kv { position: relative; display: grid; gap: 8px; margin-bottom: 14px; }
+  .kv > span { display: flex; justify-content: space-between; gap: 12px; font-size: 14px; color: inherit; padding-bottom: 8px; border-bottom: 1px solid rgba(255,255,255,0.1); }
+  .kv em { font-style: normal; opacity: 0.6; }
+  .kv.big { margin: 4px 0 6px; }
+  .kv.big > span { border-color: var(--border); font-size: 15px; }
+  .kv.big em { color: var(--text3); opacity: 1; }
+
+  /* Circuit tiles */
+  .circuit-tile { min-height: 100%; }
+  .circuit-tile.st-next, .circuit-tile.st-live { background: linear-gradient(160deg, #3a2406 0%, #1f1405 55%, #141008 100%); border-color: transparent; color: #fff; }
+  .circuit-tile.st-cancelled { opacity: 0.6; }
+  .ct-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 13px; color: var(--text3); }
+  .st-next .ct-top, .st-live .ct-top { color: rgba(255,255,255,0.7); }
+  .status { font-size: 12px; font-weight: 600; padding: 4px 10px; border-radius: 999px; background: var(--tile-2); color: var(--text2); white-space: nowrap; }
+  .status.st-next, .status.st-live { background: #f5a623; color: #1a1205; }
+  .status.st-cancelled { background: rgba(232,0,45,0.16); color: #ff5a6e; }
+  .status.st-done { background: var(--tile-2); color: var(--text3); }
+  .ct-name { font-size: 24px; font-weight: 800; line-height: 1.08; margin-top: 12px; letter-spacing: -0.01em; }
+  .st-cancelled .ct-name { text-decoration: line-through; text-decoration-thickness: 2px; }
+  .ct-sub { font-size: 14px; color: var(--text3); margin-top: 4px; }
+  .st-next .ct-sub, .st-live .ct-sub { color: #f5b041; }
+  .stage.small { height: 180px; margin: 0 -10px; }
+  .stage.small .model { width: 200px; height: 200px; margin: -100px 0 0 -100px; }
+  .circuit-tile:hover .model, .circuit-hero:hover .model { transform: rotateX(52deg) rotateZ(-8deg); }
+  .ct-foot { display: flex; gap: 10px; }
+  .ct-foot > span { flex: 1; display: flex; flex-direction: column; gap: 2px; padding: 10px 12px; border-radius: 14px; background: var(--tile-2); font-size: 15px; font-weight: 600; min-width: 0; }
+  .ct-foot > span em { font-style: normal; font-size: 12px; font-weight: 400; color: var(--text3); }
+  .st-next .ct-foot > span, .st-live .ct-foot > span { background: rgba(255,255,255,0.08); }
+  .st-next .ct-foot em, .st-live .ct-foot em { color: rgba(255,255,255,0.6); }
+
+  /* Sheet (dialog) */
+  .sheet-backdrop {
+    position: fixed; inset: 0; z-index: 2000; background: rgba(0,0,0,0.62);
+    backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+    display: flex; align-items: flex-start; justify-content: center; overflow-y: auto; padding: 40px 16px;
+    animation: sectionIn 0.2s both;
+  }
+  .sheet { position: relative; width: 100%; max-width: 620px; background: var(--tile); border: 1px solid var(--border); border-radius: 28px; overflow: hidden; color: var(--text); font-family: 'Outfit', sans-serif; }
+  .sheet.wide { max-width: 760px; }
+  .sheet-close { position: absolute; top: 16px; right: 16px; z-index: 3; background: rgba(0,0,0,0.35); color: #fff; border-color: rgba(255,255,255,0.15); }
+  .sheet-hero {
+    position: relative; overflow: hidden; padding: 26px 26px 24px; color: #fff;
+    background: linear-gradient(155deg, color-mix(in srgb, var(--team, #e10600) 50%, #0b0b0d) 0%, color-mix(in srgb, var(--team, #e10600) 20%, #0f0f12) 55%, #121215 100%);
+  }
+  .sheet-hero .car-no { font-size: 240px; top: -36px; }
+  .sheet-hero .tt-first { margin-top: 34px; font-size: 28px; }
+  .sheet-hero .tt-last { font-size: clamp(44px, 7vw, 64px); }
+  .sheet-hero .glass-row { margin-top: 22px; }
+  .circuit-hero { background: linear-gradient(160deg, #3a2406 0%, #1f1405 55%, #121010 100%); }
+  .circuit-hero.st-done, .circuit-hero.st-upcoming { background: linear-gradient(160deg, #1b2230 0%, #13161d 55%, #111114 100%); }
+  .circuit-hero.st-cancelled { background: linear-gradient(160deg, #2a0f14 0%, #171012 60%, #111114 100%); }
+  .circuit-hero .tt-meta i { background: #f5a623; box-shadow: 0 0 0 3px rgba(245,166,35,0.3); }
+  .stage.big { height: 300px; margin: 6px -26px 0; }
+  .stage.big .model { width: 330px; height: 330px; margin: -165px 0 0 -165px; }
+  .sheet-body { padding: 22px 26px 28px; }
+  .sheet-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; align-items: start; }
+  .sheet-h { font-size: 15px; font-weight: 600; color: var(--text2); margin: 22px 0 10px; }
+  .sheet-h small { font-weight: 400; color: var(--text3); margin-left: 6px; font-size: 13px; }
+  .sheet-body > .sheet-h:first-child, .sheet-cols .sheet-h { margin-top: 0; }
+  .sheet-p { font-size: 15px; line-height: 1.65; color: var(--text2); }
+  .sched { display: grid; gap: 6px; }
+  .sched > div { display: flex; justify-content: space-between; gap: 12px; padding: 10px 14px; border-radius: 12px; background: var(--tile-2); font-size: 15px; }
+  .sched > div span { color: var(--text3); }
+  .sched > div.past { opacity: 0.5; }
+  @media (max-width: 620px) {
+    .sheet-backdrop { padding: 0; align-items: flex-end; }
+    .sheet { border-radius: 26px 26px 0 0; max-height: 94vh; overflow-y: auto; }
+    .sheet-cols { grid-template-columns: 1fr; }
+    .sheet-hero .car-no { font-size: 180px; }
+    .stage.big { height: 240px; }
+    .stage.big .model { width: 260px; height: 260px; margin: -130px 0 0 -130px; }
+    .seg button { padding: 8px 12px; font-size: 13px; }
+  }
+
+  /* ── Legacy components, brought in line with the tile system ── */
+  .main *, .sheet * { text-shadow: none !important; }
+  .year-btn, .filter-pill, .nav-btn {
+    background: var(--tile); border: 1px solid var(--border); color: var(--text2);
+    padding: 8px 16px; font-size: 14px; border-radius: 999px; box-shadow: none;
+  }
+  .year-btn:hover, .filter-pill:hover, .nav-btn:hover { color: var(--text); border-color: var(--border2); box-shadow: none; }
+  .year-btn.active, .filter-pill.active, .nav-btn.active { background: var(--text); color: var(--bg); border-color: var(--text); box-shadow: none; }
+  .new-badge { box-shadow: none; }
+  .expand-btn { border-radius: 999px; font-size: 14px; padding: 10px 16px; background: var(--tile-2); border: 1px solid var(--border); color: var(--text2); }
+  .search-input { background: var(--tile); border: 1px solid var(--border); height: 44px; font-size: 15px; font-family: 'Outfit', sans-serif; }
+  .points-table th, .champ-table th, .compare-table th { background: transparent; color: var(--text3); font-weight: 500; font-size: 13px; font-family: 'Outfit', sans-serif; border-bottom: 1px solid var(--border); }
+  .points-table td, .champ-table td, .compare-table td { border-bottom: 1px solid var(--border); font-size: 15px; }
+  .points-wrap > div > table, .compare-table, .champ-table { background: var(--tile); border-radius: 20px; overflow: hidden; }
+  .pos-badge { border-radius: 10px; font-family: 'Outfit', sans-serif; }
+  .how-grid { gap: 16px; }
+  .how-card { padding: 22px; border-radius: 22px; }
+  .how-card h3 { font-family: 'Outfit', sans-serif; font-size: 19px; font-weight: 700; color: var(--text); margin-bottom: 8px; }
+  .how-card p { font-size: 15px; line-height: 1.6; color: var(--text2); }
+  .how-card::before, .how-card::after { display: none; }
+  .glossary-card { padding: 18px 20px; border-radius: 20px; }
+  .glossary-term { font-family: 'Outfit', sans-serif; font-size: 17px; font-weight: 700; color: var(--text); }
+  .glossary-def { font-size: 15px; color: var(--text2); line-height: 1.6; }
+  .glossary-cat { border-radius: 999px; font-size: 12px; }
+  .rule-card { border-radius: 20px; }
+  .rule-title { font-family: 'Outfit', sans-serif; font-size: 17px; font-weight: 600; }
+  .rule-plain { font-size: 15px; }
+  .rule-example { border-radius: 14px; background: var(--tile-2); border: none; }
+  .record-card { border-radius: 22px; }
+  .record-header { background: transparent !important; border-bottom: 1px solid var(--border); }
+  .record-title { font-family: 'Outfit', sans-serif; font-size: 17px; font-weight: 700; }
+  .record-value { color: var(--text); font-family: 'Outfit', sans-serif; }
+  .quiz-option { border-radius: 16px; padding: 14px 18px; font-size: 15px; background: var(--tile); border: 1px solid var(--border); }
+  .quiz-option:hover { border-color: var(--border2); }
+  .quiz-progress-fill { box-shadow: none; }
+  .session-card { border-radius: 18px; padding: 14px 16px; }
+  .session-type { color: var(--text3); font-size: 13px; }
+  .news-card { border-radius: 22px; padding: 16px; }
+  .news-img { border-radius: 14px; }
+  .news-source { color: var(--text3); font-size: 12px; }
+  .news-title { font-size: 17px; }
+  .timeline-dot { box-shadow: none; }
+  .timeline-change { border-radius: 14px; background: var(--tile); border: 1px solid var(--border); }
+  .change-tag { border-radius: 999px; }
+  .driver-media, .section-intro { box-shadow: none; }
+  .predictor-slot, .predictor-driver-btn { border-radius: 14px; }
+  .graph-bar-track, .graph-bar-fill { border-radius: 999px; box-shadow: none; }
+  .strategy-track { border-radius: 10px; }
+  .toast { border-radius: 999px; background: var(--text); color: var(--bg); border: none; font-family: 'Outfit', sans-serif; box-shadow: 0 12px 32px rgba(0,0,0,0.35); }
+  .onboarding-overlay { background: rgba(0,0,0,0.62); backdrop-filter: blur(6px); }
+  .onboarding-modal { border-radius: 28px; padding: 28px; }
+  .onboarding-option { border-radius: 18px; background: var(--tile-2); border: 1px solid var(--border); }
+  .bookmark-card { border-radius: 20px; }
+  .compare-driver-select { border-radius: 14px; background: var(--tile); border: 1px solid var(--border); font-family: 'Outfit', sans-serif; }
+  .rookie-card, .preview-team-card, .preview-race-card { border-radius: 22px; }
+  .power-rank-row { border-radius: 16px; }
+  .skeleton-card { border-radius: 22px; }
+  .bookmark-btn { width: 38px; height: 38px; border-radius: 50%; background: var(--glass); border: 1px solid var(--border); display: grid; place-items: center; }
+
+  /* ── Pit Wall: same tiles and type as the rest of the site ── */
+  .pitwall-root {
+    --pw-paper: var(--tile); --pw-paper-2: var(--tile-2); --pw-paper-3: var(--border2);
+    --pw-ink: var(--text); --pw-ink-2: var(--text2); --pw-ink-3: var(--text3);
+    --pw-rule: var(--border); --pw-carbon: #111114; --pw-carbon-2: #18181c; --pw-carbon-3: #222227;
+    --pw-gold: #f5a623;
+    background: transparent; font-family: 'Outfit', sans-serif; border-radius: 0; overflow: visible;
+  }
+  .pitwall-root * { font-family: 'Outfit', sans-serif !important; font-style: normal !important; }
+
+  /* Pit Wall (tile layout) */
+  .pw-status { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; font-size: 14px; color: var(--text3); margin: -8px 0 20px; }
+  .live-chip { display: inline-flex; align-items: center; gap: 8px; padding: 5px 12px; border-radius: 999px; background: rgba(0,220,120,0.12); color: #2ee08f; font-weight: 600; }
+  .live-chip i { width: 7px; height: 7px; border-radius: 50%; background: currentColor; animation: skelPulse 1.6s ease-in-out infinite; }
+  .big-num { font-size: 56px; font-weight: 800; line-height: 1; letter-spacing: -0.02em; }
+  .big-num span { font-size: 18px; font-weight: 500; color: var(--text3); letter-spacing: 0; }
+  .pulse { display: grid; gap: 10px; }
+  .pulse > div { display: grid; grid-template-columns: 1fr auto; gap: 2px 12px; padding: 12px 14px; border-radius: 16px; background: var(--tile-2); border-left: 4px solid var(--team); }
+  .pulse em { grid-column: 1 / -1; font-style: normal; font-size: 13px; color: var(--text3); }
+  .pulse b { font-size: 17px; }
+  .pulse span { font-size: 14px; color: var(--text2); align-self: end; }
+  .pw-cal { scrollbar-width: thin; scrollbar-color: var(--border2) transparent; }
+  .pw-cal { display: flex; gap: 10px; overflow-x: auto; padding-bottom: 6px; scroll-snap-type: x proximity; }
+  .pw-cal-round { flex: 0 0 150px; scroll-snap-align: start; display: flex; flex-direction: column; gap: 3px; padding: 12px 14px; border-radius: 16px; background: var(--tile-2); font-size: 13px; color: var(--text3); }
+  .pw-cal-round b { font-size: 16px; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .pw-cal-round .r { font-size: 12px; }
+  .pw-cal-round.done { opacity: 0.6; }
+  .pw-cal-round.cancelled b { text-decoration: line-through; }
+  .pw-cal-round.next { background: linear-gradient(160deg, #3a2406, #1f1405); color: #f5b041; opacity: 1; }
+  .pw-cal-round.next b { color: #fff; }
+  .list-row .gap { width: 44px; text-align: right; font-size: 13px; color: var(--text3); }
+  .pw-news { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 230px), 1fr)); gap: 12px; }
+  .pw-news-card { display: flex; flex-direction: column; gap: 8px; padding: 10px; border-radius: 18px; background: var(--tile-2); color: var(--text); text-decoration: none; }
+  .pw-news-card img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 12px; }
+  .pw-news-card b { font-size: 15px; line-height: 1.35; padding: 0 4px; }
+  .pw-news-card span { font-size: 13px; color: var(--text3); padding: 0 4px 4px; }
+  .pw-news-card:hover { background: var(--border2); }
+
+  .main table { background: var(--tile); border: 1px solid var(--border); border-radius: 20px; border-collapse: separate; border-spacing: 0; overflow: hidden; }
+  .main table tbody tr:last-child td { border-bottom: none; }
+  .main table td { border-bottom: 1px solid var(--border); }
+  .main table tr { border-bottom: none !important; }
+  .race-tile .chip { background: rgba(255,255,255,0.08); }
+
 `;
 
 
@@ -2468,7 +2876,7 @@ function SectionHeader({ title, accent, group, intro, icon }) {
       <div className="breadcrumb">
         <span>{group}</span>
         <span className="breadcrumb-sep">›</span>
-        <span className="breadcrumb-current">{icon} {title.replace(/<[^>]+>/g, '')} {accent}</span>
+        <span className="breadcrumb-current">{title.replace(/<[^>]+>/g, '')} {accent}</span>
       </div>
       <div className="section-title">{title} <span>{accent}</span></div>
       <div className="section-line" />
@@ -2493,7 +2901,7 @@ function SkeletonCards({ count = 6, hasImage = false }) {
   );
 }
 
-function EmptyState({ icon = "🔍", title = "NOTHING FOUND", sub = "Try a different search or filter." }) {
+function EmptyState({ icon = "🔍", title = "Nothing found", sub = "Try a different search or filter." }) {
   return (
     <div className="empty-state">
       <div className="empty-state-icon">{icon}</div>
@@ -2504,8 +2912,13 @@ function EmptyState({ icon = "🔍", title = "NOTHING FOUND", sub = "Try a diffe
 }
 
 function FeaturedRaceCard() {
+  const nextRace = findNextRace();
+  // Off-season: nothing to count down to, so don't show a stale 00:00:00 card.
+  return nextRace ? <FeaturedRaceCountdown nextRace={nextRace} /> : null;
+}
+
+function FeaturedRaceCountdown({ nextRace }) {
   const [timeLeft, setTimeLeft] = useState({ d: 0, h: 0, m: 0, s: 0 });
-  const nextRace = RACE_CALENDAR_2026.find(r => !r.cancelled && new Date(r.date) > new Date()) || RACE_CALENDAR_2026[RACE_CALENDAR_2026.length - 1];
 
   useEffect(() => {
     function tick() {
@@ -2528,7 +2941,6 @@ function FeaturedRaceCard() {
 
   return (
     <div className="featured-race-card">
-      <div className="featured-race-flag">{nextRace.flag}</div>
       <div className="featured-race-info">
         <div className="featured-race-label">Round {nextRace.round} · Next Race</div>
         <div className="featured-race-name">{nextRace.name}</div>
@@ -2557,140 +2969,6 @@ function RatingBar({ label, value }) {
   );
 }
 
-
-const DriverCard = memo(function DriverCard({ driver, onProfile }) {
-  const [expanded, setExpanded] = useState(false);
-  const cardRef = useRef(null);
-
-  const handleMouseMove = useCallback((e) => {
-    const card = cardRef.current;
-    if (!card) return;
-    const rect = card.getBoundingClientRect();
-    const x = e.clientX - rect.left;
-    const y = e.clientY - rect.top;
-    const cx = rect.width / 2;
-    const cy = rect.height / 2;
-    const rotX = ((y - cy) / cy) * -6;
-    const rotY = ((x - cx) / cx) * 6;
-    card.style.transform = `perspective(800px) rotateX(${rotX}deg) rotateY(${rotY}deg) translateY(-4px)`;
-    card.style.boxShadow = `0 20px 60px rgba(0,0,0,0.8), ${rotY * -1}px ${rotX}px 30px rgba(225,6,0,0.1)`;
-  }, []);
-  const handleMouseLeave = useCallback(() => {
-    const card = cardRef.current;
-    if (!card) return;
-    card.style.transform = "perspective(800px) rotateX(0deg) rotateY(0deg) translateY(0)";
-    card.style.boxShadow = "";
-  }, []);
-
-  return (
-    <div className="driver-card" ref={cardRef} onMouseMove={handleMouseMove} onMouseLeave={handleMouseLeave}>
-      <div className="driver-header" style={{ borderBottom: `1px solid ${driver.teamColor}22` }}>
-        <div className="driver-number" style={{ color: driver.teamColor, textShadow: `0 0 20px ${driver.teamColor}66` }}>{driver.number}</div>
-        <div className="driver-info">
-          <div className="driver-name">{driver.name}</div>
-          <div className="driver-country">{driver.country}</div>
-        </div>
-        <div className="driver-team-badge" style={{ background: driver.teamColor + "22", color: driver.teamColor, border: `1px solid ${driver.teamColor}55` }}>
-          {driver.team.split(" ").slice(0, 2).join(" ")}
-        </div>
-      </div>
-      <div className="driver-body">
-        <div className="driver-stat-row">
-          <div className="driver-stat"><div className="driver-stat-val" style={{ color: driver.teamColor, textShadow: `0 0 10px ${driver.teamColor}55` }}>⭐{driver.championships}</div><div className="driver-stat-lbl">Titles</div></div>
-          <div className="driver-stat"><div className="driver-stat-val">{driver.wins}</div><div className="driver-stat-lbl">Wins</div></div>
-          <div className="driver-stat"><div className="driver-stat-val">{driver.poles}</div><div className="driver-stat-lbl">Poles</div></div>
-        </div>
-        <p className="driver-desc" style={{ display: expanded ? undefined : "-webkit-box", WebkitLineClamp: expanded ? undefined : 3, WebkitBoxOrient: "vertical", overflow: expanded ? undefined : "hidden" }}>{driver.desc}</p>
-        {expanded && (
-          <>
-            <RatingBar label="Raw Speed" value={driver.skill} />
-            <RatingBar label="Racecraft" value={driver.racecraft} />
-            <RatingBar label="Consistency" value={driver.consistency} />
-            <RatingBar label="Media Appeal" value={driver.media} />
-            <div className="driver-media">🎙️ {driver.mediaNote}</div>
-            <div style={{ fontSize: 10, color: "var(--text3)", marginTop: 8 }}>Active: {driver.seasons}</div>
-          </>
-        )}
-        <div style={{ display: "flex", gap: 8, marginTop: 4 }}>
-          <button className="expand-btn" style={{ flex: 1 }} onClick={() => setExpanded(!expanded)}>
-            <span className={`expand-btn-arrow${expanded ? " open" : ""}`}>▼</span>
-            {expanded ? "Show Less" : "Ratings & Media"}
-          </button>
-          {onProfile && (
-            <button className="expand-btn" style={{ flex: "none", paddingLeft: 12, paddingRight: 12, color: driver.teamColor, borderColor: driver.teamColor + "44" }}
-              onClick={() => onProfile(driver)}>
-              Profile →
-            </button>
-          )}
-        </div>
-      </div>
-    </div>
-  );
-});
-
-const TeamCard = memo(function TeamCard({ team }) {
-  const [expanded, setExpanded] = useState(false);
-  const cardRef = useRef(null);
-
-  const handleMouseMove = (e) => {
-    const card = cardRef.current;
-    if (!card) return;
-    const rect = card.getBoundingClientRect();
-    const x = e.clientX - rect.left;
-    const y = e.clientY - rect.top;
-    const cx = rect.width / 2;
-    const cy = rect.height / 2;
-    const rotX = ((y - cy) / cy) * -5;
-    const rotY = ((x - cx) / cx) * 5;
-    card.style.transform = `perspective(800px) rotateX(${rotX}deg) rotateY(${rotY}deg) translateY(-4px)`;
-    card.style.boxShadow = `0 20px 60px rgba(0,0,0,0.8), 0 0 30px ${team.color}20`;
-  };
-  const handleMouseLeave = () => {
-    const card = cardRef.current;
-    if (!card) return;
-    card.style.transform = "";
-    card.style.boxShadow = "";
-  };
-
-  return (
-    <div className="team-card" ref={cardRef} onMouseMove={handleMouseMove} onMouseLeave={handleMouseLeave}
-      style={{ borderTop: `2px solid ${team.color}`, boxShadow: `0 8px 32px rgba(0,0,0,0.6), 0 0 0 0 ${team.color}` }}>
-      <div className="team-header" style={{ background: `linear-gradient(135deg, ${team.color}08, transparent)` }}>
-        <div className="team-color-block" style={{ background: team.color, boxShadow: `0 0 16px ${team.color}80` }} />
-        <div style={{ flex: 1, minWidth: 0 }}>
-          <div className="team-name">{team.name}</div>
-          <div className="team-base">📍 {team.base}</div>
-        </div>
-      </div>
-      <div className="team-body">
-        <div className="team-row">
-          <span className="team-pill">🔧 <strong>Engine:</strong> {team.engine}</span>
-          <span className="team-pill">👔 <strong>TP:</strong> {team.tp}</span>
-        </div>
-        <div className="team-row">
-          <span className="team-pill">🏆 {team.championships}</span>
-          <span className="team-pill">Est. {team.founded}</span>
-        </div>
-        <div className="team-row" style={{ marginTop: 4 }}>
-          {team.drivers.map(d => (
-            <span key={d} className="team-pill" style={{ background: team.color + "18", borderColor: team.color + "44", color: "var(--text2)" }}>🏎 {d}</span>
-          ))}
-        </div>
-        <p className="team-detail" style={{ marginTop: 10 }}>{team.desc}</p>
-        {expanded && (
-          <div style={{ marginTop: 12 }}>
-            <div style={{ fontSize: 10, color: team.color, letterSpacing: 2, textTransform: "uppercase", marginBottom: 5, fontFamily: "Orbitron", textShadow: `0 0 8px ${team.color}60` }}>Engine Notes</div>
-            <p className="team-detail">{team.engineNote}</p>
-          </div>
-        )}
-        <button className="expand-btn" onClick={() => setExpanded(!expanded)}>
-          <span className={`expand-btn-arrow${expanded ? " open" : ""}`}>▼</span>
-          {expanded ? "Show Less" : "Engine Details"}
-        </button>
-      </div>
-    </div>
-  );
-});
 
 function HowItWorks() {
   return (
@@ -2734,8 +3012,8 @@ function PointsSystem() {
               {POINTS_DATA.map(row => (
                 <tr key={row.pos}>
                   <td><span className={`pos-badge${row.pos === 1 ? " p1" : row.pos === 2 ? " p2" : row.pos === 3 ? " p3" : ""}`}>{row.pos}</span></td>
-                  <td style={{ fontFamily: "Orbitron", fontWeight: 700, color: row.pos <= 3 ? "#e10600" : "#ccc" }}>{row.points}</td>
-                  <td style={{ fontSize: 10, color: "var(--text3)" }}>{row.pos === 1 ? "+1 fastest lap" : "—"}</td>
+                  <td style={{ fontFamily: "Outfit", fontWeight: 700, color: row.pos <= 3 ? "var(--text)" : "var(--text2)" }}>{row.points}</td>
+                  <td style={{ fontSize: 12, color: "var(--text3)" }}>{row.pos === 1 ? "+1 fastest lap" : "—"}</td>
                 </tr>
               ))}
             </tbody>
@@ -2754,9 +3032,9 @@ function PointsSystem() {
             <tbody>
               {CHAMPIONSHIP_HISTORY.map(row => (
                 <tr key={row.year}>
-                  <td style={{ fontFamily: "Orbitron", fontWeight: 700, color: "#e10600", fontSize: 11 }}>{row.year}</td>
+                  <td style={{ fontFamily: "Outfit", fontWeight: 700, color: "#e10600", fontSize: 13 }}>{row.year}</td>
                   <td className={row.driver.includes("Verstappen") ? "gold" : "silver"}>{row.driver}</td>
-                  <td style={{ fontSize: 10, color: "var(--text2)" }}>{row.team2}</td>
+                  <td style={{ fontSize: 12, color: "var(--text2)" }}>{row.team2}</td>
                 </tr>
               ))}
             </tbody>
@@ -2767,89 +3045,13 @@ function PointsSystem() {
   );
 }
 
-function DriversSection({ onProfile }) {
-  const [search, setSearch] = useState("");
-  const [filter, setFilter] = useState("All");
-  const [showDropped, setShowDropped] = useState(false);
-  const allDrivers = DRIVERS_2025;
-  const active = allDrivers.filter(d => !d.team.toLowerCase().includes("dropped"));
-  const dropped = allDrivers.filter(d => d.team.toLowerCase().includes("dropped"));
-  const source = showDropped ? dropped : active;
-  const filtered = source.filter(d => {
-    const q = search.toLowerCase();
-    const matchSearch = d.name.toLowerCase().includes(q) || d.team.toLowerCase().includes(q);
-    const matchFilter = filter === "All" || d.team.toLowerCase().includes(filter.toLowerCase());
-    return matchSearch && matchFilter;
-  });
-  return (
-    <div>
-      <SectionHeader title="2026" accent="Drivers" group="2026 Season" icon="🏎️"
-        intro="All 22 drivers on the 2026 grid — their career stats, ratings, and the story behind each one. Tap any card to reveal detailed ratings and media profile." />
-      <div style={{ display: "flex", gap: 8, marginBottom: 16 }}>
-        <button className={`year-btn${!showDropped ? " active" : ""}`} onClick={() => setShowDropped(false)}>🏎️ Active ({active.length})</button>
-        <button className={`year-btn${showDropped ? " active" : ""}`} onClick={() => setShowDropped(true)}>💀 No 2026 Seat ({dropped.length})</button>
-      </div>
-      <div className="search-wrap">
-        <span className="search-icon">🔍</span>
-        <input className="search-input" placeholder="Search drivers or teams..." value={search} onChange={e => setSearch(e.target.value)} />
-      </div>
-      <div className="filter-row">
-        {["All","Red Bull","Mercedes","Ferrari","McLaren","Aston","Alpine","Williams","Haas","Racing Bulls","Audi F1","Cadillac"].map(f => (
-          <button key={f} className={`filter-pill${filter === f ? " active" : ""}`} onClick={() => setFilter(f)}>{f}</button>
-        ))}
-      </div>
-      <div className="card-grid">
-        {filtered.map(d => <DriverCard key={d.id} driver={d} onProfile={onProfile} />)}
-      </div>
-      {filtered.length === 0 && <EmptyState icon="🏎️" title="NO DRIVERS FOUND" sub={`No drivers match "${search || filter}" — try clearing your search or filter.`} />}
-    </div>
-  );
-}
-
-function TeamsSection() {
-  const [year, setYear] = useState("2026");
-  const [search, setSearch] = useState("");
-  const source = year === "2026" ? TEAMS_2026 : TEAMS_2025;
-  const filtered = source.filter(t => {
-    const q = search.toLowerCase();
-    return t.name.toLowerCase().includes(q) || t.engine.toLowerCase().includes(q) ||
-      t.tp.toLowerCase().includes(q) || t.drivers.some(d => d.toLowerCase().includes(q));
-  });
-  return (
-    <div>
-      <SectionHeader title="The" accent="Teams" group="2026 Season" icon="🔧"
-        intro="All 11 constructors — their engines, drivers, team principals, and what the 2026 regulation reset means for each one." />
-      <div className="year-toggle">
-        <button className={`year-btn${year === "2025" ? " active" : ""}`} onClick={() => setYear("2025")}>2025 Season</button>
-        <button className={`year-btn${year === "2026" ? " active" : ""}`} onClick={() => setYear("2026")}>
-          2026 Season <span className="new-badge">NEW</span>
-        </button>
-      </div>
-      {year === "2026" && (
-        <div className="card" style={{ marginBottom: 18, borderLeft: "3px solid #e10600" }}>
-          <p style={{ fontSize: 12, color: "var(--text2)", lineHeight: 1.7 }}>
-            <strong style={{ color: "#e10600" }}>2026 is a complete reset.</strong> New power unit rules require ~50% electric power. Red Bull switches from Honda to Ford. Alpine drops Renault for Mercedes. Sauber becomes the Audi works team — the first new manufacturer in F1 in over a decade.
-          </p>
-        </div>
-      )}
-      <div className="search-wrap">
-        <span className="search-icon">🔍</span>
-        <input className="search-input" placeholder="Search teams, engine, TP or driver..." value={search} onChange={e => setSearch(e.target.value)} />
-      </div>
-      <div className="card-grid">
-        {filtered.map(t => <TeamCard key={t.id + year} team={t} />)}
-      </div>
-    </div>
-  );
-}
-
 function HistorySection() {
   return (
     <div>
       <div className="section-title">Driver <span>Changes</span> 2018–2026</div>
       <div className="section-line" />
-      <div style={{ display: "inline-flex", alignItems: "center", gap: 6, padding: "4px 10px", background: "rgba(0,220,120,0.08)", border: "1px solid rgba(0,220,120,0.25)", borderRadius: 2, marginBottom: 12 }}>
-        <span style={{ fontSize: 10, color: "#00dc78", fontFamily: "Orbitron", letterSpacing: 1 }}>NEW FOR 2026 — F1 now has 22 seats with the arrival of Cadillac</span>
+      <div style={{ display: "inline-flex", alignItems: "center", gap: 6, padding: "4px 10px", background: "rgba(0,220,120,0.08)", border: "1px solid rgba(0,220,120,0.25)", borderRadius: 8, marginBottom: 12 }}>
+        <span style={{ fontSize: 12, color: "#00dc78", fontFamily: "Outfit" }}>NEW FOR 2026 — F1 now has 22 seats with the arrival of Cadillac</span>
       </div>
       <p style={{ marginBottom: 16, fontSize: 13, color: "var(--text3)", lineHeight: 1.7 }}>
         F1 has only 20 seats (22 from 2026). Drivers are dropped, promoted, and shuffled constantly. Here's every major move from 2018 to 2026 — and the real reason behind each one.
@@ -2922,6 +3124,11 @@ function formatGap(ms) {
 }
 
 // ─── Jolpica/Ergast helpers ──────────────────────────────────────────────────
+// The season the bundled data describes. Pinned to the calendar we ship rather
+// than the wall clock, so the site keeps showing the finished season (instead
+// of an empty one) after 1 January until a new calendar is added.
+const SEASON = 2026;
+
 const JOLPICA = "https://api.jolpi.ca/ergast/f1";
 
 async function jolpicaGet(path) {
@@ -2972,11 +3179,12 @@ function ergastColor(constructorId) {
     mclaren: "#FF8000", aston_martin: "#229971", alpine: "#0093CC",
     williams: "#64C4FF", haas: "#B6BABD", kick_sauber: "#52E252",
     rb: "#6692FF", alphatauri: "#6692FF",
+    sauber: "#52E252", audi: "#BB0A21", cadillac: "#AAB4BE",
   };
   return MAP[constructorId] || "#aaa";
 }
 
-const thStyleDark = { background: "var(--bg3)", color: "#e10600", padding: "8px 12px", fontFamily: "Orbitron", fontSize: 10, letterSpacing: 2, textTransform: "uppercase", textAlign: "left" };
+const thStyleDark = { background: "transparent", color: "var(--text3)", padding: "12px", fontFamily: "Outfit", fontSize: 13, fontWeight: 500, textAlign: "left", borderBottom: "1px solid var(--border)" };
 
 function ResultsSection() {
   const [races, setRaces] = useState([]);
@@ -2988,7 +3196,7 @@ function ResultsSection() {
   const [lastUpdated, setLastUpdated] = useState(null);
   const [standingsRound, setStandingsRound] = useState(null);
 
-  const YEAR = new Date().getFullYear();
+  const YEAR = SEASON;
 
   async function loadAll() {
     setLoading(true);
@@ -3060,11 +3268,11 @@ function ResultsSection() {
       <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 16, flexWrap: "wrap" }}>
         <div style={{ display: "inline-flex", alignItems: "center", gap: 6, padding: "4px 12px", background: "rgba(0,220,120,0.08)", border: "1px solid rgba(0,220,120,0.25)", borderRadius: 20 }}>
           <div style={{ width: 6, height: 6, borderRadius: "50%", background: loading ? "#666" : "#00dc78", boxShadow: loading ? "none" : "0 0 6px #00dc78" }} />
-          <span style={{ fontSize: 10, color: "#00dc78", fontFamily: "Orbitron", letterSpacing: 1 }}>LIVE · Jolpica F1 API</span>
+          <span style={{ fontSize: 12, color: "#00dc78", fontFamily: "Outfit" }}>Live data</span>
         </div>
         <RaceWindowChip />
-        {lastUpdated && <span style={{ fontSize: 10, color: "var(--text4)" }}>Updated {lastUpdated.toLocaleTimeString()}</span>}
-        <button onClick={loadAll} disabled={loading} style={{ marginLeft: "auto", padding: "6px 14px", background: "transparent", border: "1px solid var(--border2)", color: "var(--text3)", fontFamily: "Orbitron", fontSize: 9, letterSpacing: 2, cursor: loading ? "wait" : "pointer", borderRadius: 20, transition: "all 0.2s" }}
+        {lastUpdated && <span style={{ fontSize: 12, color: "var(--text4)" }}>Updated {lastUpdated.toLocaleTimeString()}</span>}
+        <button onClick={loadAll} disabled={loading} style={{ marginLeft: "auto", padding: "6px 14px", background: "transparent", border: "1px solid var(--border2)", color: "var(--text3)", fontFamily: "Outfit", fontSize: 12, cursor: loading ? "wait" : "pointer", borderRadius: 20, transition: "all 0.2s" }}
           onMouseEnter={e => { e.currentTarget.style.borderColor="#e10600"; e.currentTarget.style.color="var(--text)"; }}
           onMouseLeave={e => { e.currentTarget.style.borderColor=""; e.currentTarget.style.color=""; }}>
           <span className={loading ? "spin" : ""}>↻</span> Refresh
@@ -3088,36 +3296,28 @@ function ResultsSection() {
       )}
 
       {error && !loading && (
-        <div className="card" style={{ borderLeft: "3px solid #e10600", padding: 24, textAlign: "center" }}>
+        <div className="card" style={{ padding: 24, textAlign: "center" }}>
           <div style={{ fontSize: 32, marginBottom: 10 }}>📡</div>
-          <div style={{ fontFamily: "Orbitron", fontSize: 11, color: "#e10600", letterSpacing: 2, marginBottom: 8 }}>DATA UNAVAILABLE</div>
+          <div style={{ fontFamily: "Outfit", fontSize: 13, color: "#e10600", marginBottom: 8 }}>Data unavailable</div>
           <p style={{ fontSize: 12, color: "var(--text3)", lineHeight: 1.7, marginBottom: 14 }}>
             {error} — please try again shortly.
           </p>
-          <button onClick={loadAll} style={{ padding: "8px 18px", background: "#e10600", border: "none", color: "#fff", fontFamily: "Orbitron", fontSize: 9, letterSpacing: 2, cursor: "pointer", borderRadius: 20 }}>RETRY</button>
+          <button onClick={loadAll} style={{ padding: "8px 18px", background: "#e10600", border: "none", color: "#fff", fontFamily: "Outfit", fontSize: 12, cursor: "pointer", borderRadius: 20 }}>Retry</button>
         </div>
       )}
 
       {!loading && !error && races.length === 0 && (
-        <EmptyState icon="🏆" title={`NO RACES YET IN ${YEAR}`} sub="Race data will appear here once the season begins." />
+        <EmptyState icon="🏆" title={`No races yet in ${YEAR}`} sub="Race data will appear here once the season begins." />
       )}
 
       {!loading && races.length > 0 && (
         <>
           {/* Race selector */}
           <div style={{ marginBottom: 20 }}>
-            <div style={{ fontSize: 10, color: "var(--text3)", fontFamily: "Orbitron", letterSpacing: 2, textTransform: "uppercase", marginBottom: 10 }}>Select Race</div>
+            <div style={{ fontSize: 12, color: "var(--text3)", fontFamily: "Outfit", marginBottom: 10 }}>Select Race</div>
             <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
               {races.map((r, i) => (
-                <button key={r.round}
-                  onClick={() => setSelectedIdx(i)}
-                  style={{
-                    padding: "5px 10px", borderRadius: 2, cursor: "pointer", fontFamily: "Orbitron",
-                    fontSize: 9, letterSpacing: 1, textTransform: "uppercase", transition: "all 0.2s",
-                    background: selectedIdx === i ? "#e10600" : "transparent",
-                    border: `1px solid ${selectedIdx === i ? "#e10600" : "var(--border2)"}`,
-                    color: selectedIdx === i ? "#fff" : "#888",
-                  }}>
+                <button key={r.round} onClick={() => setSelectedIdx(i)} className={`chip${selectedIdx === i ? " on" : ""}`}>
                   R{r.round} {r.raceName.replace(" Grand Prix","").replace(" Prix","")}
                 </button>
               ))}
@@ -3126,15 +3326,15 @@ function ResultsSection() {
 
           {/* Selected race header */}
           {selectedRace && (
-            <div className="card" style={{ marginBottom: 20, borderLeft: "3px solid #e10600" }}>
+            <div className="tile race-tile" style={{ marginBottom: 20 }}>
               <div style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
-                <div style={{ fontFamily: "Orbitron", fontSize: 11, color: "#e10600", letterSpacing: 2, textTransform: "uppercase" }}>
+                <div style={{ fontFamily: "Outfit", fontSize: 14, color: "#f5a623" }}>
                   Round {selectedRace.round}
                 </div>
-                <div style={{ fontFamily: "Orbitron", fontSize: 14, fontWeight: 700, color: "var(--text)" }}>
+                <div style={{ fontFamily: "Outfit", fontSize: 24, fontWeight: 800, color: "#fff", width: "100%", order: 3 }}>
                   {selectedRace.raceName}
                 </div>
-                <div style={{ marginLeft: "auto", fontSize: 11, color: "var(--text3)" }}>
+                <div style={{ marginLeft: "auto", fontSize: 13, color: "var(--text3)" }}>
                   {selectedRace.Circuit?.circuitName} · {new Date(selectedRace.date).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })}
                 </div>
               </div>
@@ -3149,7 +3349,7 @@ function ResultsSection() {
                   <thead>
                     <tr>
                       {["Pos","Driver","Team","Pts","Laps","Status"].map(h => (
-                        <th key={h} style={{ background: "#e10600", color: "#fff", padding: "9px 12px", textAlign: "left", fontFamily: "Orbitron", fontSize: 10, letterSpacing: 2, textTransform: "uppercase" }}>{h}</th>
+                        <th key={h} style={thStyleDark}>{h}</th>
                       ))}
                     </tr>
                   </thead>
@@ -3164,18 +3364,18 @@ function ResultsSection() {
                           </td>
                           <td style={{ padding: "10px 12px" }}>
                             <div style={{ fontWeight: 700, color: "var(--text)", fontSize: 13 }}>{row.Driver.givenName} {row.Driver.familyName}</div>
-                            <div style={{ fontSize: 10, color: "var(--text3)", marginTop: 1, fontFamily: "Orbitron" }}>{row.Driver.code}</div>
+                            <div style={{ fontSize: 12, color: "var(--text3)", marginTop: 1, fontFamily: "Outfit" }}>{row.Driver.code}</div>
                           </td>
                           <td style={{ padding: "10px 12px" }}>
-                            <span style={{ background: col + "22", color: col, border: `1px solid ${col}44`, padding: "3px 8px", borderRadius: 2, fontSize: 10, fontWeight: 700, whiteSpace: "nowrap" }}>
+                            <span style={{ background: col + "22", color: col, border: `1px solid ${col}44`, padding: "3px 8px", borderRadius: 8, fontSize: 12, fontWeight: 700, whiteSpace: "nowrap" }}>
                               {row.Constructor?.name}
                             </span>
                           </td>
-                          <td style={{ padding: "10px 12px", fontFamily: "Orbitron", fontWeight: 700, color: parseInt(row.position) <= 3 ? "#e10600" : "#aaa", fontSize: 13 }}>
+                          <td style={{ padding: "10px 12px", fontFamily: "Outfit", fontWeight: 700, color: parseInt(row.position) <= 3 ? "var(--text)" : "var(--text2)", fontSize: 13 }}>
                             {row.points || "—"}
                           </td>
                           <td style={{ padding: "10px 12px", fontSize: 12, color: "var(--text3)" }}>{row.laps}</td>
-                          <td style={{ padding: "10px 12px", fontSize: 11, color: row.status === "Finished" ? "#00dc78" : "var(--text3)" }}>{row.status}</td>
+                          <td style={{ padding: "10px 12px", fontSize: 13, color: row.status === "Finished" ? "#00dc78" : "var(--text3)" }}>{row.status}</td>
                         </tr>
                       );
                     })}
@@ -3191,10 +3391,10 @@ function ResultsSection() {
                     {dnfs.map(d => {
                       const col = ergastColor(d.Constructor?.constructorId || "");
                       return (
-                        <div key={d.number} style={{ background: "var(--card-bg)", border: "1px solid var(--border)", borderLeft: `3px solid ${col}`, padding: "12px 14px", borderRadius: 2 }}>
+                        <div key={d.number} style={{ background: "var(--card-bg)", border: "1px solid var(--border)", borderLeft: `3px solid ${col}`, padding: "12px 14px", borderRadius: 8 }}>
                           <div style={{ fontWeight: 700, color: "var(--text)", fontSize: 13, marginBottom: 4 }}>{d.Driver.givenName} {d.Driver.familyName}</div>
-                          <div style={{ fontSize: 10, color: "var(--text3)", textTransform: "uppercase", letterSpacing: 1, marginBottom: 4 }}>{d.Constructor?.name}</div>
-                          <div style={{ fontSize: 11, color: "var(--text3)" }}>{d.status} · {d.laps} laps</div>
+                          <div style={{ fontSize: 12, color: "var(--text3)", marginBottom: 4 }}>{d.Constructor?.name}</div>
+                          <div style={{ fontSize: 13, color: "var(--text3)" }}>{d.status} · {d.laps} laps</div>
                         </div>
                       );
                     })}
@@ -3205,7 +3405,7 @@ function ResultsSection() {
           ) : (
             !loading && (
               <div className="card" style={{ textAlign: "center", padding: 32, marginBottom: 24 }}>
-                <div style={{ fontFamily: "Orbitron", fontSize: 10, color: "var(--text3)", letterSpacing: 2 }}>NO RESULTS FOR THIS RACE YET</div>
+                <div style={{ fontFamily: "Outfit", fontSize: 12, color: "var(--text3)" }}>No results for this race yet</div>
               </div>
             )
           )}
@@ -3216,9 +3416,9 @@ function ResultsSection() {
               <div className="section-title" style={{ fontSize: "clamp(13px,3vw,18px)", marginBottom: 8 }}>Drivers' <span>Championship</span></div>
               <div className="section-line" />
               {standingsRound && (
-                <div style={{ fontSize: 10, color: "var(--text4)", fontFamily: "Orbitron", letterSpacing: 1, marginBottom: 10, display: "flex", flexDirection: "column", gap: 2 }}>
+                <div style={{ fontSize: 12, color: "var(--text4)", fontFamily: "Outfit", marginBottom: 10, display: "flex", flexDirection: "column", gap: 2 }}>
                   <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
-                    <span>📡</span> DATA AS OF ROUND {standingsRound} · JOLPICA/ERGAST
+                    Standings after round {standingsRound}
                   </div>
                   {parseInt(standingsRound, 10) > getRacesActuallyRun() && (
                     <div style={{ color: "#FFD700", marginLeft: 16 }}>
@@ -3246,15 +3446,15 @@ function ResultsSection() {
                           </td>
                           <td style={{ padding: "8px 12px" }}>
                             <div style={{ fontSize: 13, color: row.pos <= 3 ? "#fff" : "#bbb", fontWeight: row.pos <= 3 ? 700 : 400 }}>{row.name}</div>
-                            <div style={{ fontSize: 9, color: "var(--text4)", fontFamily: "Orbitron", letterSpacing: 1 }}>{row.code}</div>
+                            <div style={{ fontSize: 12, color: "var(--text4)", fontFamily: "Outfit" }}>{row.code}</div>
                           </td>
                           <td style={{ padding: "8px 12px" }}>
-                            <span style={{ background: col + "22", color: col, border: `1px solid ${col}44`, padding: "2px 7px", borderRadius: 2, fontSize: 10, fontWeight: 700 }}>
+                            <span style={{ background: col + "22", color: col, border: `1px solid ${col}44`, padding: "2px 7px", borderRadius: 8, fontSize: 12, fontWeight: 700 }}>
                               {row.team}
                             </span>
                           </td>
-                          <td style={{ padding: "8px 12px", fontFamily: "Orbitron", fontSize: 12, color: "var(--text3)" }}>{row.wins}</td>
-                          <td style={{ padding: "8px 12px", fontFamily: "Orbitron", fontWeight: 700, fontSize: 13, color: row.pos <= 3 ? "#e10600" : "#aaa" }}>{row.pts}</td>
+                          <td style={{ padding: "8px 12px", fontFamily: "Outfit", fontSize: 12, color: "var(--text3)" }}>{row.wins}</td>
+                          <td style={{ padding: "8px 12px", fontFamily: "Outfit", fontWeight: 700, fontSize: 13, color: row.pos <= 3 ? "var(--text)" : "var(--text2)" }}>{row.pts}</td>
                         </tr>
                       );
                     })}
@@ -3287,18 +3487,18 @@ function ResultsSection() {
                             <span className={`pos-badge${row.pos === 1 ? " p1" : row.pos === 2 ? " p2" : row.pos === 3 ? " p3" : ""}`}>{row.pos}</span>
                           </td>
                           <td style={{ padding: "8px 12px" }}>
-                            <span style={{ background: col + "22", color: col, border: `1px solid ${col}44`, padding: "2px 10px", borderRadius: 2, fontSize: 11, fontWeight: 700 }}>{row.name}</span>
+                            <span style={{ background: col + "22", color: col, border: `1px solid ${col}44`, padding: "2px 10px", borderRadius: 8, fontSize: 13, fontWeight: 700 }}>{row.name}</span>
                           </td>
-                          <td style={{ padding: "8px 12px", fontFamily: "Orbitron", fontSize: 12, color: "var(--text3)" }}>{row.wins}</td>
-                          <td style={{ padding: "8px 12px", fontFamily: "Orbitron", fontWeight: 700, fontSize: 13, color: row.pos <= 3 ? "#e10600" : "#aaa" }}>{row.pts}</td>
+                          <td style={{ padding: "8px 12px", fontFamily: "Outfit", fontSize: 12, color: "var(--text3)" }}>{row.wins}</td>
+                          <td style={{ padding: "8px 12px", fontFamily: "Outfit", fontWeight: 700, fontSize: 13, color: row.pos <= 3 ? "var(--text)" : "var(--text2)" }}>{row.pts}</td>
                         </tr>
                       );
                     })}
                   </tbody>
                 </table>
               </div>
-              <div style={{ fontSize: 10, color: "var(--text4)", textAlign: "center", marginBottom: 4 }}>
-                After {races.length} of 22 rounds · Data via Jolpica F1 API
+              <div style={{ fontSize: 12, color: "var(--text4)", textAlign: "center", marginBottom: 4 }}>
+                After {races.length} of {RACE_CALENDAR_2026.filter(r => !r.cancelled).length} rounds · Data via Jolpica F1 API
               </div>
             </>
           )}
@@ -3316,7 +3516,7 @@ function LiveStandingsSection() {
   const [error, setError] = useState(null);
   const [lastUpdated, setLastUpdated] = useState(null);
   const [standingsRound, setStandingsRound] = useState(null);
-  const YEAR = new Date().getFullYear();
+  const YEAR = SEASON;
 
   async function loadStandings() {
     setLoading(true);
@@ -3384,24 +3584,16 @@ function LiveStandingsSection() {
       <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 20, flexWrap: "wrap" }}>
         <div style={{ display: "inline-flex", alignItems: "center", gap: 6, padding: "4px 12px", background: "rgba(0,220,120,0.08)", border: "1px solid rgba(0,220,120,0.25)", borderRadius: 20 }}>
           <div style={{ width: 6, height: 6, borderRadius: "50%", background: loading ? "#666" : "#00dc78", boxShadow: loading ? "none" : "0 0 6px #00dc78", animation: loading ? "none" : "pulse 2s infinite" }} />
-          <span style={{ fontSize: 10, color: "#00dc78", fontFamily: "Orbitron", letterSpacing: 1 }}>LIVE · Jolpica F1 API</span>
+          <span style={{ fontSize: 12, color: "#00dc78", fontFamily: "Outfit" }}>Live data</span>
         </div>
         <RaceWindowChip />
-        {lastUpdated && <span style={{ fontSize: 10, color: "var(--text4)" }}>Updated {lastUpdated.toLocaleTimeString()}</span>}
-        <button onClick={loadStandings} disabled={loading} style={{ marginLeft: "auto", padding: "6px 14px", background: "transparent", border: "1px solid var(--border2)", color: "var(--text3)", fontFamily: "Orbitron", fontSize: 9, letterSpacing: 2, cursor: loading ? "wait" : "pointer", borderRadius: 20 }}><span className={loading ? "spin" : ""}>↻</span> Refresh</button>
+        {lastUpdated && <span style={{ fontSize: 12, color: "var(--text4)" }}>Updated {lastUpdated.toLocaleTimeString()}</span>}
+        <button onClick={loadStandings} disabled={loading} style={{ marginLeft: "auto", padding: "6px 14px", background: "transparent", border: "1px solid var(--border2)", color: "var(--text3)", fontFamily: "Outfit", fontSize: 12, cursor: loading ? "wait" : "pointer", borderRadius: 20 }}><span className={loading ? "spin" : ""}>↻</span> Refresh</button>
       </div>
 
       {/* ── Tabs ── */}
       <div style={{ display: "flex", gap: 8, marginBottom: 20, flexWrap: "wrap" }}>
-        {[["drivers","🏎️ Drivers"],["constructors","🏗️ Constructors"],["split","🔢 Points Split"]].map(([id, label]) => (
-          <button key={id} onClick={() => setTab(id)} style={{
-            padding: "8px 18px", border: `1px solid ${tab === id ? "var(--accent)" : "var(--border2)"}`,
-            background: tab === id ? "rgba(225,6,0,0.12)" : "transparent",
-            color: tab === id ? "var(--accent)" : "var(--text3)",
-            fontFamily: "Orbitron", fontSize: 9, letterSpacing: 1.5, cursor: "pointer", borderRadius: 20,
-            transition: "all 0.2s",
-          }}>{label}</button>
-        ))}
+        <Segmented value={tab} onChange={setTab} options={[["drivers", "Drivers"], ["constructors", "Constructors"], ["split", "Points split"]]} />
       </div>
 
       {loading && (
@@ -3416,16 +3608,16 @@ function LiveStandingsSection() {
       )}
 
       {error && !loading && (
-        <div className="card" style={{ borderLeft: "3px solid #e10600", padding: 24, textAlign: "center" }}>
+        <div className="card" style={{ padding: 24, textAlign: "center" }}>
           <div style={{ fontSize: 32, marginBottom: 10 }}>📡</div>
-          <div style={{ fontFamily: "Orbitron", fontSize: 11, color: "#e10600", letterSpacing: 2, marginBottom: 8 }}>STANDINGS UNAVAILABLE</div>
+          <div style={{ fontFamily: "Outfit", fontSize: 13, color: "#e10600", marginBottom: 8 }}>Standings unavailable</div>
           <p style={{ fontSize: 12, color: "var(--text3)", marginBottom: 14 }}>{error}</p>
-          <button onClick={loadStandings} style={{ padding: "8px 18px", background: "#e10600", border: "none", color: "#fff", fontFamily: "Orbitron", fontSize: 9, letterSpacing: 2, cursor: "pointer", borderRadius: 20 }}>RETRY</button>
+          <button onClick={loadStandings} style={{ padding: "8px 18px", background: "#e10600", border: "none", color: "#fff", fontFamily: "Outfit", fontSize: 12, cursor: "pointer", borderRadius: 20 }}>Retry</button>
         </div>
       )}
 
       {!loading && !error && driverStandings.length === 0 && (
-        <EmptyState icon="📊" title={`NO STANDINGS YET FOR ${YEAR}`} sub="Standings will appear after the first race of the season." />
+        <EmptyState icon="📊" title={`No standings yet for ${YEAR}`} sub="Standings will appear after the first race of the season." />
       )}
 
       {!loading && driverStandings.length > 0 && (
@@ -3436,9 +3628,9 @@ function LiveStandingsSection() {
               <div className="section-title" style={{ fontSize: "clamp(13px,3vw,20px)", marginBottom: 8 }}>Drivers' <span>Championship</span></div>
               <div className="section-line" />
               {standingsRound && (
-                <div style={{ fontSize: 10, color: "var(--text4)", fontFamily: "Orbitron", letterSpacing: 1, marginBottom: 12, display: "flex", flexDirection: "column", gap: 2 }}>
+                <div style={{ fontSize: 12, color: "var(--text4)", fontFamily: "Outfit", marginBottom: 12, display: "flex", flexDirection: "column", gap: 2 }}>
                   <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
-                    <span>📡</span> DATA AS OF ROUND {standingsRound} · JOLPICA/ERGAST
+                    Standings after round {standingsRound}
                   </div>
                   {parseInt(standingsRound, 10) > getRacesActuallyRun() && (
                     <div style={{ color: "#FFD700", marginLeft: 16 }}>
@@ -3455,18 +3647,18 @@ function LiveStandingsSection() {
                   return (
                     <div key={row.name} className="card" style={{ padding: "12px 16px", borderLeft: `3px solid ${isTop3 ? podiumColors[row.pos-1] : col}`, transition: "all 0.2s" }}>
                       <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 8 }}>
-                        <span style={{ fontFamily: "Orbitron", fontWeight: 900, fontSize: 18, color: isTop3 ? podiumColors[row.pos-1] : "var(--text3)", minWidth: 28, textAlign: "center" }}>{row.pos}</span>
+                        <span style={{ fontFamily: "Outfit", fontWeight: 900, fontSize: 18, color: isTop3 ? podiumColors[row.pos-1] : "var(--text3)", minWidth: 28, textAlign: "center" }}>{row.pos}</span>
                         <div style={{ flex: 1, minWidth: 0 }}>
                           <div style={{ fontWeight: 700, fontSize: 14, color: "var(--text)", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{row.name}</div>
                           <div style={{ display: "flex", alignItems: "center", gap: 6, marginTop: 2 }}>
-                            <span style={{ background: col + "22", color: col, border: `1px solid ${col}44`, padding: "1px 6px", borderRadius: 2, fontSize: 9, fontWeight: 700, fontFamily: "Orbitron" }}>{row.team}</span>
-                            {row.wins > 0 && <span style={{ fontSize: 9, color: "#FFD700", fontFamily: "Orbitron" }}>🏆 {row.wins}W</span>}
+                            <span style={{ background: col + "22", color: col, border: `1px solid ${col}44`, padding: "1px 6px", borderRadius: 8, fontSize: 12, fontWeight: 700, fontFamily: "Outfit" }}>{row.team}</span>
+                            {row.wins > 0 && <span style={{ fontSize: 12, color: "#FFD700", fontFamily: "Outfit" }}>🏆 {row.wins}W</span>}
                           </div>
                         </div>
-                        <div style={{ fontFamily: "Orbitron", fontWeight: 900, fontSize: 22, color: isTop3 ? "#e10600" : "var(--text2)", minWidth: 48, textAlign: "right" }}>{row.pts}</div>
+                        <div style={{ fontFamily: "Outfit", fontWeight: 900, fontSize: 22, color: isTop3 ? "var(--text)" : "var(--text2)", minWidth: 48, textAlign: "right" }}>{row.pts}</div>
                       </div>
-                      <div style={{ height: 4, background: "var(--border)", borderRadius: 2, overflow: "hidden" }}>
-                        <div style={{ height: "100%", width: `${pct}%`, background: isTop3 ? `linear-gradient(90deg, ${podiumColors[row.pos-1]}, ${col})` : col, borderRadius: 2, transition: "width 0.8s ease", boxShadow: isTop3 ? `0 0 8px ${col}` : "none" }} />
+                      <div style={{ height: 4, background: "var(--border)", borderRadius: 8, overflow: "hidden" }}>
+                        <div style={{ height: "100%", width: `${pct}%`, background: isTop3 ? `linear-gradient(90deg, ${podiumColors[row.pos-1]}, ${col})` : col, borderRadius: 8, transition: "width 0.8s ease", boxShadow: isTop3 ? `0 0 8px ${col}` : "none" }} />
                       </div>
                     </div>
                   );
@@ -3481,9 +3673,9 @@ function LiveStandingsSection() {
               <div className="section-title" style={{ fontSize: "clamp(13px,3vw,20px)", marginBottom: 8 }}>Constructors' <span>Championship</span></div>
               <div className="section-line" />
               {standingsRound && (
-                <div style={{ fontSize: 10, color: "var(--text4)", fontFamily: "Orbitron", letterSpacing: 1, marginBottom: 12, display: "flex", flexDirection: "column", gap: 2 }}>
+                <div style={{ fontSize: 12, color: "var(--text4)", fontFamily: "Outfit", marginBottom: 12, display: "flex", flexDirection: "column", gap: 2 }}>
                   <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
-                    <span>📡</span> DATA AS OF ROUND {standingsRound} · JOLPICA/ERGAST
+                    Standings after round {standingsRound}
                   </div>
                   {parseInt(standingsRound, 10) > getRacesActuallyRun() && (
                     <div style={{ color: "#FFD700", marginLeft: 16 }}>
@@ -3500,21 +3692,21 @@ function LiveStandingsSection() {
                   return (
                     <div key={row.name} className="card" style={{ padding: "14px 16px", borderLeft: `3px solid ${isTop3 ? podiumColors[row.pos-1] : col}`, transition: "all 0.2s" }}>
                       <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 8 }}>
-                        <span style={{ fontFamily: "Orbitron", fontWeight: 900, fontSize: 20, color: isTop3 ? podiumColors[row.pos-1] : "var(--text3)", minWidth: 28, textAlign: "center" }}>{row.pos}</span>
+                        <span style={{ fontFamily: "Outfit", fontWeight: 900, fontSize: 20, color: isTop3 ? podiumColors[row.pos-1] : "var(--text3)", minWidth: 28, textAlign: "center" }}>{row.pos}</span>
                         <div style={{ flex: 1, minWidth: 0 }}>
-                          <div style={{ fontWeight: 700, fontSize: 15, color: col, fontFamily: "Orbitron", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{row.name}</div>
-                          {row.wins > 0 && <div style={{ fontSize: 9, color: "#FFD700", fontFamily: "Orbitron", marginTop: 2 }}>🏆 {row.wins} win{row.wins !== 1 ? "s" : ""}</div>}
+                          <div style={{ fontWeight: 700, fontSize: 15, color: col, fontFamily: "Outfit", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{row.name}</div>
+                          {row.wins > 0 && <div style={{ fontSize: 12, color: "#FFD700", fontFamily: "Outfit", marginTop: 2 }}>🏆 {row.wins} win{row.wins !== 1 ? "s" : ""}</div>}
                         </div>
-                        <div style={{ fontFamily: "Orbitron", fontWeight: 900, fontSize: 24, color: isTop3 ? "#e10600" : "var(--text2)", minWidth: 52, textAlign: "right" }}>{row.pts}</div>
+                        <div style={{ fontFamily: "Outfit", fontWeight: 900, fontSize: 24, color: isTop3 ? "var(--text)" : "var(--text2)", minWidth: 52, textAlign: "right" }}>{row.pts}</div>
                       </div>
-                      <div style={{ height: 5, background: "var(--border)", borderRadius: 3, overflow: "hidden" }}>
-                        <div style={{ height: "100%", width: `${pct}%`, background: `linear-gradient(90deg, ${col}, ${col}bb)`, borderRadius: 3, transition: "width 0.8s ease", boxShadow: `0 0 8px ${col}44` }} />
+                      <div style={{ height: 5, background: "var(--border)", borderRadius: 8, overflow: "hidden" }}>
+                        <div style={{ height: "100%", width: `${pct}%`, background: `linear-gradient(90deg, ${col}, ${col}bb)`, borderRadius: 8, transition: "width 0.8s ease", boxShadow: `0 0 8px ${col}44` }} />
                       </div>
                     </div>
                   );
                 })}
               </div>
-              <div style={{ fontSize: 10, color: "var(--text4)", textAlign: "center", marginTop: 16 }}>
+              <div style={{ fontSize: 12, color: "var(--text4)", textAlign: "center", marginTop: 16 }}>
                 Data via Jolpica F1 API · {lastUpdated ? `Updated ${lastUpdated.toLocaleTimeString()}` : ""}
               </div>
             </div>
@@ -3534,12 +3726,12 @@ function LiveStandingsSection() {
                   return (
                     <div key={ctor.constructorId} className="card" style={{ padding: "16px 20px", borderLeft: `3px solid ${isTop3 ? podiumColors[i] : col}` }}>
                       <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 12 }}>
-                        <span style={{ fontFamily: "Orbitron", fontWeight: 900, fontSize: 18, color: isTop3 ? podiumColors[i] : "var(--text3)", minWidth: 24 }}>{i+1}</span>
-                        <div style={{ fontFamily: "Orbitron", fontWeight: 700, fontSize: 14, color: col, flex: 1 }}>{ctor.name}</div>
-                        <div style={{ fontFamily: "Orbitron", fontWeight: 900, fontSize: 20, color: "var(--text)" }}>{ctor.total} <span style={{ fontSize: 10, color: "var(--text4)", fontWeight: 400 }}>pts</span></div>
+                        <span style={{ fontFamily: "Outfit", fontWeight: 900, fontSize: 18, color: isTop3 ? podiumColors[i] : "var(--text3)", minWidth: 24 }}>{i+1}</span>
+                        <div style={{ fontFamily: "Outfit", fontWeight: 700, fontSize: 14, color: col, flex: 1 }}>{ctor.name}</div>
+                        <div style={{ fontFamily: "Outfit", fontWeight: 900, fontSize: 20, color: "var(--text)" }}>{ctor.total} <span style={{ fontSize: 12, color: "var(--text4)", fontWeight: 400 }}>pts</span></div>
                       </div>
                       {/* Stacked bar */}
-                      <div style={{ height: 28, borderRadius: 4, overflow: "hidden", display: "flex", background: "var(--border)", marginBottom: 10 }}>
+                      <div style={{ height: 28, borderRadius: 8, overflow: "hidden", display: "flex", background: "var(--border)", marginBottom: 10 }}>
                         {ctor.drivers.map((drv, di) => {
                           const pct = (drv.pts / total) * 100;
                           const shade = di === 0 ? col : col + "88";
@@ -3550,7 +3742,7 @@ function LiveStandingsSection() {
                               transition: "width 0.8s ease",
                               borderRight: di === 0 && ctor.drivers.length > 1 ? "2px solid rgba(0,0,0,0.3)" : "none",
                             }}>
-                              {pct > 8 && <span style={{ fontFamily: "Orbitron", fontSize: 9, fontWeight: 700, color: "#fff", textShadow: "0 1px 3px rgba(0,0,0,0.7)", whiteSpace: "nowrap", padding: "0 4px" }}>{drv.code || drv.name.split(" ").pop().slice(0,3).toUpperCase()}</span>}
+                              {pct > 8 && <span style={{ fontFamily: "Outfit", fontSize: 12, fontWeight: 700, color: "#fff", textShadow: "0 1px 3px rgba(0,0,0,0.7)", whiteSpace: "nowrap", padding: "0 4px" }}>{drv.code || drv.name.split(" ").pop().slice(0,3).toUpperCase()}</span>}
                             </div>
                           );
                         })}
@@ -3559,9 +3751,9 @@ function LiveStandingsSection() {
                       <div style={{ display: "flex", gap: 16, flexWrap: "wrap" }}>
                         {ctor.drivers.map((drv, di) => (
                           <div key={drv.name} style={{ display: "flex", alignItems: "center", gap: 6 }}>
-                            <div style={{ width: 10, height: 10, borderRadius: 2, background: di === 0 ? col : col + "88", flexShrink: 0 }} />
-                            <span style={{ fontSize: 11, color: "var(--text2)" }}>{drv.name}</span>
-                            <span style={{ fontSize: 11, fontFamily: "Orbitron", fontWeight: 700, color: col }}>{drv.pts}</span>
+                            <div style={{ width: 10, height: 10, borderRadius: 8, background: di === 0 ? col : col + "88", flexShrink: 0 }} />
+                            <span style={{ fontSize: 13, color: "var(--text2)" }}>{drv.name}</span>
+                            <span style={{ fontSize: 13, fontFamily: "Outfit", fontWeight: 700, color: col }}>{drv.pts}</span>
                           </div>
                         ))}
                       </div>
@@ -3570,9 +3762,9 @@ function LiveStandingsSection() {
                 })}
               </div>
               {standingsRound && (
-                <div style={{ fontSize: 10, color: "var(--text4)", fontFamily: "Orbitron", letterSpacing: 1, marginTop: 16, display: "flex", flexDirection: "column", gap: 2, alignItems: "center" }}>
+                <div style={{ fontSize: 12, color: "var(--text4)", fontFamily: "Outfit", marginTop: 16, display: "flex", flexDirection: "column", gap: 2, alignItems: "center" }}>
                   <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
-                    <span>📡</span> DATA AS OF ROUND {standingsRound} · COMPUTED FROM DRIVER STANDINGS
+                    Standings after round {standingsRound}
                   </div>
                   {parseInt(standingsRound, 10) > getRacesActuallyRun() && (
                     <div style={{ color: "#FFD700" }}>
@@ -3790,7 +3982,7 @@ function GlossarySection() {
               <span>{g.term}</span>
               <span>
                 <span className="glossary-cat" style={{ background: g.catColor + "22", color: g.catColor, border: `1px solid ${g.catColor}44` }}>{g.cat}</span>
-                <span style={{ color: "var(--text3)", marginLeft: 8, fontSize: 10, transition: "transform 0.2s", display: "inline-block", transform: expanded[g.term] ? "rotate(180deg)" : "none" }}>▼</span>
+                <span style={{ color: "var(--text3)", marginLeft: 8, fontSize: 12, transition: "transform 0.2s", display: "inline-block", transform: expanded[g.term] ? "rotate(180deg)" : "none" }}>▼</span>
               </span>
             </div>
             {expanded[g.term] && <div className="glossary-def">{g.def}</div>}
@@ -3798,7 +3990,7 @@ function GlossarySection() {
           </div>
         ))}
       </div>
-      {filtered.length === 0 && <EmptyState icon="📖" title="NO TERMS FOUND" sub={`Nothing matches "${search}" — try a different search.`} />}
+      {filtered.length === 0 && <EmptyState icon="📖" title="No terms found" sub={`Nothing matches "${search}" — try a different search.`} />}
     </div>
   );
 }
@@ -3855,11 +4047,11 @@ function CarCompareSection() {
                   <div className="compare-aspect">{row.aspect}</div>
                 </td>
                 <td style={{ borderLeft: "1px solid var(--border)", background: row.winner === 2025 ? "rgba(0,220,120,0.04)" : "transparent" }}>
-                  {row.winner === 2025 && <span className="compare-badge" style={{ background: "rgba(0,220,120,0.15)", color: "#00dc78", border: "1px solid rgba(0,220,120,0.3)" }}>BETTER</span>}
+                  {row.winner === 2025 && <span className="compare-badge" style={{ background: "rgba(0,220,120,0.15)", color: "#00dc78", border: "1px solid rgba(0,220,120,0.3)" }}>Better</span>}
                   <div style={{ whiteSpace: "pre-line", color: "var(--text2)", fontSize: 12, lineHeight: 1.7 }}>{row.col2025}</div>
                 </td>
                 <td style={{ borderLeft: "1px solid var(--border)", background: row.winner === 2026 ? "rgba(225,6,0,0.04)" : "transparent" }}>
-                  {row.winner === 2026 && <span className="compare-badge" style={{ background: "rgba(225,6,0,0.12)", color: "#e10600", border: "1px solid rgba(225,6,0,0.3)" }}>NEW ERA</span>}
+                  {row.winner === 2026 && <span className="compare-badge" style={{ background: "rgba(225,6,0,0.12)", color: "#e10600", border: "1px solid rgba(225,6,0,0.3)" }}>New era</span>}
                   <div style={{ whiteSpace: "pre-line", color: row.winner === 2026 ? "#fff" : "#aaa", fontSize: 12, lineHeight: 1.7 }}>{row.col2026}</div>
                 </td>
               </tr>
@@ -3867,8 +4059,8 @@ function CarCompareSection() {
           </tbody>
         </table>
       </div>
-      <div className="card" style={{ marginTop: 20, borderLeft: "3px solid #e10600" }}>
-        <div style={{ fontFamily: "Orbitron", fontSize: 10, color: "#e10600", letterSpacing: 2, marginBottom: 8 }}>THE BIG PICTURE</div>
+      <div className="card" style={{ marginTop: 20 }}>
+        <div style={{ fontFamily: "Outfit", fontSize: 12, color: "#e10600", marginBottom: 8 }}>The big picture</div>
         <p style={{ fontSize: 13, color: "var(--text2)", lineHeight: 1.8 }}>
           The 2026 regulations represent the most ambitious overhaul in F1 history. The shift to 50/50 electric/combustion power, the removal of DRS, active aerodynamics, and the arrival of Audi and Ford all happen simultaneously. Every team starts from scratch. History shows that regulation resets create new winners — 2026 could change everything.
         </p>
@@ -3901,7 +4093,7 @@ function RecordsSection() {
                   </span>
                   <div style={{ flex: 1, minWidth: 0 }}>
                     <div className="record-driver-name">{row.name}</div>
-                    <div style={{ fontSize: 10, color: "var(--text4)", marginTop: 1 }}>{row.note}</div>
+                    <div style={{ fontSize: 12, color: "var(--text4)", marginTop: 1 }}>{row.note}</div>
                   </div>
                   <span className="record-value">{row.value}</span>
                 </div>
@@ -3910,8 +4102,8 @@ function RecordsSection() {
           </div>
         ))}
       </div>
-      <div style={{ marginTop: 20, padding: 14, background: "var(--card-bg)", border: "1px solid var(--border)", borderRadius: 2, textAlign: "center" }}>
-        <div style={{ fontSize: 11, color: "var(--text4)" }}>Records current as of 2026 season start · Active drivers' stats marked with +</div>
+      <div style={{ marginTop: 20, padding: 14, background: "var(--card-bg)", border: "1px solid var(--border)", borderRadius: 8, textAlign: "center" }}>
+        <div style={{ fontSize: 13, color: "var(--text4)" }}>Records current as of 2026 season start · Active drivers' stats marked with +</div>
       </div>
     </div>
   );
@@ -3983,7 +4175,7 @@ const FLAG_TO_COUNTRY = Object.fromEntries(
 );
 
 async function syncRaceCalendarFromAPI() {
-  const year = new Date().getFullYear();
+  const year = SEASON;
   try {
     const data = await jolpicaGet(`/${year}.json`);
     const races = data?.MRData?.RaceTable?.Races || [];
@@ -3998,7 +4190,7 @@ async function syncRaceCalendarFromAPI() {
       const ck = normalizeCircuit(r.Circuit?.circuitName);
       if (ck) apiByCircuit.set(ck, r);
       const country = r.Circuit?.Location?.country;
-      if (country && !apiByCountry.has(country)) apiByCountry.set(country, r);
+      if (country) apiByCountry.set(country, [...(apiByCountry.get(country) || []), r]);
     });
 
     const matchedApiRounds = new Set();
@@ -4007,14 +4199,26 @@ async function syncRaceCalendarFromAPI() {
 
     // 1. Match each static row to an API row by circuit (primary) or country
     //    (fallback). Update date, name, AND round number from the API.
+    // Circuit matches are claimed first so a country fallback can never steal
+    // a race another row matches exactly (e.g. Spain hosts both Barcelona and
+    // Madrid: the Madrid row must not fall back onto the Barcelona round).
+    const circuitMatch = new Map();
+    RACE_CALENDAR_2026.forEach(race => {
+      const hit = apiByCircuit.get(normalizeCircuit(race.circuit));
+      if (hit && ![...circuitMatch.values()].includes(hit)) circuitMatch.set(race, hit);
+    });
+    const claimed = new Set(circuitMatch.values());
     RACE_CALENDAR_2026.forEach(race => {
       const country = FLAG_TO_COUNTRY[race.flag];
-      const apiRace =
-        apiByCircuit.get(normalizeCircuit(race.circuit)) ||
-        (country ? apiByCountry.get(country) : null);
+      let apiRace = circuitMatch.get(race);
+      if (!apiRace && country) {
+        apiRace = (apiByCountry.get(country) || []).find(r => !claimed.has(r)) || null;
+        if (apiRace) claimed.add(apiRace);
+      }
 
       if (apiRace) {
         matchedApiRounds.add(parseInt(apiRace.round, 10));
+        race.circuitId = apiRace.Circuit?.circuitId; // for circuit artwork lookup
         const apiDate = apiRace.time
           ? `${apiRace.date}T${apiRace.time.replace(/Z?$/, "Z")}`
           : `${apiRace.date}T00:00:00Z`;
@@ -4054,6 +4258,7 @@ async function syncRaceCalendarFromAPI() {
         flag: COUNTRY_FLAGS[country] || "🏁",
         name: apiRace.raceName,
         circuit: apiRace.Circuit?.circuitName || "—",
+        circuitId: apiRace.Circuit?.circuitId,
         date: apiDate,
         laps: 0,
         length: "—",
@@ -4138,18 +4343,18 @@ function QuizSection() {
       <div className="section-title">F1 <span>Quiz</span></div>
       <div className="section-line" />
       <div className="card" style={{ textAlign: "center", padding: "40px 20px", marginBottom: 24 }}>
-        <div style={{ fontFamily: "Orbitron", fontSize: 40, marginBottom: 12 }}>{grade.split(" ")[0]}</div>
-        <div style={{ fontFamily: "Orbitron", fontSize: 18, fontWeight: 900, color: "#e10600", marginBottom: 8 }}>{grade.split(" ").slice(1).join(" ")}</div>
+        <div style={{ fontFamily: "Outfit", fontSize: 40, marginBottom: 12 }}>{grade.split(" ")[0]}</div>
+        <div style={{ fontFamily: "Outfit", fontSize: 18, fontWeight: 900, color: "#e10600", marginBottom: 8 }}>{grade.split(" ").slice(1).join(" ")}</div>
         <div style={{ fontSize: 32, fontWeight: 700, color: "var(--text)", marginBottom: 4 }}>{score} / {QUIZ_QUESTIONS.length}</div>
         <div style={{ fontSize: 14, color: "var(--text3)", marginBottom: 24 }}>{pct}% correct</div>
-        <button onClick={restart} style={{ padding: "10px 28px", background: "#e10600", border: "none", color: "var(--text)", fontFamily: "Orbitron", fontSize: 11, letterSpacing: 2, cursor: "pointer", borderRadius: 2 }}>TRY AGAIN</button>
+        <button onClick={restart} style={{ padding: "10px 28px", background: "#e10600", border: "none", color: "var(--text)", fontFamily: "Outfit", fontSize: 13, cursor: "pointer", borderRadius: 8 }}>Try again</button>
       </div>
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(min(100%,280px),1fr))", gap: 10 }}>
         {QUIZ_QUESTIONS.map((q, i) => (
-          <div key={i} style={{ background: "var(--card-bg)", border: `1px solid ${answers[i]?.correct ? "rgba(0,220,120,0.3)" : "rgba(225,6,0,0.3)"}`, borderRadius: 4, padding: 12 }}>
-            <div style={{ fontSize: 11, color: answers[i]?.correct ? "#00dc78" : "#e10600", fontFamily: "Orbitron", letterSpacing: 1, marginBottom: 6 }}>{answers[i]?.correct ? "✓ CORRECT" : "✗ WRONG"}</div>
+          <div key={i} style={{ background: "var(--card-bg)", border: `1px solid ${answers[i]?.correct ? "rgba(0,220,120,0.3)" : "rgba(225,6,0,0.3)"}`, borderRadius: 8, padding: 12 }}>
+            <div style={{ fontSize: 13, color: answers[i]?.correct ? "#00dc78" : "#e10600", fontFamily: "Outfit", marginBottom: 6 }}>{answers[i]?.correct ? "✓ CORRECT" : "✗ WRONG"}</div>
             <div style={{ fontSize: 12, color: "var(--text)", marginBottom: 6 }}>{q.q}</div>
-            {!answers[i]?.correct && <div style={{ fontSize: 11, color: "#00dc78" }}>✓ {q.options[q.answer]}</div>}
+            {!answers[i]?.correct && <div style={{ fontSize: 13, color: "#00dc78" }}>✓ {q.options[q.answer]}</div>}
           </div>
         ))}
       </div>
@@ -4162,25 +4367,25 @@ function QuizSection() {
       <div className="section-line" />
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 12 }}>
         <span style={{ fontSize: 12, color: "var(--text3)" }}>Question {current + 1} of {QUIZ_QUESTIONS.length}</span>
-        <span style={{ fontFamily: "Orbitron", fontSize: 11, color: "#e10600" }}>{score} pts</span>
+        <span style={{ fontFamily: "Outfit", fontSize: 13, color: "#e10600" }}>{score} pts</span>
       </div>
       <div className="quiz-progress"><div className="quiz-progress-fill" style={{ width: `${((current) / QUIZ_QUESTIONS.length) * 100}%` }} /></div>
       <div className="card" style={{ marginBottom: 20, padding: "24px 20px" }}>
-        <div style={{ fontFamily: "Orbitron", fontSize: 9, color: "#e10600", letterSpacing: 2, marginBottom: 12 }}>QUESTION {current + 1}</div>
+        <div style={{ fontFamily: "Outfit", fontSize: 12, color: "#e10600", marginBottom: 12 }}>QUESTION {current + 1}</div>
         <div style={{ fontSize: 16, fontWeight: 700, color: "var(--text)", lineHeight: 1.5, marginBottom: 24 }}>{q.q}</div>
         {q.options.map((opt, i) => (
           <button key={opt} disabled={selected !== null} onClick={() => pick(i)}
             className={`quiz-option${selected !== null ? (i === q.answer ? " correct" : i === selected ? " wrong" : "") : ""}`}>
-            <span style={{ fontFamily: "Orbitron", fontSize: 10, minWidth: 20, color: "inherit" }}>{String.fromCharCode(65 + i)}</span>
+            <span style={{ fontFamily: "Outfit", fontSize: 12, minWidth: 20, color: "inherit" }}>{String.fromCharCode(65 + i)}</span>
             {opt}
           </button>
         ))}
         {selected !== null && (
-          <div style={{ marginTop: 16, padding: "12px 14px", background: "rgba(225,6,0,0.04)", border: "1px solid rgba(225,6,0,0.15)", borderRadius: 4 }}>
-            <div style={{ fontSize: 11, color: "#e10600", fontFamily: "Orbitron", letterSpacing: 1, marginBottom: 6 }}>EXPLANATION</div>
+          <div style={{ marginTop: 16, padding: "12px 14px", background: "rgba(225,6,0,0.04)", border: "1px solid rgba(225,6,0,0.15)", borderRadius: 8 }}>
+            <div style={{ fontSize: 13, color: "#e10600", fontFamily: "Outfit", marginBottom: 6 }}>Explanation</div>
             <p style={{ fontSize: 12, color: "var(--text2)", lineHeight: 1.7 }}>{q.exp}</p>
-            <button onClick={next} style={{ marginTop: 12, padding: "8px 20px", background: "#e10600", border: "none", color: "var(--text)", fontFamily: "Orbitron", fontSize: 10, letterSpacing: 2, cursor: "pointer", borderRadius: 2 }}>
-              {current + 1 >= QUIZ_QUESTIONS.length ? "SEE RESULTS" : "NEXT →"}
+            <button onClick={next} style={{ marginTop: 12, padding: "8px 20px", background: "#e10600", border: "none", color: "var(--text)", fontFamily: "Outfit", fontSize: 12, cursor: "pointer", borderRadius: 8 }}>
+              {current + 1 >= QUIZ_QUESTIONS.length ? "See results" : "NEXT →"}
             </button>
           </div>
         )}
@@ -4250,7 +4455,7 @@ function RacePredictorSection() {
       <div className="section-line" />
       <div style={{ display: "inline-flex", alignItems: "center", gap: 8, padding: "6px 14px", background: "rgba(225,6,0,0.08)", border: "1px solid rgba(225,6,0,0.2)", borderRadius: 20, marginBottom: 20 }}>
         <span style={{ fontSize: 14 }}>{nextRace.flag}</span>
-        <span style={{ fontFamily: "Orbitron", fontSize: 11, color: "#e10600", letterSpacing: 1 }}>NEXT RACE: {nextRace.name} · Round {nextRace.round}</span>
+        <span style={{ fontFamily: "Outfit", fontSize: 13, color: "#e10600" }}>NEXT RACE: {nextRace.name} · Round {nextRace.round}</span>
       </div>
       <p style={{ fontSize: 13, color: "var(--text3)", lineHeight: 1.7, marginBottom: 20 }}>Pick your predicted top 10 finishers in order. Tap a driver to add them — tap a slot to remove. Then share your grid as a shareable image!</p>
 
@@ -4258,7 +4463,7 @@ function RacePredictorSection() {
         <div>
           <div className="card" style={{ textAlign: "center", padding: "32px 20px", marginBottom: 20, borderColor: "#00dc78" }}>
             <div style={{ fontSize: 32, marginBottom: 8 }}>🏁</div>
-            <div style={{ fontFamily: "Orbitron", fontSize: 14, color: "#00dc78", letterSpacing: 2, marginBottom: 8 }}>PREDICTION LOCKED IN!</div>
+            <div style={{ fontFamily: "Outfit", fontSize: 14, color: "#00dc78", marginBottom: 8 }}>Prediction locked in!</div>
             <p style={{ fontSize: 12, color: "var(--text3)", marginBottom: 16 }}>Come back after the race to see how you did.</p>
             <button className="share-btn" onClick={downloadShareCard} style={{ margin: "0 auto" }}>
               📸 DOWNLOAD SHARE CARD
@@ -4268,49 +4473,49 @@ function RacePredictorSection() {
             {picks.map((d, i) => (
               <div key={i} className="predictor-slot" style={{ borderLeft: `3px solid ${d.color}` }}>
                 <span className="predictor-slot-num">P{i + 1}</span>
-                <span style={{ fontSize: 12, color: d.color, fontWeight: 700, fontFamily: "Orbitron" }}>{d.short}</span>
+                <span style={{ fontSize: 12, color: d.color, fontWeight: 700, fontFamily: "Outfit" }}>{d.short}</span>
                 <span style={{ fontSize: 13, color: "var(--text)" }}>{d.name}</span>
-                <span style={{ fontSize: 10, color: "var(--text3)", marginLeft: "auto" }}>{d.team}</span>
+                <span style={{ fontSize: 12, color: "var(--text3)", marginLeft: "auto" }}>{d.team}</span>
               </div>
             ))}
           </div>
-          <button onClick={reset} style={{ padding: "8px 20px", background: "transparent", border: "1px solid var(--border2)", color: "var(--text2)", fontFamily: "Orbitron", fontSize: 10, letterSpacing: 2, cursor: "pointer", borderRadius: 6 }}>RESET</button>
+          <button onClick={reset} style={{ padding: "8px 20px", background: "transparent", border: "1px solid var(--border2)", color: "var(--text2)", fontFamily: "Outfit", fontSize: 12, cursor: "pointer", borderRadius: 6 }}>Reset</button>
         </div>
       ) : (
         <div className="predictor-grid">
           <div>
-            <div style={{ fontFamily: "Orbitron", fontSize: 9, color: "#e10600", letterSpacing: 2, marginBottom: 12 }}>YOUR TOP 10</div>
+            <div style={{ fontFamily: "Outfit", fontSize: 12, color: "#e10600", marginBottom: 12 }}>Your top 10</div>
             {picks.map((d, i) => (
               <div key={i} className="predictor-slot" style={{ borderLeft: `3px solid ${d ? d.color : "var(--border)"}`, cursor: d ? "pointer" : "default" }} onClick={() => d && removeSlot(i)}>
                 <span className="predictor-slot-num">P{i + 1}</span>
                 {d ? (
                   <>
-                    <span style={{ fontSize: 11, color: d.color, fontWeight: 700, fontFamily: "Orbitron" }}>{d.short}</span>
+                    <span style={{ fontSize: 13, color: d.color, fontWeight: 700, fontFamily: "Outfit" }}>{d.short}</span>
                     <span style={{ fontSize: 12, color: "var(--text)" }}>{d.name}</span>
-                    <span style={{ fontSize: 10, color: "var(--text3)", marginLeft: "auto" }}>✕</span>
+                    <span style={{ fontSize: 12, color: "var(--text3)", marginLeft: "auto" }}>✕</span>
                   </>
                 ) : (
-                  <span style={{ fontSize: 11, color: "var(--text4)" }}>— tap a driver —</span>
+                  <span style={{ fontSize: 13, color: "var(--text4)" }}>— tap a driver —</span>
                 )}
               </div>
             ))}
             {complete && (
-              <button onClick={() => setSubmitted(true)} style={{ marginTop: 12, width: "100%", padding: "12px", background: "linear-gradient(135deg, #e10600, #ff4020)", border: "none", color: "#fff", fontFamily: "Orbitron", fontSize: 11, letterSpacing: 2, cursor: "pointer", borderRadius: 8, boxShadow: "0 4px 20px rgba(225,6,0,0.3)" }}>
+              <button onClick={() => setSubmitted(true)} style={{ marginTop: 12, width: "100%", padding: "12px", background: "linear-gradient(135deg, #e10600, #ff4020)", border: "none", color: "#fff", fontFamily: "Outfit", fontSize: 13, cursor: "pointer", borderRadius: 8, boxShadow: "0 4px 20px rgba(225,6,0,0.3)" }}>
                 LOCK IN PREDICTION 🏁
               </button>
             )}
           </div>
           <div>
-            <div style={{ fontFamily: "Orbitron", fontSize: 9, color: "#e10600", letterSpacing: 2, marginBottom: 12 }}>SELECT DRIVERS</div>
+            <div style={{ fontFamily: "Outfit", fontSize: 12, color: "#e10600", marginBottom: 12 }}>Select drivers</div>
             <div style={{ display: "flex", flexDirection: "column", gap: 4, maxHeight: 440, overflowY: "auto" }}>
               {ACTIVE_DRIVERS_2026.map(d => {
                 const isSelected = selectedIds.includes(d.name);
                 return (
                   <button key={d.name} className={`predictor-driver-btn${isSelected ? " selected" : ""}`} onClick={() => pick(d)} disabled={isSelected} style={{ borderLeft: `3px solid ${d.color}` }}>
-                    <span style={{ fontFamily: "Orbitron", fontSize: 10, color: d.color, minWidth: 28 }}>{d.short}</span>
+                    <span style={{ fontFamily: "Outfit", fontSize: 12, color: d.color, minWidth: 28 }}>{d.short}</span>
                     <span style={{ flex: 1 }}>{d.name}</span>
-                    <span style={{ fontSize: 10, color: "var(--text3)" }}>{d.team}</span>
-                    {isSelected && <span style={{ fontSize: 10, color: "#00dc78" }}>✓</span>}
+                    <span style={{ fontSize: 12, color: "var(--text3)" }}>{d.team}</span>
+                    {isSelected && <span style={{ fontSize: 12, color: "#00dc78" }}>✓</span>}
                   </button>
                 );
               })}
@@ -4353,7 +4558,7 @@ function NewsSection() {
       <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 20 }}>
         <div style={{ display: "inline-flex", alignItems: "center", gap: 6, padding: "4px 12px", background: "rgba(0,220,120,0.08)", border: "1px solid rgba(0,220,120,0.25)", borderRadius: 20 }}>
           <div style={{ width: 6, height: 6, borderRadius: "50%", background: "#00dc78", boxShadow: "0 0 6px #00dc78", animation: "pulse 2s infinite" }} />
-          <span style={{ fontSize: 10, color: "#00dc78", fontFamily: "Orbitron", letterSpacing: 1 }}>LIVE · Motorsport.com</span>
+          <span style={{ fontSize: 12, color: "#00dc78", fontFamily: "Outfit" }}>LIVE · Motorsport.com</span>
         </div>
       </div>
       {loading && (
@@ -4371,11 +4576,11 @@ function NewsSection() {
       {error && (
         <div className="card" style={{ borderColor: "#e10600", padding: 28, textAlign: "center" }}>
           <div style={{ fontSize: 32, marginBottom: 10 }}>📡</div>
-          <div style={{ fontFamily: "Orbitron", fontSize: 11, color: "#e10600", letterSpacing: 2, marginBottom: 6 }}>CONNECTION ERROR</div>
+          <div style={{ fontFamily: "Outfit", fontSize: 13, color: "#e10600", marginBottom: 6 }}>Connection error</div>
           <p style={{ color: "var(--text3)", fontSize: 13 }}>{error}</p>
         </div>
       )}
-      {!loading && !error && news.length === 0 && <EmptyState icon="📰" title="NO NEWS FOUND" sub="Could not load articles. Check back later." />}
+      {!loading && !error && news.length === 0 && <EmptyState icon="📰" title="No news found" sub="Could not load articles. Check back later." />}
       {!loading && !error && news.length > 0 && (
         <div className="news-grid">
           {news.map((item) => (
@@ -4422,9 +4627,9 @@ function SessionTimesSection() {
   return (
     <div style={{ marginBottom: 32 }}>
       <div style={{ display: "flex", alignItems: "center", gap: 12, marginBottom: 16, flexWrap: "wrap" }}>
-        <div style={{ fontFamily: "Orbitron", fontSize: 11, color: "#e10600", letterSpacing: 2 }}>NEXT RACE WEEKEND</div>
-        <div style={{ fontFamily: "Orbitron", fontSize: 14, fontWeight: 700, color: "var(--text)" }}>{nextRace.flag} {nextRace.name}</div>
-        <div style={{ fontSize: 11, color: "var(--text3)", marginLeft: "auto" }}>Times in your timezone · {tz}</div>
+        <div style={{ fontFamily: "Outfit", fontSize: 13, color: "#e10600" }}>Next race weekend</div>
+        <div style={{ fontFamily: "Outfit", fontSize: 14, fontWeight: 700, color: "var(--text)" }}>{nextRace.flag} {nextRace.name}</div>
+        <div style={{ fontSize: 13, color: "var(--text3)", marginLeft: "auto" }}>Times in your timezone · {tz}</div>
       </div>
       <div className="session-grid">
         {sessions.map(s => {
@@ -4437,8 +4642,8 @@ function SessionTimesSection() {
               <div className="session-type">{s.label}</div>
               <div className="session-time">{fmtTime(d)}</div>
               <div className="session-date">{fmtDate(d)}</div>
-              {isPast && <div style={{ fontSize: 9, color: "#00dc78", fontFamily: "Orbitron", letterSpacing: 1, marginTop: 4 }}>DONE</div>}
-              {isNext && <div style={{ fontSize: 9, color: "#e10600", fontFamily: "Orbitron", letterSpacing: 1, marginTop: 4 }}>NEXT ▲</div>}
+              {isPast && <div style={{ fontSize: 12, color: "#00dc78", fontFamily: "Outfit", marginTop: 4 }}>Done</div>}
+              {isNext && <div style={{ fontSize: 12, color: "#e10600", fontFamily: "Outfit", marginTop: 4 }}>Next ▲</div>}
             </div>
           );
         })}
@@ -4472,7 +4677,7 @@ function PointsGraph({ standings }) {
 
   return (
     <div style={{ marginBottom: 24 }}>
-      <div style={{ fontFamily: "Orbitron", fontSize: 11, color: "#e10600", letterSpacing: 2, marginBottom: 14 }}>POINTS DISTRIBUTION</div>
+      <div style={{ fontFamily: "Outfit", fontSize: 13, color: "#e10600", marginBottom: 14 }}>Points distribution</div>
       {top10.map(row => (
         <div key={row.name} className="graph-bar-row">
           <div className="graph-bar-name" style={{ color: "var(--text2)" }}>{row.name.split(" ").slice(-1)[0]}</div>
@@ -4586,7 +4791,7 @@ function GlobalSearch({ onNavigate }) {
     if (!q || q.length < 2) return text;
     const idx = text.toLowerCase().indexOf(q.toLowerCase());
     if (idx === -1) return text;
-    return <>{text.slice(0, idx)}<mark style={{ background: "rgba(225,6,0,0.25)", color: "var(--text)", borderRadius: 2, padding: "0 1px" }}>{text.slice(idx, idx + q.length)}</mark>{text.slice(idx + q.length)}</>;
+    return <>{text.slice(0, idx)}<mark style={{ background: "rgba(225,6,0,0.25)", color: "var(--text)", borderRadius: 8, padding: "0 1px" }}>{text.slice(idx, idx + q.length)}</mark>{text.slice(idx + q.length)}</>;
   }
 
   return (
@@ -4607,15 +4812,15 @@ function GlobalSearch({ onNavigate }) {
           onFocus={() => setOpen(true)}
           onKeyDown={handleKey}
           placeholder="Search drivers, circuits, features..."
-          style={{ flex: 1, background: "none", border: "none", outline: "none", color: "var(--text)", fontSize: 13, fontFamily: "Exo 2, sans-serif" }}
+          style={{ flex: 1, background: "none", border: "none", outline: "none", color: "var(--text)", fontSize: 13, fontFamily: "Outfit, sans-serif" }}
         />
         {query && (
           <button onClick={() => { setQuery(""); setOpen(false); inputRef.current?.focus(); }}
-            style={{ background: "none", border: "none", color: "var(--text4)", cursor: "pointer", fontSize: 13, lineHeight: 1, padding: "2px 4px", borderRadius: 4, transition: "color 0.15s" }}
+            style={{ background: "none", border: "none", color: "var(--text4)", cursor: "pointer", fontSize: 13, lineHeight: 1, padding: "2px 4px", borderRadius: 8, transition: "color 0.15s" }}
             onMouseEnter={e => e.target.style.color = "var(--text)"}
             onMouseLeave={e => e.target.style.color = "var(--text4)"}>✕</button>
         )}
-        {!query && <span style={{ fontSize: 10, color: "var(--text4)", fontFamily: "Orbitron", letterSpacing: 1, flexShrink: 0 }}>⌘K</span>}
+        {!query && <span style={{ fontSize: 12, color: "var(--text4)", fontFamily: "Outfit", flexShrink: 0 }}>⌘K</span>}
       </div>
 
       {open && query.length > 1 && (
@@ -4654,30 +4859,29 @@ function GlobalSearch({ onNavigate }) {
                     <div style={{ fontSize: 13, fontWeight: 700, color: "var(--text)", marginBottom: 2 }}>
                       {highlight(r.title, query)}
                     </div>
-                    <div style={{ fontSize: 10, color: "var(--text3)", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+                    <div style={{ fontSize: 12, color: "var(--text3)", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
                       {r.sub}
                     </div>
                   </div>
                   {/* Type badge */}
                   <div style={{
-                    fontSize: 8, fontFamily: "Orbitron", letterSpacing: 1,
+                    fontSize: 12, fontFamily: "Outfit",
                     padding: "2px 7px", borderRadius: 20, flexShrink: 0,
                     background: `${TYPE_COLORS[r.type] || "#606080"}18`,
                     color: TYPE_COLORS[r.type] || "#606080",
                     border: `1px solid ${TYPE_COLORS[r.type] || "#606080"}33`,
-                    textTransform: "uppercase",
                   }}>{r.type}</div>
                 </button>
               ))}
-              <div style={{ padding: "8px 16px", fontSize: 10, color: "var(--text4)", fontFamily: "Orbitron", letterSpacing: 1 }}>
+              <div style={{ padding: "8px 16px", fontSize: 12, color: "var(--text4)", fontFamily: "Outfit" }}>
                 {results.length} RESULT{results.length !== 1 ? "S" : ""} · ↑↓ NAVIGATE · ↵ SELECT
               </div>
             </>
           ) : (
             <div style={{ padding: "24px 16px", textAlign: "center" }}>
               <div style={{ fontSize: 24, marginBottom: 8 }}>🔎</div>
-              <div style={{ fontFamily: "Orbitron", fontSize: 10, color: "var(--text3)", letterSpacing: 2 }}>NO RESULTS FOR "{query.toUpperCase()}"</div>
-              <div style={{ fontSize: 11, color: "var(--text4)", marginTop: 4 }}>Try a driver name, circuit, or F1 term</div>
+              <div style={{ fontFamily: "Outfit", fontSize: 12, color: "var(--text3)" }}>No results for "{query.toUpperCase()}"</div>
+              <div style={{ fontSize: 13, color: "var(--text4)", marginTop: 4 }}>Try a driver name, circuit, or F1 term</div>
             </div>
           )}
         </div>
@@ -4734,154 +4938,6 @@ function RaceCountdown() {
 }
 
 // ─── Circuits Section ────────────────────────────────────────────────────────
-function CircuitsSection() {
-  const [search, setSearch] = useState("");
-  const [selected, setSelected] = useState(null);
-
-  function downloadIcs(c) {
-    const start = new Date(c.date);
-    const end = new Date(start.getTime() + 2 * 3600000);
-    const fmt = d => d.toISOString().replace(/[-:]/g, "").split(".")[0] + "Z";
-    const ics = [
-      "BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//F1Guide//EN",
-      "BEGIN:VEVENT",
-      `DTSTART:${fmt(start)}`,
-      `DTEND:${fmt(end)}`,
-      `SUMMARY:🏎️ F1 ${c.name}`,
-      `DESCRIPTION:Round ${c.round} · ${c.circuit}`,
-      `LOCATION:${c.circuit}`,
-      "END:VEVENT", "END:VCALENDAR"
-    ].join("\r\n");
-    const blob = new Blob([ics], { type: "text/calendar" });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a"); a.href = url; a.download = `F1_${c.name.replace(/\s/g,"_")}.ics`; a.click();
-    URL.revokeObjectURL(url);
-  }
-
-  const filtered = RACE_CALENDAR_2026.filter(c => {
-    const q = search.toLowerCase();
-    return c.name.toLowerCase().includes(q) || c.circuit.toLowerCase().includes(q) || c.tags.some(t => t.toLowerCase().includes(q));
-  });
-
-  return (
-    <div>
-      <div className="section-title">2026 <span>Circuit Guide</span></div>
-      <div className="section-line" />
-      <SessionTimesSection />
-      <p style={{ fontSize: 13, color: "var(--text3)", lineHeight: 1.7, marginBottom: 16 }}>
-        All 22 circuits on the 2026 calendar — lap records, key facts, and what makes each one unique.
-      </p>
-
-      <div className="search-wrap" style={{ marginBottom: 20 }}>
-        <span className="search-icon">🔍</span>
-        <input className="search-input" placeholder="Search circuit, country or tag..." value={search} onChange={e => setSearch(e.target.value)} />
-      </div>
-
-      {/* Detail modal */}
-      {selected && (
-        <div style={{ position: "fixed", inset: 0, background: "rgba(0,0,0,0.85)", zIndex: 9999, display: "flex", alignItems: "center", justifyContent: "center", padding: 20 }}
-          onClick={() => setSelected(null)}>
-          <div style={{ background: "var(--bg2)", border: "1px solid #e10600", borderRadius: 6, maxWidth: 520, width: "100%", padding: 28, position: "relative", maxHeight: "90vh", overflowY: "auto" }}
-            onClick={e => e.stopPropagation()}>
-            <button onClick={() => setSelected(null)} style={{ position: "absolute", top: 14, right: 16, background: "none", border: "none", color: "var(--text3)", fontSize: 20, cursor: "pointer", lineHeight: 1 }}>✕</button>
-            <div style={{ fontSize: 36, marginBottom: 8 }}>{selected.flag}</div>
-            <div style={{ fontFamily: "Orbitron", fontSize: 14, fontWeight: 900, color: "var(--text)", textTransform: "uppercase", letterSpacing: 2, marginBottom: 2 }}>{selected.name}</div>
-            <div style={{ fontSize: 11, color: "#e10600", fontFamily: "Orbitron", letterSpacing: 2, marginBottom: 16 }}>ROUND {selected.round} · {selected.circuit}</div>
-            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12, marginBottom: 16 }}>
-              {[
-                ["Circuit Length", selected.length],
-                ["Race Laps", selected.laps],
-                ["Lap Record", selected.lapRecord],
-                ["DRS Zones", selected.drs],
-                ["Race Date", new Date(selected.date).toLocaleDateString("en-GB", { day:"numeric", month:"long", year:"numeric" })],
-              ].map(([l, v]) => (
-                <div key={l}>
-                  <div style={{ fontSize: 9, color: "var(--text4)", textTransform: "uppercase", letterSpacing: 1, fontFamily: "Orbitron", marginBottom: 3 }}>{l}</div>
-                  <div style={{ fontSize: 13, color: "var(--text)", fontWeight: 600 }}>{v}</div>
-                </div>
-              ))}
-            </div>
-            <p style={{ fontSize: 13, color: "var(--text3)", lineHeight: 1.8, marginBottom: 14 }}>{selected.desc}</p>
-            <div style={{ marginBottom: 16 }}>{selected.tags.map(t => <span key={t} className="circuit-tag">{t}</span>)}</div>
-            <button onClick={() => downloadIcs(selected)} style={{ display: "flex", alignItems: "center", gap: 8, padding: "9px 16px", background: "rgba(0,220,120,0.1)", border: "1px solid rgba(0,220,120,0.3)", color: "#00dc78", fontFamily: "Orbitron", fontSize: 10, letterSpacing: 2, cursor: "pointer", borderRadius: 3, width: "100%", justifyContent: "center" }}>
-              📅 ADD TO CALENDAR (.ICS)
-            </button>
-          </div>
-        </div>
-      )}
-
-      <div className="circuit-grid">
-        {filtered.map(c => (
-          <div key={c.round} className="circuit-card" onClick={() => setSelected(c)}
-            style={{ opacity: c.cancelled ? 0.55 : 1, position: "relative" }}>
-            {c.cancelled && (
-              <div style={{ position: "absolute", top: 10, right: 10, zIndex: 2, background: "#e10600", color: "#fff", fontFamily: "Orbitron", fontSize: 8, letterSpacing: 2, padding: "3px 8px", borderRadius: 3 }}>CANCELLED</div>
-            )}
-            <div className="circuit-card-header">
-              <div className="circuit-flag">{c.flag}</div>
-              <div style={{ flex: 1, minWidth: 0 }}>
-                <div className="circuit-name" style={{ textDecoration: c.cancelled ? "line-through" : "none" }}>{c.name}</div>
-                <div className="circuit-country">{c.circuit}</div>
-              </div>
-              <div className="circuit-round">R{c.round}</div>
-            </div>
-            <div className="circuit-body">
-              {/* Styled circuit placeholder — consistent across all platforms */}
-              <div style={{
-                width: "100%", height: 110, borderRadius: 8, marginBottom: 10,
-                background: c.cancelled ? "linear-gradient(135deg, rgba(225,6,0,0.05) 0%, var(--bg3) 100%)" : `linear-gradient(135deg, var(--bg3) 0%, var(--bg2) 100%)`,
-                border: c.cancelled ? "1px solid rgba(225,6,0,0.2)" : "1px solid var(--border)",
-                display: "flex", alignItems: "center", justifyContent: "space-between",
-                padding: "0 18px", overflow: "hidden", position: "relative",
-              }}>
-                {/* Circuit round watermark */}
-                <div style={{ position: "absolute", right: -8, top: -12, fontFamily: "Orbitron", fontSize: 72, fontWeight: 900, color: "rgba(225,6,0,0.06)", lineHeight: 1, pointerEvents: "none" }}>
-                  {c.round}
-                </div>
-                {/* Left: round + name */}
-                <div>
-                  <div style={{ fontFamily: "Orbitron", fontSize: 9, color: c.cancelled ? "#e10600" : "#e10600", letterSpacing: 3, marginBottom: 4 }}>{c.cancelled ? "CANCELLED" : `ROUND ${c.round}`}</div>
-                  <div style={{ fontFamily: "Orbitron", fontSize: 16, fontWeight: 900, color: "var(--text)", lineHeight: 1.2, maxWidth: 160 }}>{c.circuit.toUpperCase()}</div>
-                </div>
-                {/* Right: Active Aero zones + length pill */}
-                <div style={{ display: "flex", flexDirection: "column", alignItems: "flex-end", gap: 6 }}>
-                  {!c.cancelled && (
-                    <div style={{ background: "rgba(39,244,210,0.1)", border: "1px solid rgba(39,244,210,0.25)", borderRadius: 20, padding: "3px 10px", fontSize: 9, fontFamily: "Orbitron", color: "#27F4D2", letterSpacing: 1 }}>
-                      AERO ZONES ×{c.drs}
-                    </div>
-                  )}
-                  <div style={{ fontSize: 11, color: "var(--text3)", fontFamily: "Orbitron" }}>{c.length}</div>
-                </div>
-              </div>
-              <div className="circuit-stats">
-                <div className="circuit-stat-item">
-                  <span className="circuit-stat-lbl">Length</span>
-                  <span className="circuit-stat-val">{c.length}</span>
-                </div>
-                <div className="circuit-stat-item">
-                  <span className="circuit-stat-lbl">Laps</span>
-                  <span className="circuit-stat-val">{c.cancelled ? "—" : c.laps}</span>
-                </div>
-                <div className="circuit-stat-item">
-                  <span className="circuit-stat-lbl">Active Aero Zones</span>
-                  <span className="circuit-stat-val">{c.cancelled ? "—" : c.drs}</span>
-                </div>
-                <div className="circuit-stat-item">
-                  <span className="circuit-stat-lbl">Race Date</span>
-                  <span className="circuit-stat-val">{new Date(c.date).toLocaleDateString("en-GB",{day:"numeric",month:"short"})}</span>
-                </div>
-              </div>
-              <div>{c.tags.map(t => <span key={t} className="circuit-tag">{t}</span>)}</div>
-              <div className="circuit-desc" style={{ marginTop: 10, display: "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical", overflow: "hidden" }}>{c.desc}</div>
-              <div style={{ marginTop: 8, fontSize: 10, color: "#e10600", fontFamily: "Orbitron", letterSpacing: 1 }}>TAP FOR DETAILS →</div>
-            </div>
-          </div>
-        ))}
-      </div>
-      {filtered.length === 0 && <div style={{ color: "var(--text4)", textAlign: "center", padding: 40 }}>No circuits found</div>}
-    </div>
-  );
-}
 
 // ─── CHAMPIONSHIP BATTLE DATA ────────────────────────────────────────────────
 const CHAMPIONSHIP_SEASONS = {
@@ -5160,7 +5216,7 @@ function RadarChart({ d1, d2, color1, color2 }) {
         const lp = labelXY(i);
         return (
           <text key={i} x={lp.x} y={lp.y} textAnchor="middle" dominantBaseline="middle"
-            style={{ fontSize: 10, fontFamily: "Orbitron, sans-serif", fill: "var(--text3)", letterSpacing: 1 }}>
+            style={{ fontSize: 12, fontFamily: "Outfit, sans-serif", fill: "var(--text3)" }}>
             {a.label.toUpperCase()}
           </text>
         );
@@ -5196,19 +5252,19 @@ function DriverCompareSection() {
           const d = DRIVERS_2025.find(dr => dr.id === id) || DRIVERS_2025[0];
           return (
             <div key={which}>
-              <div style={{ fontSize: 9, color: "#e10600", fontFamily: "Orbitron", letterSpacing: 2, marginBottom: 6 }}>DRIVER {which}</div>
+              <div style={{ fontSize: 12, color: "#e10600", fontFamily: "Outfit", marginBottom: 6 }}>DRIVER {which}</div>
               <select className="compare-driver-select" value={id} onChange={e => setId(e.target.value)}>
                 {DRIVERS_2025.map(dr => <option key={dr.id} value={dr.id}>{dr.name} — {dr.team}</option>)}
               </select>
               {d && (
                 <div style={{ marginTop: 10, background: "var(--card-bg)", border: `1px solid ${d.teamColor}44`, borderRadius: 8, padding: "12px 14px", backdropFilter: "blur(8px)" }}>
-                  <div style={{ fontFamily: "Orbitron", fontSize: 12, color: d.teamColor, fontWeight: 900 }}>#{d.number} {d.name}</div>
-                  <div style={{ fontSize: 11, color: "var(--text3)", marginTop: 2 }}>{d.country} · {d.team}</div>
+                  <div style={{ fontFamily: "Outfit", fontSize: 12, color: d.teamColor, fontWeight: 900 }}>#{d.number} {d.name}</div>
+                  <div style={{ fontSize: 13, color: "var(--text3)", marginTop: 2 }}>{d.country} · {d.team}</div>
                   <div style={{ display: "flex", gap: 12, marginTop: 8 }}>
                     {[["⭐", d.championships, "Titles"], [d.wins, null, "Wins"], [d.poles, null, "Poles"]].map(([v, v2, l]) => (
                       <div key={l} style={{ textAlign: "center" }}>
-                        <div style={{ fontFamily: "Orbitron", fontSize: 14, fontWeight: 900, color: d.teamColor }}>{v2 !== null ? `${v}${v2}` : v}</div>
-                        <div style={{ fontSize: 9, color: "var(--text4)", letterSpacing: 1 }}>{l}</div>
+                        <div style={{ fontFamily: "Outfit", fontSize: 14, fontWeight: 900, color: d.teamColor }}>{v2 !== null ? `${v}${v2}` : v}</div>
+                        <div style={{ fontSize: 12, color: "var(--text4)" }}>{l}</div>
                       </div>
                     ))}
                   </div>
@@ -5234,7 +5290,7 @@ function DriverCompareSection() {
 
           {/* Bar comparison */}
           <div className="card">
-            <div style={{ fontFamily: "Orbitron", fontSize: 10, color: "#e10600", letterSpacing: 2, marginBottom: 14 }}>STAT BREAKDOWN</div>
+            <div style={{ fontFamily: "Outfit", fontSize: 12, color: "#e10600", marginBottom: 14 }}>Stat breakdown</div>
             {axes.map(({ label, key }) => {
               const total = d1[key] + d2[key];
               const pct1 = (d1[key] / total * 100).toFixed(0);
@@ -5243,10 +5299,10 @@ function DriverCompareSection() {
                 <div key={key} style={{ marginBottom: 14 }}>
                   <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 4 }}>
                     <span style={{ fontSize: 12, fontWeight: 700, color: d1.teamColor }}>{d1[key]}</span>
-                    <span style={{ fontSize: 10, color: "var(--text3)", fontFamily: "Orbitron", letterSpacing: 1 }}>{label.toUpperCase()}</span>
+                    <span style={{ fontSize: 12, color: "var(--text3)", fontFamily: "Outfit" }}>{label.toUpperCase()}</span>
                     <span style={{ fontSize: 12, fontWeight: 700, color: d2.teamColor }}>{d2[key]}</span>
                   </div>
-                  <div style={{ height: 8, background: "var(--bg3)", borderRadius: 4, overflow: "hidden", display: "flex" }}>
+                  <div style={{ height: 8, background: "var(--bg3)", borderRadius: 8, overflow: "hidden", display: "flex" }}>
                     <div style={{ width: `${pct1}%`, background: d1.teamColor, boxShadow: `0 0 6px ${d1.teamColor}80`, transition: "width 0.7s" }} />
                     <div style={{ width: `${pct2}%`, background: d2.teamColor, boxShadow: `0 0 6px ${d2.teamColor}80`, transition: "width 0.7s" }} />
                   </div>
@@ -5262,8 +5318,8 @@ function DriverCompareSection() {
                 <div style={{ marginTop: 14, padding: "12px 16px", background: winner ? `${winner.teamColor}12` : "var(--bg3)", border: `1px solid ${winner ? winner.teamColor + "44" : "var(--border)"}`, borderRadius: 8, textAlign: "center" }}>
                   {winner ? (
                     <>
-                      <div style={{ fontSize: 10, color: "var(--text3)", fontFamily: "Orbitron", letterSpacing: 2, marginBottom: 4 }}>OVERALL EDGE</div>
-                      <div style={{ fontSize: 14, fontWeight: 900, color: winner.teamColor, fontFamily: "Orbitron" }}>{winner.name} +{Math.abs(t1 - t2)} pts</div>
+                      <div style={{ fontSize: 12, color: "var(--text3)", fontFamily: "Outfit", marginBottom: 4 }}>Overall edge</div>
+                      <div style={{ fontSize: 14, fontWeight: 900, color: winner.teamColor, fontFamily: "Outfit" }}>{winner.name} +{Math.abs(t1 - t2)} pts</div>
                     </>
                   ) : (
                     <div style={{ fontSize: 12, color: "var(--text3)" }}>Perfect tie — these two are identical on paper.</div>
@@ -5309,7 +5365,7 @@ function ChampionshipTrackerSection() {
 
       <div className="card" style={{ marginBottom: 16 }}>
         <div style={{ display: "flex", alignItems: "center", flexWrap: "wrap", gap: 8, marginBottom: 12 }}>
-          <span style={{ fontFamily: "Orbitron", fontSize: 13, fontWeight: 900, color: "var(--text)" }}>{year}: {season.title}</span>
+          <span style={{ fontFamily: "Outfit", fontSize: 13, fontWeight: 900, color: "var(--text)" }}>{year}: {season.title}</span>
           <span className="drama-badge">{season.drama}</span>
         </div>
         <p style={{ fontSize: 12, color: "var(--text3)", lineHeight: 1.7 }}>{season.note}</p>
@@ -5320,7 +5376,7 @@ function ChampionshipTrackerSection() {
           <div key={d.short} className="tracker-legend-item">
             <div className="tracker-dot" style={{ background: d.color, boxShadow: `0 0 6px ${d.color}` }} />
             <span>{d.name}</span>
-            <span style={{ fontSize: 10, color: "var(--text4)" }}>({d.team})</span>
+            <span style={{ fontSize: 12, color: "var(--text4)" }}>({d.team})</span>
           </div>
         ))}
       </div>
@@ -5334,13 +5390,13 @@ function ChampionshipTrackerSection() {
             return (
               <g key={frac}>
                 <line x1={padL} y1={y} x2={svgW - padR} y2={y} stroke="var(--border)" strokeWidth="1" strokeDasharray="4,4" />
-                <text x={padL - 6} y={y} textAnchor="end" dominantBaseline="middle" style={{ fontSize: 9, fill: "var(--text4)", fontFamily: "Orbitron" }}>{val}</text>
+                <text x={padL - 6} y={y} textAnchor="end" dominantBaseline="middle" style={{ fontSize: 12, fill: "var(--text4)", fontFamily: "Outfit" }}>{val}</text>
               </g>
             );
           })}
           {/* Round labels */}
           {rounds.map((r, i) => (
-            <text key={r.label} x={ptToX(i)} y={svgH - 8} textAnchor="middle" style={{ fontSize: 9, fill: "var(--text4)", fontFamily: "Orbitron" }}>{r.label}</text>
+            <text key={r.label} x={ptToX(i)} y={svgH - 8} textAnchor="middle" style={{ fontSize: 12, fill: "var(--text4)", fontFamily: "Outfit" }}>{r.label}</text>
           ))}
           {/* Lines per driver */}
           {season.drivers.map((d, di) => {
@@ -5355,7 +5411,7 @@ function ChampionshipTrackerSection() {
                 ))}
                 {/* Final point label */}
                 <text x={pts[pts.length - 1].x + 6} y={pts[pts.length - 1].y + 1} dominantBaseline="middle"
-                  style={{ fontSize: 10, fontWeight: 700, fill: d.color, fontFamily: "Orbitron" }}>{d.short}</text>
+                  style={{ fontSize: 12, fontWeight: 700, fill: d.color, fontFamily: "Outfit" }}>{d.short}</text>
               </g>
             );
           })}
@@ -5366,9 +5422,9 @@ function ChampionshipTrackerSection() {
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(120px, 1fr))", gap: 10, marginTop: 16 }}>
         {season.drivers.map((d, di) => (
           <div key={d.short} className="card" style={{ textAlign: "center", borderTop: `2px solid ${d.color}`, padding: "12px 8px" }}>
-            <div style={{ fontFamily: "Orbitron", fontSize: 10, color: d.color, fontWeight: 700, marginBottom: 4 }}>{d.name}</div>
-            <div style={{ fontFamily: "Orbitron", fontSize: 20, fontWeight: 900, color: "var(--text)" }}>{season.rounds[season.rounds.length - 1].points[di]}</div>
-            <div style={{ fontSize: 9, color: "var(--text4)", letterSpacing: 1 }}>POINTS</div>
+            <div style={{ fontFamily: "Outfit", fontSize: 12, color: d.color, fontWeight: 700, marginBottom: 4 }}>{d.name}</div>
+            <div style={{ fontFamily: "Outfit", fontSize: 20, fontWeight: 900, color: "var(--text)" }}>{season.rounds[season.rounds.length - 1].points[di]}</div>
+            <div style={{ fontSize: 12, color: "var(--text4)" }}>Points</div>
           </div>
         ))}
       </div>
@@ -5408,14 +5464,14 @@ function TeamQuizSection() {
         <div>
           <div className="team-quiz-result" style={{ borderColor: TEAM_QUIZ_RESULTS[result]?.color + "44" }}>
             <div style={{ fontSize: 48, marginBottom: 8 }}>🏎️</div>
-            <div style={{ fontSize: 10, color: "var(--text3)", fontFamily: "Orbitron", letterSpacing: 3, marginBottom: 8 }}>YOU ARE...</div>
+            <div style={{ fontSize: 12, color: "var(--text3)", fontFamily: "Outfit", marginBottom: 8 }}>You are...</div>
             <div className="team-result-name" style={{ color: TEAM_QUIZ_RESULTS[result]?.color, textShadow: `0 0 20px ${TEAM_QUIZ_RESULTS[result]?.color}60` }}>
               {TEAM_QUIZ_RESULTS[result]?.name || result}
             </div>
             <p style={{ fontSize: 13, color: "var(--text2)", lineHeight: 1.8, maxWidth: 480, margin: "12px auto 20px" }}>
               {TEAM_QUIZ_RESULTS[result]?.desc}
             </p>
-            <button className="expand-btn" onClick={reset} style={{ padding: "10px 24px", fontSize: 11, letterSpacing: 2, fontFamily: "Orbitron" }}>
+            <button className="expand-btn" onClick={reset} style={{ padding: "10px 24px", fontSize: 13, fontFamily: "Outfit" }}>
               🔄 RETAKE QUIZ
             </button>
           </div>
@@ -5424,7 +5480,7 @@ function TeamQuizSection() {
         <div style={{ maxWidth: 600 }}>
           <div style={{ marginBottom: 16 }}>
             <div className="quiz-progress"><div className="quiz-progress-fill" style={{ width: `${(step / TEAM_QUIZ_QUESTIONS.length) * 100}%` }} /></div>
-            <div style={{ display: "flex", justifyContent: "space-between", fontSize: 10, color: "var(--text4)", fontFamily: "Orbitron", letterSpacing: 1 }}>
+            <div style={{ display: "flex", justifyContent: "space-between", fontSize: 12, color: "var(--text4)", fontFamily: "Outfit" }}>
               <span>QUESTION {step + 1} / {TEAM_QUIZ_QUESTIONS.length}</span>
               <span>{Math.round((step / TEAM_QUIZ_QUESTIONS.length) * 100)}% COMPLETE</span>
             </div>
@@ -5434,7 +5490,7 @@ function TeamQuizSection() {
           </div>
           {q.options.map((opt, i) => (
             <button key={opt.text} className="quiz-option" onClick={() => answer(opt.scores)}>
-              <span style={{ fontFamily: "Orbitron", fontSize: 10, color: "#e10600", minWidth: 20 }}>{String.fromCharCode(65 + i)}</span>
+              <span style={{ fontFamily: "Outfit", fontSize: 12, color: "#e10600", minWidth: 20 }}>{String.fromCharCode(65 + i)}</span>
               {opt.text}
             </button>
           ))}
@@ -5460,21 +5516,21 @@ function TyreStrategySection() {
 
       <div style={{ display: "flex", gap: 8, marginBottom: 20, flexWrap: "wrap" }}>
         {TYRE_STRATEGIES.map((r, i) => (
-          <button key={r.race} className={`year-btn${raceIdx === i ? " active" : ""}`} onClick={() => setRaceIdx(i)} style={{ fontSize: 10 }}>
+          <button key={r.race} className={`year-btn${raceIdx === i ? " active" : ""}`} onClick={() => setRaceIdx(i)} style={{ fontSize: 12 }}>
             {r.race}
           </button>
         ))}
       </div>
 
       <div className="card" style={{ marginBottom: 20 }}>
-        <div style={{ fontFamily: "Orbitron", fontSize: 13, fontWeight: 900, color: "var(--text)", marginBottom: 6 }}>{race.race}</div>
+        <div style={{ fontFamily: "Outfit", fontSize: 13, fontWeight: 900, color: "var(--text)", marginBottom: 6 }}>{race.race}</div>
         <p style={{ fontSize: 12, color: "var(--text3)", lineHeight: 1.7 }}>{race.desc}</p>
       </div>
 
       {/* Tyre legend */}
       <div className="tyre-legend">
         {Object.entries(race.compounds).map(([key, val]) => (
-          <div key={key} style={{ display: "flex", alignItems: "center", gap: 6, fontSize: 11, color: "var(--text2)" }}>
+          <div key={key} style={{ display: "flex", alignItems: "center", gap: 6, fontSize: 13, color: "var(--text2)" }}>
             <div className="tyre-dot" style={{ background: val.color, border: key === "H" ? "1px solid #aaa" : "none" }} />
             {val.label}
           </div>
@@ -5483,10 +5539,10 @@ function TyreStrategySection() {
 
       {/* Lap numbers header */}
       <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 8 }}>
-        <div style={{ width: 140, fontSize: 9, color: "var(--text4)", fontFamily: "Orbitron", letterSpacing: 1, textAlign: "right" }}>DRIVER</div>
+        <div style={{ width: 140, fontSize: 12, color: "var(--text4)", fontFamily: "Outfit", textAlign: "right" }}>Driver</div>
         <div style={{ flex: 1, position: "relative", height: 14 }}>
           {[0, 0.25, 0.5, 0.75, 1].map(f => (
-            <div key={f} style={{ position: "absolute", left: `${f * 100}%`, fontSize: 9, color: "var(--text4)", fontFamily: "Orbitron", transform: "translateX(-50%)" }}>
+            <div key={f} style={{ position: "absolute", left: `${f * 100}%`, fontSize: 12, color: "var(--text4)", fontFamily: "Outfit", transform: "translateX(-50%)" }}>
               {Math.round(f * race.laps)}
             </div>
           ))}
@@ -5496,7 +5552,7 @@ function TyreStrategySection() {
       {race.strategies.map((strat, si) => (
         <div key={si} className="strategy-row">
           <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-            <div style={{ width: 140, fontSize: 11, color: "var(--text2)", textAlign: "right", flexShrink: 0, paddingRight: 8 }}>{strat.driver}</div>
+            <div style={{ width: 140, fontSize: 13, color: "var(--text2)", textAlign: "right", flexShrink: 0, paddingRight: 8 }}>{strat.driver}</div>
             <div className="strategy-track" style={{ flex: 1 }}>
               {strat.stints.map((stint, stintIdx) => {
                 const comp = race.compounds[stint.c];
@@ -5510,7 +5566,7 @@ function TyreStrategySection() {
                     title={`${comp.label} — ${stint.laps} laps`}>
                     {stint.laps >= 8 ? stint.c : ""}
                     {isHovered && (
-                      <div style={{ position: "absolute", bottom: "110%", left: "50%", transform: "translateX(-50%)", background: "var(--bg2)", border: `1px solid ${comp.color}`, borderRadius: 4, padding: "4px 8px", zIndex: 10, whiteSpace: "nowrap", fontSize: 10, color: "var(--text)" }}>
+                      <div style={{ position: "absolute", bottom: "110%", left: "50%", transform: "translateX(-50%)", background: "var(--bg2)", border: `1px solid ${comp.color}`, borderRadius: 8, padding: "4px 8px", zIndex: 10, whiteSpace: "nowrap", fontSize: 12, color: "var(--text)" }}>
                         {comp.label} · {stint.laps} laps
                       </div>
                     )}
@@ -5523,7 +5579,7 @@ function TyreStrategySection() {
       ))}
 
       <div className="card" style={{ marginTop: 20 }}>
-        <div style={{ fontFamily: "Orbitron", fontSize: 10, color: "#e10600", letterSpacing: 2, marginBottom: 10 }}>KEY CONCEPTS</div>
+        <div style={{ fontFamily: "Outfit", fontSize: 12, color: "#e10600", marginBottom: 10 }}>Key concepts</div>
         <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(200px, 1fr))", gap: 12 }}>
           {[
             ["Undercut", "Pitting before your rival to gain track position with fresh tyres"],
@@ -5532,8 +5588,8 @@ function TyreStrategySection() {
             ["Free Stop", "Pitting under a safety car without losing track position vs rivals"],
           ].map(([term, def]) => (
             <div key={term} style={{ borderLeft: "2px solid #e10600", paddingLeft: 10 }}>
-              <div style={{ fontFamily: "Orbitron", fontSize: 10, color: "#e10600", marginBottom: 3 }}>{term}</div>
-              <div style={{ fontSize: 11, color: "var(--text3)", lineHeight: 1.6 }}>{def}</div>
+              <div style={{ fontFamily: "Outfit", fontSize: 12, color: "#e10600", marginBottom: 3 }}>{term}</div>
+              <div style={{ fontSize: 13, color: "var(--text3)", lineHeight: 1.6 }}>{def}</div>
             </div>
           ))}
         </div>
@@ -5571,9 +5627,9 @@ function HeadToHeadSection() {
         return (
           <div key={row.team} className="h2h-card" style={{ borderTop: `2px solid ${row.color}` }}>
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 8, flexWrap: "wrap", gap: 8 }}>
-              <div style={{ fontFamily: "Orbitron", fontSize: 10, color: row.color, letterSpacing: 1, textShadow: `0 0 8px ${row.color}60` }}>{row.team}</div>
+              <div style={{ fontFamily: "Outfit", fontSize: 12, color: row.color, textShadow: `0 0 8px ${row.color}60` }}>{row.team}</div>
               {winner && (
-                <div style={{ fontSize: 10, color: "var(--text3)" }}>
+                <div style={{ fontSize: 12, color: "var(--text3)" }}>
                   <span style={{ color: row.color, fontWeight: 700 }}>{winner}</span> leads {metric === "quali" ? "qualifying" : "races"} {Math.max(d1Count, d2Count)}–{Math.min(d1Count, d2Count)}
                 </div>
               )}
@@ -5581,7 +5637,7 @@ function HeadToHeadSection() {
             <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 4, marginBottom: 6 }}>
               {[{ name: row.d1, count: d1Count, pct: p1 }, { name: row.d2, count: d2Count, pct: p2 }].map((driver, di) => (
                 <div key={di} style={{ fontSize: 13, fontWeight: 700, color: di === 0 ? row.color : "var(--text2)", textAlign: di === 0 ? "left" : "right" }}>
-                  {driver.name} <span style={{ fontFamily: "Orbitron", fontSize: 16, color: "var(--text)" }}>{driver.count}</span>
+                  {driver.name} <span style={{ fontFamily: "Outfit", fontSize: 16, color: "var(--text)" }}>{driver.count}</span>
                 </div>
               ))}
             </div>
@@ -5589,7 +5645,7 @@ function HeadToHeadSection() {
               <div className="h2h-bar-left" style={{ width: `${p1}%`, background: row.color, boxShadow: `0 0 6px ${row.color}80` }} />
               <div className="h2h-bar-right" style={{ width: `${p2}%`, background: "var(--border2)" }} />
             </div>
-            <div style={{ fontSize: 11, color: "var(--text4)", marginTop: 6, fontStyle: "italic" }}>{row.note}</div>
+            <div style={{ fontSize: 13, color: "var(--text4)", marginTop: 6, fontStyle: "italic" }}>{row.note}</div>
           </div>
         );
       })}
@@ -5604,7 +5660,7 @@ function OnboardingModal({ onClose, onSelect }) {
       <div className="onboarding-modal" onClick={e => e.stopPropagation()}>
         <button onClick={onClose} style={{ position: "absolute", top: 14, right: 16, background: "none", border: "none", color: "var(--text3)", fontSize: 20, cursor: "pointer" }}>✕</button>
         <div style={{ textAlign: "center", marginBottom: 24 }}>
-          <div style={{ fontFamily: "Orbitron", fontSize: 22, fontWeight: 900, color: "var(--text)", letterSpacing: 2 }}>WELCOME TO <span style={{ color: "#e10600" }}>F1</span></div>
+          <div style={{ fontFamily: "Outfit", fontSize: 22, fontWeight: 900, color: "var(--text)" }}>Welcome to <span style={{ color: "#e10600" }}>F1</span></div>
           <p style={{ fontSize: 13, color: "var(--text3)", marginTop: 8, lineHeight: 1.6 }}>Where would you like to start? We'll take you straight there.</p>
         </div>
         {[
@@ -5615,12 +5671,12 @@ function OnboardingModal({ onClose, onSelect }) {
           <button key={opt.section} className="onboarding-option" onClick={() => { onSelect(opt.section); onClose(); }}>
             <span style={{ fontSize: 28 }}>{opt.icon}</span>
             <div>
-              <div style={{ fontFamily: "Orbitron", fontSize: 12, fontWeight: 700, color: "var(--text)", marginBottom: 3 }}>{opt.title}</div>
-              <div style={{ fontSize: 11, color: "var(--text3)", lineHeight: 1.5 }}>{opt.sub}</div>
+              <div style={{ fontFamily: "Outfit", fontSize: 12, fontWeight: 700, color: "var(--text)", marginBottom: 3 }}>{opt.title}</div>
+              <div style={{ fontSize: 13, color: "var(--text3)", lineHeight: 1.5 }}>{opt.sub}</div>
             </div>
           </button>
         ))}
-        <button onClick={onClose} style={{ width: "100%", marginTop: 6, padding: "10px", background: "transparent", border: "1px solid var(--border2)", color: "var(--text4)", fontFamily: "Orbitron", fontSize: 9, letterSpacing: 2, cursor: "pointer", borderRadius: 6 }}>
+        <button onClick={onClose} style={{ width: "100%", marginTop: 6, padding: "10px", background: "transparent", border: "1px solid var(--border2)", color: "var(--text4)", fontFamily: "Outfit", fontSize: 12, cursor: "pointer", borderRadius: 6 }}>
           BROWSE ON MY OWN
         </button>
       </div>
@@ -5650,7 +5706,7 @@ function BookmarksSection({ bookmarks, onNavigate, onRemove }) {
       {bookmarks.length === 0 ? (
         <div className="card" style={{ textAlign: "center", padding: "48px 20px" }}>
           <div style={{ fontSize: 40, marginBottom: 12 }}>🔖</div>
-          <div style={{ fontFamily: "Orbitron", fontSize: 12, color: "var(--text3)", letterSpacing: 2 }}>NO BOOKMARKS YET</div>
+          <div style={{ fontFamily: "Outfit", fontSize: 12, color: "var(--text3)" }}>No bookmarks yet</div>
           <p style={{ fontSize: 12, color: "var(--text4)", marginTop: 8 }}>Click the 🔖 button on any section header to save it here.</p>
         </div>
       ) : (
@@ -5672,7 +5728,7 @@ function BookmarksSection({ bookmarks, onNavigate, onRemove }) {
         </div>
       )}
       <div style={{ marginTop: 28 }}>
-        <div style={{ fontFamily: "Orbitron", fontSize: 10, color: "#e10600", letterSpacing: 2, marginBottom: 14 }}>ALL SECTIONS</div>
+        <div style={{ fontFamily: "Outfit", fontSize: 12, color: "#e10600", marginBottom: 14 }}>All sections</div>
         <div className="bookmarks-grid">
           {allSections.map(s => {
             const isBookmarked = bookmarks.includes(s.id);
@@ -5680,7 +5736,7 @@ function BookmarksSection({ bookmarks, onNavigate, onRemove }) {
               <div key={s.id} className="bookmark-card" onClick={() => onNavigate(s.id)}>
                 <span style={{ fontSize: 20 }}>{s.icon}</span>
                 <div style={{ flex: 1 }}>
-                  <div style={{ fontSize: 11, fontWeight: 700, color: "var(--text)" }}>{s.label}</div>
+                  <div style={{ fontSize: 13, fontWeight: 700, color: "var(--text)" }}>{s.label}</div>
                 </div>
                 <button className="bookmark-btn" onClick={e => { e.stopPropagation(); if (isBookmarked) onRemove(s.id); }}
                   style={{ color: isBookmarked ? "#FFD700" : "var(--text4)" }}>
@@ -5719,7 +5775,7 @@ function useShareCard(picks, race) {
     // Header
     ctx.fillStyle = "#e10600";
     ctx.font = "bold 13px monospace";
-    ctx.fillText("MY RACE PREDICTION", 24, 42);
+    ctx.fillText("My race prediction", 24, 42);
     ctx.fillStyle = "#f0f0fa";
     ctx.font = "bold 22px monospace";
     ctx.fillText(`${race?.flag || "🏁"} ${race?.name || "F1 Race"}`, 24, 72);
@@ -5790,12 +5846,12 @@ const POWER_RANKINGS_2026 = [
   { pos: 2, team: "Ferrari", color: "#E8002D", drivers: "Hamilton / Leclerc", power: 87, verdict: "Consistent and on the podium every race. Leclerc P3 in Japan, Hamilton P4 in China. They're the closest thing to a threat to Mercedes but are 45 points behind in the constructors' already. Power deficit vs Mercedes is the main concern.", tag: "🔥 CONTENDERS" },
   { pos: 3, team: "McLaren", color: "#FF8000", drivers: "Norris / Piastri", power: 84, verdict: "The bounce-back is real. Piastri nearly won in Japan on his first race start of 2026! He's now P6 in the championship. Norris P5. The pace is clearly there — they just need both cars running reliably. Huge recovery incoming.", tag: "📈 RECOVERING" },
   { pos: 4, team: "Red Bull", color: "#3671C6", drivers: "Verstappen / Hadjar", power: 80, verdict: "Verstappen P8 in Japan — four-time champion sitting 9th in the standings. Ford RBPT unit is a clear step behind. He's vocal about his frustration with 2026's regulations. Hadjar is showing flashes but Red Bull need a serious upgrade.", tag: "⚠️ STRUGGLING" },
-  { pos: 5, team: "Alpine", color: "#0093CC", drivers: "Gasly / Colapinto", power: 67, verdict: "Quietly picking up points. Gasly P7 in Japan — he's been one of the more consistent midfielders. Mercedes power is clearly a step up from Renault. Colapinto is growing into the car. Best of the non-top-3 manufacturers.", tag: "📈 ON THE RISE" },
+  { pos: 5, team: "Alpine", color: "#0093CC", drivers: "Gasly / Colapinto", power: 67, verdict: "Quietly picking up points. Gasly P7 in Japan — he's been one of the more consistent midfielders. Mercedes power is clearly a step up from Renault. Colapinto is growing into the car. Best of the non-top-3 manufacturers.", tag: "On the rise" },
   { pos: 6, team: "Williams", color: "#64C4FF", drivers: "Sainz / Albon", power: 65, verdict: "Mercedes customer with real pace. Sainz is too good for midfield forever. Early season points have been limited but the car looks more competitive every race. Watch for big results at power-sensitive tracks.", tag: "⏳ PATIENT" },
   { pos: 7, team: "Haas", color: "#B6BABD", drivers: "Ocon / Bearman", power: 63, verdict: "Bearman crashed heavily in Japan — a Safety Car-inducing 50g impact — but has been cleared medically. Despite the DNF he's still P7 in the championship. He was the best of the rest in Australia and China. Massive talent. Ocon is solid.", tag: "🎯 SOLID" },
   { pos: 8, team: "Racing Bulls", color: "#6692FF", drivers: "Lawson / Lindblad", power: 60, verdict: "Lawson scored points in Japan — a good result for the team. Lindblad is adapting fast for an 18-year-old. Ford RBPT customer inherits Red Bull tech but lags the works car. Building momentum.", tag: "🌱 GROWING" },
   { pos: 9, team: "Audi F1", color: "#BB0A21", drivers: "Hülkenberg / Bortoleto", power: 53, verdict: "Year 1 teething pains. The new Audi PU is showing unreliability issues. Both drivers are doing a solid job extracting what's there. Jonathan Wheatley's reported departure to Aston Martin adds leadership uncertainty.", tag: "❓ DEVELOPING" },
-  { pos: 10, team: "Cadillac", color: "#CC0000", drivers: "Bottas / Pérez", power: 44, verdict: "The rookie team is learning race by race. Finishing races is priority one and they're getting better at it. Ferrari customer engine gives them a foundation. Baku could be the chaos result they need to announce themselves.", tag: "🇺🇸 NEW ENTRANT" },
+  { pos: 10, team: "Cadillac", color: "#CC0000", drivers: "Bottas / Pérez", power: 44, verdict: "The rookie team is learning race by race. Finishing races is priority one and they're getting better at it. Ferrari customer engine gives them a foundation. Baku could be the chaos result they need to announce themselves.", tag: "New entrant" },
   { pos: 11, team: "Aston Martin", color: "#229971", drivers: "Alonso / Stroll", power: 36, verdict: "Finally finished a race! Alonso P18, a lap down in Japan — Stroll retired again. Zero points from 3 races. Honda PU missed its power targets. Newey reportedly stepping down as TP, with Jonathan Wheatley (ex-Audi) set to replace him. A full team reset is underway.", tag: "🔴 REBUILDING" },
 ];
 
@@ -5817,132 +5873,763 @@ const ROOKIES_2026 = [
 ];
 
 // ─── HOMEPAGE SECTION ────────────────────────────────────────────────────────
+// ─── ICONS ───────────────────────────────────────────────────────────────────
+// Small stroke icons used by the top bar, mobile bar and home tiles.
+const ICON_PATHS = {
+  logo: <path d="M3 17 L9 7 H21 L19.5 10 H11 L10 11.5 H17.5 L16 14 H8.5 L6.8 17 Z" fill="#fff" stroke="none" />,
+  sun: <><circle cx="12" cy="12" r="4" /><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" /></>,
+  moon: <path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z" />,
+  bookmark: <path d="M6 3h12v18l-6-4-6 4Z" />,
+  home: <path d="M3 11 12 4l9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1Z" />,
+  helmet: <path d="M3 15a9 9 0 0 1 18-2v4H9l-2 3H4a1 1 0 0 1-1-1Zm10-2h8" />,
+  track: <path d="M5 19c-2 0-2-3 0-4l3-1c2-1 1-4-1-4H6C4 10 4 6 7 6h9c3 0 4 3 2 5l-3 3c-1 1 0 3 2 3h1c2 0 2 2 0 2Z" />,
+  trophy: <path d="M8 4h8v5a4 4 0 0 1-8 0Zm0 2H4a3 3 0 0 0 4 4m8-4h4a3 3 0 0 1-4 4m-4 3v4m-4 3h8" />,
+  menu: <path d="M4 7h16M4 12h16M4 17h16" />,
+  flag: <path d="M5 21V4m0 0h11l-2 4 2 4H5" />,
+  compare: <path d="M7 4v16M17 4v16M3 9h8M13 15h8" />,
+  quiz: <><circle cx="12" cy="12" r="9" /><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6v.6M12 17h.01" /></>,
+  start: <path d="M8 5v14l11-7Z" />,
+  arrow: <path d="M5 12h14m-5-5 5 5-5 5" />,
+  close: <path d="M6 6l12 12M18 6 6 18" />,
+};
+function Icon({ name, size = 18, color = "currentColor" }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="1.8"
+      strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      {ICON_PATHS[name]}
+    </svg>
+  );
+}
+
+// ─── CIRCUIT ARTWORK ─────────────────────────────────────────────────────────
+// Jolpica circuitId lookup for calendar rows that predate the API sync.
+const CIRCUIT_NAME_KEYS = [
+  ["albert park", "albert_park"], ["shanghai", "shanghai"], ["suzuka", "suzuka"], ["bahrain", "bahrain"],
+  ["jeddah", "jeddah"], ["miami", "miami"], ["imola", "imola"], ["villeneuve", "villeneuve"], ["montreal", "villeneuve"],
+  ["monaco", "monaco"], ["catalunya", "catalunya"], ["barcelona", "catalunya"], ["red bull ring", "red_bull_ring"],
+  ["silverstone", "silverstone"], ["spa", "spa"], ["hungaroring", "hungaroring"], ["zandvoort", "zandvoort"],
+  ["monza", "monza"], ["madr", "madring"], ["baku", "baku"], ["sepang", "sepang"], ["marina bay", "marina_bay"],
+  ["americas", "americas"], ["rodr", "rodriguez"], ["interlagos", "interlagos"], ["vegas", "vegas"],
+  ["lusail", "losail"], ["losail", "losail"], ["yas marina", "yas_marina"],
+];
+function circuitIdFor(race) {
+  if (!race) return null;
+  if (race.circuitId && CIRCUIT_PATHS[race.circuitId]) return race.circuitId;
+  const id = race.Circuit?.circuitId;
+  if (id && CIRCUIT_PATHS[id]) return id;
+  const name = (race.circuit || race.Circuit?.circuitName || "").toLowerCase();
+  const hit = CIRCUIT_NAME_KEYS.find(([k]) => name.includes(k));
+  return hit ? hit[1] : null;
+}
+
+// Extruded 3D circuit: a stack of identical outlines lifted along Z inside a
+// tilted, perspective container, darkest at the bottom, brightest on top.
+function CircuitModel({ circuitId, hue = 36, layers = 16, muted = false }) {
+  const c = CIRCUIT_PATHS[circuitId];
+  if (!c) return null;
+  const [w, h, d] = c;
+  const vb = `0 0 ${w} ${h}`;
+  const LAYERS = layers;
+  const step = 24 / layers; // keep total height constant whatever the layer count
+  const sat = muted ? 42 : 80;
+  return (
+    <div className="model" aria-hidden="true">
+      <svg className="shadow" viewBox={vb} style={{ transform: "translateZ(-8px)" }}>
+        <path d={d} fill="none" stroke="#000" strokeWidth="46" strokeLinejoin="round" />
+      </svg>
+      {Array.from({ length: LAYERS }, (_, i) => (
+        <svg key={i} viewBox={vb} style={{ transform: `translateZ(${i * step}px)` }}>
+          <path d={d} fill="none" stroke={`hsl(${hue} ${sat}% ${16 + i * (26 / layers)}%)`} strokeWidth="28" strokeLinejoin="round" />
+        </svg>
+      ))}
+      <svg viewBox={vb} style={{ transform: `translateZ(${LAYERS * step}px)` }}>
+        <path d={d} fill="none" stroke={`hsl(${hue} ${muted ? 55 : 95}% ${muted ? 62 : 56}%)`} strokeWidth="28" strokeLinejoin="round" />
+        <path d={d} fill="none" stroke={`hsl(${hue} ${muted ? 70 : 100}% 84%)`} strokeWidth="4" strokeLinejoin="round" />
+      </svg>
+    </div>
+  );
+}
+
+function FlatTrack({ circuitId }) {
+  const c = CIRCUIT_PATHS[circuitId];
+  if (!c) return null;
+  const [w, h, d] = c;
+  const [sx, sy] = d.slice(1).split("L")[0].split(",").map(Number);
+  return (
+    <svg viewBox={`0 0 ${w} ${h}`} aria-hidden="true">
+      <path d={d} fill="none" stroke="var(--text3)" strokeWidth="16" strokeLinejoin="round" />
+      <circle cx={sx} cy={sy} r="26" fill="#e10600" />
+    </svg>
+  );
+}
+
+function useNow(intervalMs = 1000) {
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => {
+    const id = setInterval(() => setNow(Date.now()), intervalMs);
+    return () => clearInterval(id);
+  }, [intervalMs]);
+  return now;
+}
+
+// A race counts as "next" until ~3h after lights out, so the tile doesn't jump
+// ahead while the race is still running.
+const RACE_DURATION_MS = 3 * 60 * 60 * 1000;
+function findNextRace(now = Date.now()) {
+  return RACE_CALENDAR_2026
+    .filter(r => !r.cancelled)
+    .sort((a, b) => new Date(a.date) - new Date(b.date))
+    .find(r => new Date(r.date).getTime() + RACE_DURATION_MS > now) || null;
+}
+
+const tileGradient = (c) =>
+  `linear-gradient(150deg, color-mix(in srgb, ${c} 50%, #0b0b0d) 0%, color-mix(in srgb, ${c} 24%, #0b0b0d) 48%, #0d0d10 100%)`;
+
+// ─── HOME ────────────────────────────────────────────────────────────────────
+function useHomeData(seasonOver) {
+  const [data, setData] = useState({ loading: true });
+  useEffect(() => {
+    let alive = true;
+    (async () => {
+      const [drv, ctor, winners, nextSeason] = await Promise.allSettled([
+        jolpicaGet(`/${SEASON}/driverStandings.json`),
+        jolpicaGet(`/${SEASON}/constructorStandings.json`),
+        jolpicaGet(`/${SEASON}/results/1.json?limit=40`),
+        seasonOver ? jolpicaGet(`/${SEASON + 1}.json`) : Promise.resolve(null),
+      ]);
+      const val = (r) => (r.status === "fulfilled" ? r.value : null);
+      const drivers = val(drv)?.MRData?.StandingsTable?.StandingsLists?.[0]?.DriverStandings || [];
+      const standingsRound = parseInt(val(drv)?.MRData?.StandingsTable?.StandingsLists?.[0]?.round || "0", 10);
+      const constructors = val(ctor)?.MRData?.StandingsTable?.StandingsLists?.[0]?.ConstructorStandings || [];
+      const raced = val(winners)?.MRData?.RaceTable?.Races || [];
+      const last = raced.length ? raced.reduce((a, b) => (+b.round > +a.round ? b : a)) : null;
+      let podium = null;
+      if (last) {
+        try {
+          const res = await jolpicaGet(`/${SEASON}/${last.round}/results.json?limit=3`);
+          podium = res?.MRData?.RaceTable?.Races?.[0] || null;
+        } catch { podium = null; }
+      }
+      const upcoming = val(nextSeason)?.MRData?.RaceTable?.Races || [];
+      if (alive) setData({
+        loading: false,
+        failed: drv.status === "rejected" && ctor.status === "rejected",
+        drivers, constructors, standingsRound,
+        lastRace: podium || last,
+        racesRun: raced.length,
+        winnerCount: new Set(raced.map(r => r.Results?.[0]?.Driver?.driverId).filter(Boolean)).size,
+        nextSeasonOpener: upcoming[0] || null,
+      });
+    })();
+    return () => { alive = false; };
+  }, [seasonOver]);
+  return data;
+}
+
 function HomeSection({ onNavigate }) {
-  const nextRace = RACE_CALENDAR_2026.find(r => !r.cancelled && new Date(r.date) > new Date()) || RACE_CALENDAR_2026[RACE_CALENDAR_2026.length - 1];
-  const upcomingRaces = RACE_CALENDAR_2026.filter(r => !r.cancelled && new Date(r.date) > new Date()).slice(0, 3);
+  const now = useNow(1000);
+  const nextRace = findNextRace(now);
+  const seasonOver = !nextRace;
+  const { loading, failed, drivers = [], constructors = [], standingsRound, lastRace, racesRun, winnerCount, nextSeasonOpener } = useHomeData(seasonOver);
 
-  const QUICK_LINKS = [
-    { id: "drivers",      icon: "🏎️", label: "Drivers",           sub: "All 22 on the 2026 grid" },
-    { id: "circuits",     icon: "🗺️", label: "Circuits",          sub: "22 races, maps & times" },
-    { id: "results",      icon: "🏆", label: "Live Results",       sub: "Powered by Jolpica F1 API" },
-    { id: "preview",      icon: "🔭", label: "Season Preview",     sub: "Power rankings & picks" },
-    { id: "drivercompare",icon: "🆚", label: "Driver Compare",     sub: "Head-to-head radar chart" },
-    { id: "championship", icon: "📈", label: "Battle Tracker",     sub: "WDC drama round by round" },
-    { id: "teamquiz",     icon: "🎯", label: "Which team are you?",sub: "Find your F1 personality" },
-    { id: "tyrestrategy", icon: "🏎",  label: "Tyre Strategy",      sub: "Iconic pit stop visualised" },
-    { id: "news",         icon: "📰", label: "F1 News",            sub: "Live from Motorsport.com" },
-    { id: "quiz",         icon: "🧠", label: "F1 Quiz",            sub: "Test your knowledge" },
-    { id: "glossary",     icon: "📖", label: "Glossary",           sub: "Every term explained" },
-    { id: "h2h",          icon: "⚔️", label: "Teammate H2H",       sub: "2024 qualifying battles" },
-  ];
+  const leader = drivers[0];
+  const second = drivers[1];
+  const leaderTeam = leader?.Constructors?.[leader.Constructors.length - 1];
+  const leaderColor = leaderTeam ? ergastColor(leaderTeam.constructorId) : "#e10600";
+  const racesLeft = RACE_CALENDAR_2026.filter(r => !r.cancelled && new Date(r.date).getTime() + RACE_DURATION_MS > now).length;
 
-  const CHANGELOG = [
-    { color: "#e10600", text: "2026 Season Preview added — power rankings, race picks & rookie spotlights" },
-    { color: "#FF8000", text: "Circuit maps now show Wikimedia circuit layouts on every card" },
-    { color: "#27F4D2", text: "Search now covers glossary definitions, rules text & circuit descriptions" },
-    { color: "#00dc78", text: "Driver Compare radar chart, Championship Tracker & Team Quiz added" },
-    { color: "#9966FF", text: "Mobile bottom tab bar, bookmarks, onboarding flow & share card added" },
+  // Next-race tile: this season's next round, next season's opener, or a
+  // placeholder when the new calendar isn't published yet.
+  const opener = nextSeasonOpener && {
+    name: nextSeasonOpener.raceName,
+    circuit: nextSeasonOpener.Circuit?.circuitName,
+    locality: nextSeasonOpener.Circuit?.Location?.locality,
+    date: nextSeasonOpener.time ? `${nextSeasonOpener.date}T${nextSeasonOpener.time.replace(/Z?$/, "Z")}` : `${nextSeasonOpener.date}T00:00:00Z`,
+    round: 1,
+    circuitId: nextSeasonOpener.Circuit?.circuitId,
+  };
+  const target = nextRace || opener;
+  const firstOfSeason = RACE_CALENDAR_2026.filter(r => !r.cancelled).sort((a, b) => new Date(a.date) - new Date(b.date))[0];
+  const modelId = circuitIdFor(target || firstOfSeason);
+  const ms = target ? new Date(target.date).getTime() - now : 0;
+  const live = target && ms <= 0;
+  const left = {
+    d: Math.max(0, Math.floor(ms / 86400000)),
+    h: Math.max(0, Math.floor(ms / 3600000) % 24),
+    m: Math.max(0, Math.floor(ms / 60000) % 60),
+    s: Math.max(0, Math.floor(ms / 1000) % 60),
+  };
+  const fmtDate = (iso, opts) => new Date(iso).toLocaleDateString("en-GB", opts);
+
+  const lastId = circuitIdFor(lastRace);
+  const ctorMax = Math.max(1, ...constructors.slice(0, 5).map(c => +c.points));
+
+  const SHORTCUTS = [
+    { id: "how", icon: "start", color: "#e10600", t1: "New to F1?", t2: "Start with how a race weekend works" },
+    { id: "flags", icon: "flag", color: "#f5a623", t1: "Flag guide", t2: "Every flag and what it means" },
+    { id: "drivercompare", icon: "compare", color: "#3671c6", t1: "Compare drivers", t2: "Any two drivers, side by side" },
+    { id: "quiz", icon: "quiz", color: "#27f4d2", t1: "F1 quiz", t2: "15 questions to test yourself" },
   ];
 
   return (
-    <div>
-      {/* Welcome hero */}
-      <div className="home-hero">
-        <div style={{ fontFamily: "Orbitron", fontSize: 10, color: "#e10600", letterSpacing: 4, marginBottom: 8, textTransform: "uppercase" }}>Welcome to</div>
-        <div style={{ fontFamily: "Orbitron", fontSize: "clamp(22px, 5vw, 36px)", fontWeight: 900, color: "var(--text)", lineHeight: 1.1, marginBottom: 8 }}>
-          The F1 <span style={{ color: "#e10600", textShadow: "0 0 30px rgba(225,6,0,0.4)" }}>Beginner's</span> Guide
-        </div>
-        <p style={{ fontSize: 13, color: "var(--text3)", lineHeight: 1.75, maxWidth: 520, marginBottom: 20 }}>
-          Everything you need to understand Formula 1 — from your first race weekend to tyre strategy, driver politics, and the full 2026 season. Start anywhere, go deep everywhere.
-        </p>
-        <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
-          <button onClick={() => onNavigate("how")} style={{ padding: "10px 20px", background: "#e10600", border: "none", color: "#fff", fontFamily: "Orbitron", fontSize: 10, letterSpacing: 2, cursor: "pointer", borderRadius: 8, boxShadow: "0 4px 20px rgba(225,6,0,0.35)", transition: "all 0.2s" }}
-            onMouseEnter={e => e.currentTarget.style.transform = "translateY(-2px)"}
-            onMouseLeave={e => e.currentTarget.style.transform = ""}>
-            START HERE →
-          </button>
-          <button onClick={() => onNavigate("preview")} style={{ padding: "10px 20px", background: "transparent", border: "1px solid var(--border2)", color: "var(--text2)", fontFamily: "Orbitron", fontSize: 10, letterSpacing: 2, cursor: "pointer", borderRadius: 8, transition: "all 0.2s" }}
-            onMouseEnter={e => { e.currentTarget.style.borderColor="#e10600"; e.currentTarget.style.color="#e10600"; }}
-            onMouseLeave={e => { e.currentTarget.style.borderColor=""; e.currentTarget.style.color=""; }}>
-            2026 SEASON →
-          </button>
-        </div>
+    <div className="board">
+      {/* Champion / championship leader */}
+      <div className="tile hero-tile span-7 link" style={{ background: tileGradient(leaderColor) }}
+        onClick={() => onNavigate("standings")}>
+        {leader ? (
+          <>
+            {leader.Driver?.permanentNumber && <div className="car-no" aria-hidden="true">{leader.Driver.permanentNumber}</div>}
+            <div style={{ position: "relative" }}>
+              <div className="eyebrow" style={{ color: leaderColor }}>
+                <i /><span style={{ color: "rgba(255,255,255,0.85)" }}>
+                  {seasonOver ? `${SEASON} World Champion` : `Championship leader · after round ${standingsRound}`}
+                </span>
+              </div>
+              <div className="first">{leader.Driver.givenName}</div>
+              <div className="last">{leader.Driver.familyName}</div>
+              <div className="team-line"><b style={{ background: leaderColor }} />{leaderTeam?.name}</div>
+            </div>
+            <div className="glass-row">
+              <div className="glass"><b>{leader.points}</b><span>Points</span></div>
+              <div className="glass"><b>{leader.wins}</b><span>Wins</span></div>
+              {second && <div className="glass"><b>+{+leader.points - +second.points}</b><span>Ahead of {second.Driver.familyName}</span></div>}
+              {!seasonOver && <div className="glass"><b>{racesLeft}</b><span>Races left</span></div>}
+            </div>
+          </>
+        ) : (
+          <div style={{ position: "relative" }}>
+            <div className="eyebrow" style={{ color: "#e10600" }}><i /><span style={{ color: "rgba(255,255,255,0.85)" }}>{SEASON} season</span></div>
+            {loading ? (
+              <>
+                <div className="skel-block" style={{ width: 120, height: 28, marginTop: 40 }} />
+                <div className="skel-block" style={{ width: 300, height: 64, marginTop: 10 }} />
+              </>
+            ) : (
+              <>
+                <div className="last" style={{ marginTop: 40 }}>{failed ? "Standings offline" : "Season starts soon"}</div>
+                <div className="team-line">{failed ? "Live data couldn't be loaded. Try again in a minute." : "Standings appear after the first race."}</div>
+              </>
+            )}
+          </div>
+        )}
       </div>
 
       {/* Next race */}
-      {nextRace && (
-        <div style={{ marginBottom: 28 }}>
-          <div className="home-section-title">NEXT RACE</div>
-          <div className="featured-race-card" style={{ cursor: "pointer" }} onClick={() => onNavigate("circuits")}>
-            <div className="featured-race-flag">{nextRace.flag}</div>
-            <div className="featured-race-info">
-              <div className="featured-race-label">Round {nextRace.round} · {nextRace.circuit}</div>
-              <div className="featured-race-name">{nextRace.name}</div>
-              <div className="featured-race-sub">{new Date(nextRace.date).toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" })}</div>
-              {upcomingRaces.length > 1 && (
-                <div style={{ marginTop: 8, display: "flex", gap: 8, flexWrap: "wrap" }}>
-                  {upcomingRaces.slice(1, 3).map(r => (
-                    <span key={r.round} style={{ fontSize: 10, color: "var(--text4)", background: "var(--bg3)", padding: "2px 8px", borderRadius: 20 }}>
-                      {r.flag} R{r.round} · {new Date(r.date).toLocaleDateString("en-GB", { day: "numeric", month: "short" })}
-                    </span>
-                  ))}
-                </div>
-              )}
+      <div className="tile race-tile span-5 link" onClick={() => onNavigate(nextRace ? "schedule" : "circuits")}>
+        <div className="eyebrow"><i /><span>
+          {live ? "Racing now" : nextRace ? `Next race · Round ${nextRace.round}` : opener ? `${SEASON + 1} season opener` : "Off-season"}
+        </span></div>
+        <div className="race-name">{target ? target.name : `${SEASON + 1} calendar coming soon`}</div>
+        <div className="race-sub">
+          {target
+            ? `${target.circuit}${target.locality ? `, ${target.locality}` : ""} · ${fmtDate(target.date, { day: "numeric", month: "long", year: target === opener ? "numeric" : undefined })}`
+            : firstOfSeason ? `The ${SEASON} season opened at ${firstOfSeason.circuit}` : ""}
+        </div>
+        <div className="stage">{modelId && <CircuitModel circuitId={modelId} />}</div>
+        {target && !live && (
+          <div className="countdown-row">
+            {[["d", "Days"], ["h", "Hours"], ["m", "Mins"], ["s", "Secs"]].map(([k, l]) => (
+              <div className="glass" key={k}><b>{String(left[k]).padStart(2, "0")}</b><span>{l}</span></div>
+            ))}
+          </div>
+        )}
+        {!target && (
+          <div className="countdown-row">
+            <div className="glass"><b>{racesRun || "—"}</b><span>Races in {SEASON}</span></div>
+            <div className="glass"><b>{winnerCount || "—"}</b><span>Different winners</span></div>
+          </div>
+        )}
+      </div>
+
+      {/* Driver standings */}
+      <div className="tile span-4">
+        <div className="tile-head">
+          <span className="tile-title">Drivers</span>
+          <button className="tile-more" onClick={() => onNavigate("standings")}>All standings</button>
+        </div>
+        {loading && Array.from({ length: 5 }, (_, i) => <div key={i} className="skel-block" style={{ height: 18, margin: "14px 0" }} />)}
+        {drivers.slice(0, 5).map(d => {
+          const team = d.Constructors?.[d.Constructors.length - 1];
+          return (
+            <div className="list-row" key={d.Driver.driverId}>
+              <span className="pos">{d.position}</span>
+              <span className="bar" style={{ background: ergastColor(team?.constructorId) }} />
+              <span className="who">{d.Driver.familyName}<span>{team?.name}</span></span>
+              <span className="val">{d.points}</span>
             </div>
+          );
+        })}
+        {!loading && !drivers.length && <div className="tile-title" style={{ color: "var(--text3)" }}>No standings yet.</div>}
+      </div>
+
+      {/* Last race */}
+      <div className="tile span-4 link" onClick={() => onNavigate("results")}>
+        <div className="tile-head">
+          <span className="tile-title">{lastRace ? `Last race · Round ${lastRace.round}` : "Last race"}</span>
+          <button className="tile-more">Results</button>
+        </div>
+        {lastRace ? (
+          <>
+            <div style={{ fontSize: 22, fontWeight: 700, lineHeight: 1.15 }}>{lastRace.raceName}</div>
+            <div className="flat-track" style={{ marginTop: 10 }}>{lastId && <FlatTrack circuitId={lastId} />}</div>
+            <div className="podium">
+              {(lastRace.Results || []).slice(0, 3).map((r, i) => (
+                <div className="pod" key={r.Driver.driverId} style={{ boxShadow: `inset 0 3px 0 ${ergastColor(r.Constructor?.constructorId)}` }}>
+                  <div className="p">P{i + 1}</div>
+                  <div className="who">{r.Driver.code || r.Driver.familyName}<span>{r.Constructor?.name}</span></div>
+                  <div className="t">{r.Time?.time || r.status}</div>
+                </div>
+              ))}
+            </div>
+          </>
+        ) : loading ? (
+          <div className="skel-block" style={{ height: 200 }} />
+        ) : (
+          <div className="tile-title" style={{ color: "var(--text3)" }}>No races run yet this season.</div>
+        )}
+      </div>
+
+      {/* Constructors */}
+      <div className="tile span-4">
+        <div className="tile-head">
+          <span className="tile-title">Constructors</span>
+          <button className="tile-more" onClick={() => onNavigate("standings")}>All teams</button>
+        </div>
+        {loading && Array.from({ length: 5 }, (_, i) => <div key={i} className="skel-block" style={{ height: 26, margin: "14px 0" }} />)}
+        {constructors.slice(0, 5).map(c => {
+          const col = ergastColor(c.Constructor.constructorId);
+          return (
+            <div className="cbar" key={c.Constructor.constructorId}>
+              <div className="top"><span>{c.Constructor.name}</span><b>{c.points}</b></div>
+              <div className="track"><div className="fill" style={{ width: `${(+c.points / ctorMax) * 100}%`, background: col }} /></div>
+            </div>
+          );
+        })}
+      </div>
+
+      {/* Shortcuts */}
+      {SHORTCUTS.map(s => (
+        <div key={s.id} className="tile mini-tile span-3 link" onClick={() => onNavigate(s.id)}>
+          <div className="ic" style={{ background: `color-mix(in srgb, ${s.color} 18%, transparent)`, color: s.color }}>
+            <Icon name={s.icon} size={20} />
+          </div>
+          <div>
+            <div className="t1">{s.t1}</div>
+            <div className="t2">{s.t2}</div>
           </div>
         </div>
-      )}
+      ))}
 
-      {/* Quick access grid */}
-      <div className="home-section-title">EXPLORE</div>
-      <div className="home-quick-grid">
-        {QUICK_LINKS.map(q => (
-          <div key={q.id} className="home-quick-card" onClick={() => onNavigate(q.id)}>
-            <div className="home-quick-icon">{q.icon}</div>
-            <div className="home-quick-label">{q.label}</div>
-            <div className="home-quick-sub">{q.sub}</div>
-          </div>
-        ))}
+      <div className="home-credit">
+        Live data from the <a href="https://github.com/jolpica/jolpica-f1" target="_blank" rel="noreferrer">Jolpica F1 API</a>.
+        Circuit outlines from <a href="https://github.com/bacinger/f1-circuits" target="_blank" rel="noreferrer">bacinger/f1-circuits</a> (MIT).
       </div>
+    </div>
+  );
+}
 
-      {/* Power rankings teaser */}
-      <div style={{ marginBottom: 28 }}>
-        <div className="home-section-title">2026 POWER RANKINGS</div>
-        {POWER_RANKINGS_2026.slice(0, 5).map(r => (
-          <div key={r.team} className="power-rank-row" onClick={() => onNavigate("preview")}>
-            <div className="power-rank-num" style={{ color: r.pos <= 3 ? r.color : "var(--text4)" }}>
-              {r.pos <= 3 ? ["🥇","🥈","🥉"][r.pos - 1] : r.pos}
-            </div>
-            <div style={{ width: 12, height: 12, borderRadius: 3, background: r.color, flexShrink: 0 }} />
-            <div style={{ flex: 1, minWidth: 0 }}>
-              <div style={{ fontSize: 13, fontWeight: 700, color: "var(--text)" }}>{r.team}</div>
-              <div style={{ fontSize: 10, color: "var(--text4)" }}>{r.drivers}</div>
-            </div>
-            <div className="power-rank-bar" style={{ maxWidth: 120 }}>
-              <div className="power-rank-fill" style={{ width: `${r.power}%`, background: r.color, boxShadow: `0 0 6px ${r.color}60` }} />
-            </div>
-            <div style={{ fontSize: 11, fontFamily: "Orbitron", color: r.color, minWidth: 28, textAlign: "right" }}>{r.power}</div>
-          </div>
-        ))}
-        <button onClick={() => onNavigate("preview")} style={{ width: "100%", marginTop: 8, padding: "9px", background: "transparent", border: "1px solid var(--border2)", color: "var(--text3)", fontFamily: "Orbitron", fontSize: 9, letterSpacing: 2, cursor: "pointer", borderRadius: 8, transition: "all 0.2s" }}
-          onMouseEnter={e => { e.currentTarget.style.borderColor="#e10600"; e.currentTarget.style.color="#e10600"; }}
-          onMouseLeave={e => { e.currentTarget.style.borderColor=""; e.currentTarget.style.color=""; }}>
-          VIEW ALL 11 TEAMS →
-        </button>
+// ─── SHARED UI ───────────────────────────────────────────────────────────────
+// Regional-indicator flag emoji render as two letters on Windows ("NL"), so
+// strip them from display strings and keep the country name.
+const stripFlag = (s = "") => s.replace(/[\u{1F1E6}-\u{1F1FF}]{2}\s*/gu, "").trim();
+function splitName(full = "") {
+  const parts = full.trim().split(/\s+/);
+  return parts.length > 1 ? [parts.slice(0, -1).join(" "), parts[parts.length - 1]] : ["", full];
+}
+
+// Full-screen dialog rendered into <body> through a portal, so a transformed or
+// animated ancestor can't trap its `position: fixed` inside the page.
+function Sheet({ onClose, children, label, wide = false }) {
+  const onCloseRef = useRef(onClose);
+  useEffect(() => { onCloseRef.current = onClose; }, [onClose]);
+  useEffect(() => {
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const onKey = (e) => { if (e.key === "Escape") onCloseRef.current(); };
+    window.addEventListener("keydown", onKey);
+    return () => { document.body.style.overflow = prev; window.removeEventListener("keydown", onKey); };
+  }, []);
+  return createPortal(
+    <div className="sheet-backdrop" onClick={onClose}>
+      <div className={`sheet${wide ? " wide" : ""}`} role="dialog" aria-modal="true" aria-label={label} onClick={e => e.stopPropagation()}>
+        <button className="icon-btn sheet-close" onClick={onClose} aria-label="Close"><Icon name="close" /></button>
+        {children}
       </div>
+    </div>,
+    document.body
+  );
+}
 
-      {/* What's new */}
-      <div style={{ marginBottom: 16 }}>
-        <div className="home-section-title">WHAT'S NEW</div>
-        <div className="card" style={{ padding: "14px 18px" }}>
-          {CHANGELOG.map((item) => (
-            <div key={item.text} className="changelog-item">
-              <div className="changelog-dot" style={{ background: item.color, boxShadow: `0 0 6px ${item.color}60` }} />
-              <div style={{ fontSize: 12, color: "var(--text2)", lineHeight: 1.6 }}>{item.text}</div>
-            </div>
+function Segmented({ options, value, onChange }) {
+  return (
+    <div className="seg" role="tablist">
+      {options.map(([v, label]) => (
+        <button key={v} role="tab" aria-selected={value === v} className={value === v ? "on" : ""} onClick={() => onChange(v)}>{label}</button>
+      ))}
+    </div>
+  );
+}
+
+function SearchField({ value, onChange, placeholder }) {
+  return (
+    <label className="search-field">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
+      <input value={value} onChange={e => onChange(e.target.value)} placeholder={placeholder} aria-label={placeholder} />
+    </label>
+  );
+}
+
+// Lazily mounts children once the placeholder scrolls near the viewport, so a
+// page of 3D circuit models doesn't build hundreds of SVG layers up front.
+function InView({ children, height = 180 }) {
+  const ref = useRef(null);
+  const [shown, setShown] = useState(false);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || shown) return;
+    if (!("IntersectionObserver" in window)) { const t = setTimeout(() => setShown(true)); return () => clearTimeout(t); }
+    const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) { setShown(true); io.disconnect(); } }, { rootMargin: "200px" });
+    io.observe(el);
+    return () => io.disconnect();
+  }, [shown]);
+  return <div ref={ref} style={{ minHeight: height }}>{shown ? children : null}</div>;
+}
+
+// ─── DRIVERS ─────────────────────────────────────────────────────────────────
+const DriverCard = memo(function DriverCard({ driver: d, onProfile }) {
+  const [first, last] = splitName(d.name);
+  const dropped = d.team.toLowerCase().includes("dropped");
+  return (
+    <button className="tile team-tile link" style={{ "--team": d.teamColor }} onClick={() => onProfile?.(d)}
+      aria-label={`${d.name} profile`}>
+      <span className="car-no" aria-hidden="true">{d.number}</span>
+      <span className="tt-meta"><i />{dropped ? "No 2026 seat" : d.team}</span>
+      <span className="tt-first">{first}</span>
+      <span className="tt-last">{last}</span>
+      <span className="tt-sub">{stripFlag(d.country)}</span>
+      <span className="glass-row compact">
+        <span className="glass"><b>{d.championships}</b><span>Titles</span></span>
+        <span className="glass"><b>{d.wins}</b><span>Wins</span></span>
+        <span className="glass"><b>{d.poles}</b><span>Poles</span></span>
+      </span>
+      <span className="tt-desc">{d.desc}</span>
+      <span className="tt-cta">View profile <Icon name="arrow" size={16} /></span>
+    </button>
+  );
+});
+
+const DRIVER_TEAM_FILTERS = [
+  ["All", null], ["Red Bull", "#3671C6"], ["Mercedes", "#27F4D2"], ["Ferrari", "#E8002D"], ["McLaren", "#FF8000"],
+  ["Aston", "#229971"], ["Alpine", "#0093CC"], ["Williams", "#64C4FF"], ["Haas", "#B6BABD"],
+  ["Racing Bulls", "#6692FF"], ["Audi", "#BB0A21"], ["Cadillac", "#CC0000"],
+];
+
+function DriversSection({ onProfile }) {
+  const [search, setSearch] = useState("");
+  const [filter, setFilter] = useState("All");
+  const [showDropped, setShowDropped] = useState(false);
+  const active = DRIVERS_2025.filter(d => !d.team.toLowerCase().includes("dropped"));
+  const dropped = DRIVERS_2025.filter(d => d.team.toLowerCase().includes("dropped"));
+  const source = showDropped ? dropped : active;
+  const filtered = source.filter(d => {
+    const q = search.toLowerCase();
+    const matchSearch = d.name.toLowerCase().includes(q) || d.team.toLowerCase().includes(q);
+    const matchFilter = filter === "All" || d.team.toLowerCase().includes(filter.toLowerCase());
+    return matchSearch && matchFilter;
+  });
+  return (
+    <div>
+      <SectionHeader title="2026" accent="Drivers" group="2026 Season"
+        intro="Everyone on the 2026 grid: career numbers, ratings and the story behind each driver. Open a card for the full profile." />
+      <div className="toolbar">
+        <Segmented value={showDropped ? "out" : "in"} onChange={v => setShowDropped(v === "out")}
+          options={[["in", `On the grid (${active.length})`], ["out", `No 2026 seat (${dropped.length})`]]} />
+        <SearchField value={search} onChange={setSearch} placeholder="Search drivers or teams" />
+      </div>
+      {!showDropped && (
+        <div className="chip-row">
+          {DRIVER_TEAM_FILTERS.map(([f, col]) => (
+            <button key={f} className={`chip${filter === f ? " on" : ""}`} onClick={() => setFilter(f)}>
+              {col && <i style={{ background: col }} />}{f}
+            </button>
           ))}
         </div>
+      )}
+      <div className="tile-grid">
+        {filtered.map(d => <DriverCard key={d.id} driver={d} onProfile={onProfile} />)}
       </div>
+      {filtered.length === 0 && <EmptyState title="No drivers found" sub={`Nothing matches "${search || filter}". Try clearing the search or filter.`} />}
+    </div>
+  );
+}
+
+function DriverProfileModal({ driver: d, onClose, onCompare }) {
+  const [first, last] = splitName(d.name);
+  const avg = { skill: 75, racecraft: 75, consistency: 75, media: 75 };
+  const axes = [["Raw speed", "skill"], ["Racecraft", "racecraft"], ["Consistency", "consistency"], ["Media appeal", "media"]];
+  return (
+    <Sheet onClose={onClose} label={`${d.name} profile`}>
+      <div className="sheet-hero" style={{ "--team": d.teamColor }}>
+        <span className="car-no" aria-hidden="true">{d.number}</span>
+        <div className="tt-meta"><i />{d.team}</div>
+        <div className="tt-first">{first}</div>
+        <div className="tt-last">{last}</div>
+        <div className="tt-sub">{stripFlag(d.country)}{d.seasons ? ` · ${d.seasons}` : ""}</div>
+        <div className="glass-row">
+          <div className="glass"><b>{d.championships}</b><span>Titles</span></div>
+          <div className="glass"><b>{d.wins}</b><span>Wins</span></div>
+          <div className="glass"><b>{d.poles}</b><span>Poles</span></div>
+        </div>
+      </div>
+      <div className="sheet-body">
+        <div className="sheet-cols">
+          <div>
+            <h3 className="sheet-h">Ratings</h3>
+            {axes.map(([label, key]) => (
+              <div className="cbar" key={key}>
+                <div className="top"><span>{label}</span><b>{d[key]}</b></div>
+                <div className="track"><div className="fill" style={{ width: `${d[key]}%`, background: d.teamColor }} /></div>
+              </div>
+            ))}
+          </div>
+          <div>
+            <h3 className="sheet-h">Compared with an average driver (75)</h3>
+            <div className="radar-wrap" style={{ maxWidth: 240, margin: "0 auto" }}>
+              <RadarChart d1={d} d2={avg} color1={d.teamColor} color2="rgba(255,255,255,0.25)" />
+            </div>
+          </div>
+        </div>
+        <h3 className="sheet-h">Profile</h3>
+        <p className="sheet-p">{d.desc}</p>
+        {d.mediaNote && (<><h3 className="sheet-h">Media and personality</h3><p className="sheet-p">{d.mediaNote}</p></>)}
+        <button className="btn-primary" onClick={() => { onCompare(d.id); onClose(); }}>
+          Compare with another driver <Icon name="arrow" size={16} />
+        </button>
+      </div>
+    </Sheet>
+  );
+}
+
+// ─── TEAMS ───────────────────────────────────────────────────────────────────
+const TeamCard = memo(function TeamCard({ team: t, onOpen }) {
+  return (
+    <button className="tile team-tile link" style={{ "--team": t.color }} onClick={() => onOpen(t)} aria-label={`${t.name} details`}>
+      <span className="tt-meta"><i />{t.base}</span>
+      <span className="tt-team">{t.name}</span>
+      <span className="kv">
+        <span><em>Engine</em>{t.engine}</span>
+        <span><em>Team principal</em>{t.tp}</span>
+        <span><em>Titles</em>{t.championships}</span>
+      </span>
+      <span className="chip-row tight">
+        {t.drivers.map(dr => <span key={dr} className="chip static"><i style={{ background: t.color }} />{dr}</span>)}
+      </span>
+      <span className="tt-desc">{t.desc}</span>
+      <span className="tt-cta">Team details <Icon name="arrow" size={16} /></span>
+    </button>
+  );
+});
+
+function TeamsSection() {
+  const [year, setYear] = useState("2026");
+  const [search, setSearch] = useState("");
+  const [open, setOpen] = useState(null);
+  const source = year === "2026" ? TEAMS_2026 : TEAMS_2025;
+  const filtered = source.filter(t => {
+    const q = search.toLowerCase();
+    return t.name.toLowerCase().includes(q) || t.engine.toLowerCase().includes(q) ||
+      t.tp.toLowerCase().includes(q) || t.drivers.some(d => d.toLowerCase().includes(q));
+  });
+  return (
+    <div>
+      <SectionHeader title="The" accent="Teams" group="2026 Season"
+        intro="All the constructors: engines, drivers, team principals, and what the 2026 rule reset means for each." />
+      <div className="toolbar">
+        <Segmented value={year} onChange={setYear} options={[["2025", "2025"], ["2026", "2026"]]} />
+        <SearchField value={search} onChange={setSearch} placeholder="Search team, engine, principal or driver" />
+      </div>
+      {year === "2026" && (
+        <div className="note-tile">
+          <b>2026 is a complete reset.</b> New power units get about half their power from electricity. Red Bull switches from Honda to Ford, Alpine drops Renault for Mercedes, and Sauber becomes the Audi works team.
+        </div>
+      )}
+      <div className="tile-grid">
+        {filtered.map(t => <TeamCard key={t.id + year} team={t} onOpen={setOpen} />)}
+      </div>
+      {filtered.length === 0 && <EmptyState title="No teams found" sub="Try a different search." />}
+      {open && (
+        <Sheet onClose={() => setOpen(null)} label={open.name}>
+          <div className="sheet-hero" style={{ "--team": open.color }}>
+            <div className="tt-meta"><i />{open.base} · founded {open.founded}</div>
+            <div className="tt-last" style={{ fontSize: "clamp(32px, 5vw, 48px)", marginTop: 28 }}>{open.name}</div>
+            <div className="glass-row">
+              <div className="glass"><b>{open.championships.split(" ")[0]}</b><span>Constructors' titles</span></div>
+              <div className="glass"><b>{open.drivers.length}</b><span>Race drivers</span></div>
+            </div>
+          </div>
+          <div className="sheet-body">
+            <div className="kv big">
+              <span><em>Engine</em>{open.engine}</span>
+              <span><em>Team principal</em>{open.tp}</span>
+              <span><em>Championships</em>{open.championships}</span>
+            </div>
+            <h3 className="sheet-h">Drivers</h3>
+            <div className="chip-row tight">{open.drivers.map(dr => <span key={dr} className="chip static"><i style={{ background: open.color }} />{dr}</span>)}</div>
+            <h3 className="sheet-h">The story</h3>
+            <p className="sheet-p">{open.desc}</p>
+            {open.engineNote && (<><h3 className="sheet-h">Engine notes</h3><p className="sheet-p">{open.engineNote}</p></>)}
+          </div>
+        </Sheet>
+      )}
+    </div>
+  );
+}
+
+// ─── CIRCUITS ────────────────────────────────────────────────────────────────
+function downloadIcs(c) {
+  const start = new Date(c.date);
+  const end = new Date(start.getTime() + 2 * 3600000);
+  const fmt = d => d.toISOString().replace(/[-:]/g, "").split(".")[0] + "Z";
+  const ics = [
+    "BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//F1Guide//EN",
+    "BEGIN:VEVENT", `DTSTART:${fmt(start)}`, `DTEND:${fmt(end)}`,
+    `SUMMARY:F1 ${c.name}`, `DESCRIPTION:Round ${c.round} · ${c.circuit}`, `LOCATION:${c.circuit}`,
+    "END:VEVENT", "END:VCALENDAR",
+  ].join("\r\n");
+  const url = URL.createObjectURL(new Blob([ics], { type: "text/calendar" }));
+  const a = document.createElement("a"); a.href = url; a.download = `F1_${c.name.replace(/\s/g, "_")}.ics`; a.click();
+  URL.revokeObjectURL(url);
+}
+
+const SESSION_KEYS = [
+  ["FirstPractice", "Practice 1"], ["SecondPractice", "Practice 2"], ["ThirdPractice", "Practice 3"],
+  ["SprintQualifying", "Sprint qualifying"], ["Sprint", "Sprint"], ["Qualifying", "Qualifying"],
+];
+
+function circuitStatus(c, now, nextRound) {
+  if (c.cancelled) return "cancelled";
+  if (nextRound === c) return new Date(c.date).getTime() <= now ? "live" : "next";
+  return new Date(c.date).getTime() + RACE_DURATION_MS < now ? "done" : "upcoming";
+}
+const STATUS_LABEL = { cancelled: "Cancelled", live: "Racing now", next: "Next race", done: "Finished", upcoming: "Upcoming" };
+const STATUS_HUE = { cancelled: 0, live: 36, next: 36, done: 210, upcoming: 28 };
+
+function CircuitsSection() {
+  const [search, setSearch] = useState("");
+  const [selected, setSelected] = useState(null);
+  const [api, setApi] = useState({ winners: {}, sessions: {} });
+  const now = useNow(60000);
+  const nextRace = findNextRace(now);
+
+  useEffect(() => {
+    let alive = true;
+    Promise.allSettled([
+      jolpicaGet(`/${SEASON}/results/1.json?limit=40`),
+      jolpicaGet(`/${SEASON}.json?limit=40`),
+    ]).then(([w, s]) => {
+      if (!alive) return;
+      const winners = {}, sessions = {};
+      (w.value?.MRData?.RaceTable?.Races || []).forEach(r => { winners[r.Circuit.circuitId] = r.Results?.[0]; });
+      (s.value?.MRData?.RaceTable?.Races || []).forEach(r => { sessions[r.Circuit.circuitId] = r; });
+      setApi({ winners, sessions });
+    });
+    return () => { alive = false; };
+  }, []);
+
+  const races = [...RACE_CALENDAR_2026].sort((a, b) => new Date(a.date) - new Date(b.date));
+  const filtered = races.filter(c => {
+    const q = search.toLowerCase();
+    return c.name.toLowerCase().includes(q) || c.circuit.toLowerCase().includes(q) || c.tags.some(t => t.toLowerCase().includes(q));
+  });
+  const fmtDay = (iso, o = { day: "numeric", month: "short" }) => new Date(iso).toLocaleDateString("en-GB", o);
+  const fmtTime = (iso) => new Date(iso).toLocaleString([], { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+
+  const sel = selected;
+  const selId = sel && circuitIdFor(sel);
+  const selStatus = sel && circuitStatus(sel, now, nextRace);
+  const selWinner = selId && api.winners[selId];
+  const selApi = selId && api.sessions[selId];
+  const selSessions = selApi
+    ? [...SESSION_KEYS.filter(([k]) => selApi[k]).map(([k, l]) => [l, `${selApi[k].date}T${(selApi[k].time || "00:00:00Z").replace(/Z?$/, "Z")}`]),
+       ["Race", sel.date]].sort((a, b) => new Date(a[1]) - new Date(b[1]))
+    : [];
+
+  return (
+    <div>
+      <SectionHeader title={`${SEASON}`} accent="Circuit Guide" group="Race & Stats"
+        intro="Every round on the calendar with its track layout, key numbers and what makes it different. Open a circuit for the full weekend schedule." />
+      <div className="toolbar">
+        <SearchField value={search} onChange={setSearch} placeholder="Search circuit, country or tag" />
+      </div>
+      <div className="tile-grid">
+        {filtered.map(c => {
+          const id = circuitIdFor(c);
+          const st = circuitStatus(c, now, nextRace);
+          const win = id && api.winners[id];
+          return (
+            <button key={`${c.round}-${c.circuit}`} className={`tile circuit-tile link st-${st}`} onClick={() => setSelected(c)}>
+              <span className="ct-top">
+                <span>{c.cancelled ? "Not run" : `Round ${c.round}`} · {fmtDay(c.date)}</span>
+                <span className={`status st-${st}`}>{STATUS_LABEL[st]}</span>
+              </span>
+              <span className="ct-name">{c.name.replace(/\bGP\b/, "Grand Prix")}</span>
+              <span className="ct-sub">{c.circuit}</span>
+              <span className="stage small">
+                {id && <InView height={170}><CircuitModel circuitId={id} hue={STATUS_HUE[st]} layers={9} muted={st === "done" || st === "cancelled"} /></InView>}
+              </span>
+              <span className="ct-foot">
+                {st === "done" && win
+                  ? <span><em>Winner</em>{win.Driver.givenName} {win.Driver.familyName}</span>
+                  : <span><em>Length</em>{c.length}</span>}
+                <span><em>Laps</em>{c.cancelled || !c.laps ? "—" : c.laps}</span>
+              </span>
+            </button>
+          );
+        })}
+      </div>
+      {filtered.length === 0 && <EmptyState title="No circuits found" sub="Try a different search." />}
+
+      {sel && (
+        <Sheet onClose={() => setSelected(null)} label={sel.name} wide>
+          <div className={`sheet-hero circuit-hero st-${selStatus}`}>
+            <div className="tt-meta"><i />Round {sel.round} · {STATUS_LABEL[selStatus]}</div>
+            <div className="tt-last" style={{ fontSize: "clamp(30px, 5vw, 46px)", marginTop: 18 }}>{sel.name.replace(/\bGP\b/, "Grand Prix")}</div>
+            <div className="tt-sub">{sel.circuit} · {fmtDay(sel.date, { weekday: "long", day: "numeric", month: "long", year: "numeric" })}</div>
+            <div className="stage big">{selId && <CircuitModel circuitId={selId} hue={STATUS_HUE[selStatus]} muted={selStatus === "cancelled"} />}</div>
+            <div className="glass-row">
+              <div className="glass"><b>{sel.length}</b><span>Lap length</span></div>
+              <div className="glass"><b>{sel.laps || "—"}</b><span>Race laps</span></div>
+              <div className="glass"><b>{sel.drs || "—"}</b><span>Active aero zones</span></div>
+            </div>
+          </div>
+          <div className="sheet-body">
+            {selWinner && selStatus === "done" && (
+              <div className="note-tile" style={{ "--team": ergastColor(selWinner.Constructor?.constructorId) }}>
+                <b>Won by {selWinner.Driver.givenName} {selWinner.Driver.familyName}</b> for {selWinner.Constructor?.name}{selWinner.Time?.time ? ` in ${selWinner.Time.time}` : ""}.
+              </div>
+            )}
+            <p className="sheet-p">{sel.desc}</p>
+            <div className="kv big">
+              <span><em>Lap record</em>{sel.lapRecord}</span>
+              <span><em>Race start</em>{fmtTime(sel.date)}</span>
+            </div>
+            {selSessions.length > 1 && (
+              <>
+                <h3 className="sheet-h">Weekend schedule <small>in your time zone</small></h3>
+                <div className="sched">
+                  {selSessions.map(([l, iso]) => (
+                    <div key={l} className={new Date(iso).getTime() < now ? "past" : ""}><span>{l}</span><b>{fmtTime(iso)}</b></div>
+                  ))}
+                </div>
+              </>
+            )}
+            <div className="chip-row tight" style={{ marginTop: 18 }}>{sel.tags.map(t => <span key={t} className="chip static">{t}</span>)}</div>
+            {!sel.cancelled && selStatus !== "done" && (
+              <button className="btn-primary" onClick={() => downloadIcs(sel)}>Add race to my calendar <Icon name="arrow" size={16} /></button>
+            )}
+          </div>
+        </Sheet>
+      )}
     </div>
   );
 }
@@ -5967,7 +6654,7 @@ function SeasonPreviewSection({ onNavigate }) {
 
       {tab === "power" && (
         <div>
-          <div className="card" style={{ marginBottom: 20, borderLeft: "3px solid #e10600" }}>
+          <div className="card" style={{ marginBottom: 20 }}>
             <p style={{ fontSize: 12, color: "var(--text2)", lineHeight: 1.75 }}>
               <strong style={{ color: "#e10600" }}>Updated after 3 rounds (Japan):</strong> Rankings now reflect actual 2026 race results. Standings: Mercedes 135pts, Ferrari 90, McLaren 56, Red Bull 16. Antonelli leads the Drivers' Championship on 72pts — the youngest leader in F1 history.
             </p>
@@ -5976,23 +6663,23 @@ function SeasonPreviewSection({ onNavigate }) {
             <div key={r.team} className="preview-team-card" style={{ borderLeftColor: r.color, paddingLeft: 22 }}>
               <div style={{ position: "absolute", left: 0, top: 0, bottom: 0, width: 4, background: r.color, borderRadius: "14px 0 0 14px", boxShadow: `0 0 10px ${r.color}60` }} />
               <div style={{ display: "flex", alignItems: "flex-start", gap: 14, flexWrap: "wrap" }}>
-                <div style={{ fontFamily: "Orbitron", fontSize: 28, fontWeight: 900, color: r.color, minWidth: 36, lineHeight: 1 }}>
+                <div style={{ fontFamily: "Outfit", fontSize: 28, fontWeight: 900, color: r.color, minWidth: 36, lineHeight: 1 }}>
                   {r.pos <= 3 ? ["🥇","🥈","🥉"][r.pos - 1] : `P${r.pos}`}
                 </div>
                 <div style={{ flex: 1, minWidth: 200 }}>
                   <div style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap", marginBottom: 4 }}>
-                    <span style={{ fontFamily: "Orbitron", fontSize: 14, fontWeight: 900, color: "var(--text)" }}>{r.team}</span>
+                    <span style={{ fontFamily: "Outfit", fontSize: 14, fontWeight: 900, color: "var(--text)" }}>{r.team}</span>
                     <span className="prediction-badge" style={{ background: r.color + "18", color: r.color, border: `1px solid ${r.color}30` }}>{r.tag}</span>
                   </div>
-                  <div style={{ fontSize: 11, color: "var(--text3)", marginBottom: 8 }}>
+                  <div style={{ fontSize: 13, color: "var(--text3)", marginBottom: 8 }}>
                     {r.drivers}
                   </div>
                   <p style={{ fontSize: 12, color: "var(--text2)", lineHeight: 1.75 }}>{r.verdict}</p>
                   <div style={{ display: "flex", alignItems: "center", gap: 10, marginTop: 10 }}>
-                    <div style={{ flex: 1, height: 6, background: "var(--bg3)", borderRadius: 3, overflow: "hidden" }}>
-                      <div style={{ height: "100%", width: `${r.power}%`, background: `linear-gradient(to right, ${r.color}80, ${r.color})`, borderRadius: 3, transition: "width 0.8s", boxShadow: `0 0 8px ${r.color}60` }} />
+                    <div style={{ flex: 1, height: 6, background: "var(--bg3)", borderRadius: 8, overflow: "hidden" }}>
+                      <div style={{ height: "100%", width: `${r.power}%`, background: `linear-gradient(to right, ${r.color}80, ${r.color})`, borderRadius: 8, transition: "width 0.8s", boxShadow: `0 0 8px ${r.color}60` }} />
                     </div>
-                    <span style={{ fontFamily: "Orbitron", fontSize: 12, color: r.color, fontWeight: 700 }}>{r.power}/100</span>
+                    <span style={{ fontFamily: "Outfit", fontSize: 12, color: r.color, fontWeight: 700 }}>{r.power}/100</span>
                   </div>
                 </div>
               </div>
@@ -6003,7 +6690,7 @@ function SeasonPreviewSection({ onNavigate }) {
 
       {tab === "races" && (
         <div>
-          <div className="card" style={{ marginBottom: 20, borderLeft: "3px solid #e10600" }}>
+          <div className="card" style={{ marginBottom: 20 }}>
             <p style={{ fontSize: 12, color: "var(--text2)", lineHeight: 1.75 }}>
               <strong style={{ color: "#e10600" }}>Disclaimer:</strong> These are analyst-style picks, not predictions. F1 is inherently unpredictable — the fun is seeing how wrong (or right) these calls turn out to be. Updated after each race.
             </p>
@@ -6013,26 +6700,26 @@ function SeasonPreviewSection({ onNavigate }) {
               <div style={{ display: "flex", alignItems: "center", gap: 12, marginBottom: 10 }}>
                 <span style={{ fontSize: 28 }}>{r.flag}</span>
                 <div style={{ flex: 1 }}>
-                  <div style={{ fontFamily: "Orbitron", fontSize: 12, fontWeight: 900, color: "var(--text)" }}>{r.name}</div>
-                  <div style={{ fontSize: 10, color: "var(--text3)" }}>R{r.round} · {r.circuit} · {r.date}</div>
+                  <div style={{ fontFamily: "Outfit", fontSize: 12, fontWeight: 900, color: "var(--text)" }}>{r.name}</div>
+                  <div style={{ fontSize: 12, color: "var(--text3)" }}>R{r.round} · {r.circuit} · {r.date}</div>
                 </div>
                 <div style={{ display: "flex", flexDirection: "column", alignItems: "flex-end", gap: 4 }}>
-                  {r.result && <span style={{ fontSize: 9, color: "#27F4D2", fontFamily: "Orbitron", letterSpacing: 1, background: "rgba(39,244,210,0.1)", border: "1px solid rgba(39,244,210,0.3)", borderRadius: 4, padding: "2px 6px" }}>RACE RESULT</span>}
-                  <div style={{ fontSize: 10, color: "var(--text4)" }}>{r.rating}</div>
+                  {r.result && <span style={{ fontSize: 12, color: "#27F4D2", fontFamily: "Outfit", background: "rgba(39,244,210,0.1)", border: "1px solid rgba(39,244,210,0.3)", borderRadius: 8, padding: "2px 6px" }}>Race result</span>}
+                  <div style={{ fontSize: 12, color: "var(--text4)" }}>{r.rating}</div>
                 </div>
               </div>
               <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 8 }}>
-                <span style={{ fontSize: 9, color: "var(--text4)", fontFamily: "Orbitron", letterSpacing: 1 }}>{r.result ? "WINNER:" : "OUR PICK:"}</span>
-                <span style={{ fontFamily: "Orbitron", fontSize: 11, fontWeight: 900, color: r.pickColor, textShadow: `0 0 10px ${r.pickColor}60` }}>{r.pick}</span>
+                <span style={{ fontSize: 12, color: "var(--text4)", fontFamily: "Outfit" }}>{r.result ? "WINNER:" : "Our pick:"}</span>
+                <span style={{ fontFamily: "Outfit", fontSize: 13, fontWeight: 900, color: r.pickColor, textShadow: `0 0 10px ${r.pickColor}60` }}>{r.pick}</span>
               </div>
               <p style={{ fontSize: 12, color: "var(--text3)", lineHeight: 1.75, marginBottom: 8 }}>{r.prediction}</p>
-              <div style={{ fontSize: 10, color: r.result ? "#27F4D2" : "#00dc78", background: r.result ? "rgba(39,244,210,0.08)" : "rgba(0,220,120,0.08)", border: `1px solid ${r.result ? "rgba(39,244,210,0.2)" : "rgba(0,220,120,0.2)"}`, borderRadius: 6, padding: "4px 10px", display: "inline-block" }}>
+              <div style={{ fontSize: 12, color: r.result ? "#27F4D2" : "#00dc78", background: r.result ? "rgba(39,244,210,0.08)" : "rgba(0,220,120,0.08)", border: `1px solid ${r.result ? "rgba(39,244,210,0.2)" : "rgba(0,220,120,0.2)"}`, borderRadius: 6, padding: "4px 10px", display: "inline-block" }}>
                 {r.result ? "🏁" : "👀"} {r.watchFor}
               </div>
             </div>
           ))}
           <div className="card" style={{ marginTop: 16, textAlign: "center", padding: 20 }}>
-            <div style={{ fontFamily: "Orbitron", fontSize: 10, color: "var(--text3)", letterSpacing: 2 }}>MORE RACE PREVIEWS</div>
+            <div style={{ fontFamily: "Outfit", fontSize: 12, color: "var(--text3)" }}>More race previews</div>
             <p style={{ fontSize: 12, color: "var(--text4)", marginTop: 6 }}>Full-season previews will update as the 2026 calendar progresses.</p>
           </div>
         </div>
@@ -6050,17 +6737,17 @@ function SeasonPreviewSection({ onNavigate }) {
               <div key={r.name} className="rookie-card" style={{ borderTop: `2px solid ${r.color}` }}>
                 <div style={{ display: "flex", align: "center", justifyContent: "space-between", marginBottom: 8 }}>
                   <span style={{ fontSize: 18 }}>{r.flag}</span>
-                  <span style={{ fontFamily: "Orbitron", fontSize: 20, fontWeight: 900, color: r.color + "40" }}>#{r.number}</span>
+                  <span style={{ fontFamily: "Outfit", fontSize: 20, fontWeight: 900, color: r.color + "40" }}>#{r.number}</span>
                 </div>
-                <div style={{ fontFamily: "Orbitron", fontSize: 13, fontWeight: 900, color: "var(--text)", marginBottom: 2 }}>{r.name}</div>
-                <div style={{ fontSize: 10, color: r.color, marginBottom: 8, fontFamily: "Orbitron", letterSpacing: 1 }}>{r.team} · Age {r.age}</div>
-                <p style={{ fontSize: 11, color: "var(--text3)", lineHeight: 1.7, marginBottom: 10 }}>{r.background}</p>
+                <div style={{ fontFamily: "Outfit", fontSize: 13, fontWeight: 900, color: "var(--text)", marginBottom: 2 }}>{r.name}</div>
+                <div style={{ fontSize: 12, color: r.color, marginBottom: 8, fontFamily: "Outfit" }}>{r.team} · Age {r.age}</div>
+                <p style={{ fontSize: 13, color: "var(--text3)", lineHeight: 1.7, marginBottom: 10 }}>{r.background}</p>
                 <div style={{ borderTop: "1px solid var(--border)", paddingTop: 8 }}>
-                  <div style={{ fontSize: 9, color: "var(--text4)", fontFamily: "Orbitron", letterSpacing: 1, marginBottom: 4 }}>CEILING</div>
-                  <div style={{ height: 6, background: "var(--bg3)", borderRadius: 3, overflow: "hidden", marginBottom: 6 }}>
-                    <div style={{ height: "100%", width: `${r.potential}%`, background: r.color, boxShadow: `0 0 6px ${r.color}60`, borderRadius: 3 }} />
+                  <div style={{ fontSize: 12, color: "var(--text4)", fontFamily: "Outfit", marginBottom: 4 }}>Ceiling</div>
+                  <div style={{ height: 6, background: "var(--bg3)", borderRadius: 8, overflow: "hidden", marginBottom: 6 }}>
+                    <div style={{ height: "100%", width: `${r.potential}%`, background: r.color, boxShadow: `0 0 6px ${r.color}60`, borderRadius: 8 }} />
                   </div>
-                  <div style={{ fontSize: 10, color: "#00dc78", lineHeight: 1.5 }}>👀 {r.watchFor}</div>
+                  <div style={{ fontSize: 12, color: "#00dc78", lineHeight: 1.5 }}>👀 {r.watchFor}</div>
                 </div>
               </div>
             ))}
@@ -6074,6 +6761,7 @@ function SeasonPreviewSection({ onNavigate }) {
 const NAV_GROUPS = [
   {
     label: "Learn the Basics",
+    short: "Learn",
     sections: [
       { id: "how",          icon: "🏁", label: "How It Works",     desc: "Race weekends, qualifying, tyres & strategy" },
       { id: "points",       icon: "📊", label: "Points System",    desc: "How points are scored and championships decided" },
@@ -6088,6 +6776,7 @@ const NAV_GROUPS = [
   },
   {
     label: "2026 Season",
+    short: "Season",
     sections: [
       { id: "preview",      icon: "🔭", label: "Season Preview",   desc: "Power rankings, race picks & rookie spotlights" },
       { id: "drivers",      icon: "🏎️", label: "Drivers",          desc: "All 22 drivers with ratings, stats & profiles" },
@@ -6100,6 +6789,7 @@ const NAV_GROUPS = [
   },
   {
     label: "Race & Stats",
+    short: "Stats",
     sections: [
       { id: "circuits",     icon: "🗺️", label: "Circuit Guide",    desc: "All 22 circuits with maps, session times & calendar" },
       { id: "results",      icon: "🏆", label: "Live Results",      desc: "Race results, driver & constructor standings" },
@@ -6119,11 +6809,11 @@ const SECTIONS = NAV_GROUPS.flatMap(g => g.sections);
 
 // ─── MOBILE BOTTOM NAV ───────────────────────────────────────────────────────
 const MOBILE_QUICK_TABS = [
-  { id: "home",      icon: "🏠", label: "Home" },
-  { id: "drivers",   icon: "🏎️", label: "Drivers" },
-  { id: "circuits",  icon: "🗺️", label: "Circuits" },
-  { id: "preview",   icon: "🔭", label: "Preview" },
-  { id: "__more__",  icon: "☰",  label: "More" },
+  { id: "home",      icon: "home",   label: "Home" },
+  { id: "standings", icon: "trophy", label: "Standings" },
+  { id: "circuits",  icon: "track",  label: "Circuits" },
+  { id: "drivers",   icon: "helmet", label: "Drivers" },
+  { id: "__more__",  icon: "menu",   label: "More" },
 ];
 
 function MobileNav({ active, onSelect }) {
@@ -6159,7 +6849,7 @@ function MobileNav({ active, onSelect }) {
             return (
               <button key={tab.id} className={`mobile-nav-btn${isActive ? " active" : ""}`}
                 onClick={() => isMore ? setShowSheet(s => !s) : go(tab.id)}>
-                <span className="mobile-nav-icon">{tab.icon}</span>
+                <span className="mobile-nav-icon"><Icon name={tab.icon} size={20} /></span>
                 <span className="mobile-nav-label" style={{ color: isMore && showSheet ? "#e10600" : undefined }}>{tab.label}</span>
               </button>
             );
@@ -6170,23 +6860,23 @@ function MobileNav({ active, onSelect }) {
       {showSheet && (
         <div className="mobile-nav-more-sheet" onClick={() => setShowSheet(false)}>
           <div className="mobile-nav-sheet-inner" onClick={e => e.stopPropagation()}>
-            <div style={{ width: 36, height: 4, background: "var(--border2)", borderRadius: 2, margin: "0 auto 16px" }} />
-            <div style={{ fontFamily: "Orbitron", fontSize: 11, color: "#e10600", letterSpacing: 2, marginBottom: 12 }}>ALL SECTIONS</div>
+            <div style={{ width: 36, height: 4, background: "var(--border2)", borderRadius: 8, margin: "0 auto 16px" }} />
+            <div style={{ fontFamily: "Outfit", fontSize: 13, color: "#e10600", marginBottom: 12 }}>All sections</div>
             <div style={{ display: "flex", alignItems: "center", gap: 8, background: "var(--bg3)", borderRadius: 8, padding: "8px 12px", marginBottom: 14, border: "1px solid var(--border)" }}>
               <span style={{ fontSize: 13, opacity: 0.5 }}>🔍</span>
               <input value={sheetSearch} onChange={e => setSheetSearch(e.target.value)}
                 placeholder="Search sections…"
-                style={{ background: "none", border: "none", outline: "none", fontSize: 13, color: "var(--text)", flex: 1, fontFamily: "'Exo 2', sans-serif" }} />
+                style={{ background: "none", border: "none", outline: "none", fontSize: 13, color: "var(--text)", flex: 1, fontFamily: "'Outfit', sans-serif" }} />
             </div>
             {Object.entries(grouped).map(([group, sections]) => (
               <div key={group} style={{ marginBottom: 12 }}>
-                <div style={{ fontSize: 9, color: "var(--text4)", fontFamily: "Orbitron", letterSpacing: 2, marginBottom: 6, paddingLeft: 14 }}>{group.toUpperCase()}</div>
+                <div style={{ fontSize: 12, color: "var(--text4)", fontFamily: "Outfit", marginBottom: 6, paddingLeft: 14 }}>{group.toUpperCase()}</div>
                 {sections.map(s => (
                   <button key={s.id} className={`mobile-sheet-item${active === s.id ? " active" : ""}`} onClick={() => go(s.id)}>
                     <span style={{ fontSize: 20 }}>{s.icon}</span>
                     <div style={{ flex: 1 }}>
                       <div style={{ fontSize: 13, fontWeight: 700, color: active === s.id ? "#e10600" : "var(--text)" }}>{s.label}</div>
-                      {s.desc && <div style={{ fontSize: 10, color: "var(--text4)", marginTop: 1, lineHeight: 1.4 }}>{s.desc}</div>}
+                      {s.desc && <div style={{ fontSize: 12, color: "var(--text4)", marginTop: 1, lineHeight: 1.4 }}>{s.desc}</div>}
                     </div>
                     {active === s.id && <span style={{ color: "#e10600", fontSize: 14 }}>●</span>}
                   </button>
@@ -6264,7 +6954,7 @@ function RaceWindowChip() {
   return (
     <div style={{ display: "inline-flex", alignItems: "center", gap: 6, padding: "4px 12px", background: "rgba(225,6,0,0.10)", border: "1px solid rgba(225,6,0,0.35)", borderRadius: 20 }}>
       <div style={{ width: 6, height: 6, borderRadius: "50%", background: "#e10600", boxShadow: "0 0 6px #e10600", animation: "pulse 1.5s infinite" }} />
-      <span style={{ fontSize: 10, color: "#e10600", fontFamily: "Orbitron", letterSpacing: 1 }}>RACE WINDOW · 30s POLLING</span>
+      <span style={{ fontSize: 12, color: "#e10600", fontFamily: "Outfit" }}>RACE WINDOW · 30s POLLING</span>
     </div>
   );
 }
@@ -6295,7 +6985,7 @@ const F1_FLAGS = [
   { color: "#fff", name: "White Flag", symbol: "⬜", when: "A slow-moving vehicle (e.g. safety car or recovery vehicle) is on track ahead", meaning: "Caution — slow vehicle ahead, be prepared", tip: "Rare in modern F1. You're more likely to see the SC board or VSC board for slow conditions today." },
   { color: "#111", name: "Chequered Flag", symbol: "🏁", when: "Leader crosses the finish line at the end of the race or session", meaning: "Session over — race won!", tip: "Every driver sees the chequered flag at their finish, even if they're a lap down. The race isn't over for them until they take the flag." },
   { color: "#111", name: "Black Flag", symbol: "⬛", when: "Shown with a driver's car number", meaning: "That driver is disqualified and must return to the pits immediately", tip: "The nuclear option. Extremely rare in races — usually applied for serious rule violations. More common in junior series." },
-  { color: "#888", name: "Black & White Flag", symbol: "🏳️", when: "Shown with a driver's car number — first warning", meaning: "Warning for unsportsmanlike conduct (e.g. blocking, cutting a corner repeatedly)", tip: "Think of it as a yellow card. A second infringement usually results in a time penalty. Two black & whites in a session = possible black flag." },
+  { color: "var(--text3)", name: "Black & White Flag", symbol: "🏳️", when: "Shown with a driver's car number — first warning", meaning: "Warning for unsportsmanlike conduct (e.g. blocking, cutting a corner repeatedly)", tip: "Think of it as a yellow card. A second infringement usually results in a time penalty. Two black & whites in a session = possible black flag." },
   { color: "#f90", name: "Black & Orange Flag", symbol: "🟠", when: "Shown with a car number — mechanical damage observed", meaning: "That car has a mechanical issue dangerous to others — return to the pits to fix it", tip: "Also called the 'meatball flag'. Drivers sometimes argue the damage isn't dangerous enough to warrant it — teams can appeal to race control." },
   { color: "#FFD700", name: "SC Board", symbol: "🛡️", when: "Safety Car is deployed on track", meaning: "Follow the safety car in queue — no overtaking, stay within 10 car lengths of the car ahead", tip: "The safety car bunches up the field. Teams use this window to make 'free' pit stops — positions can change dramatically without passing on track." },
   { color: "#3399ff", name: "VSC Board", symbol: "🔷", when: "Virtual Safety Car — electronic speed limits enforced through delta time", meaning: "Maintain a specific delta time shown on steering wheel — no sudden braking or acceleration", tip: "Introduced in 2015 to avoid deploying the full SC for minor incidents. Teams still use it for pit stops, but the time advantage is smaller than a real SC." },
@@ -6318,20 +7008,20 @@ function FlagGuideSection() {
             style={{ cursor: "pointer", borderLeft: `4px solid ${flag.color}`, transition: "all 0.2s",
               background: selected?.name === flag.name ? `${flag.color}10` : undefined }}>
             <div style={{ display: "flex", alignItems: "center", gap: 12, marginBottom: 8 }}>
-              <div style={{ width: 40, height: 28, background: flag.color, borderRadius: 4, border: "1px solid rgba(255,255,255,0.1)", flexShrink: 0, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 14 }}>
+              <div style={{ width: 40, height: 28, background: flag.color, borderRadius: 8, border: "1px solid rgba(255,255,255,0.1)", flexShrink: 0, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 14 }}>
                 {flag.color === "#111" ? (flag.name.includes("Chequered") ? "🏁" : "⬛") : ""}
               </div>
               <div>
-                <div style={{ fontFamily: "Orbitron", fontSize: 11, fontWeight: 700, color: "var(--text)" }}>{flag.name}</div>
-                <div style={{ fontSize: 10, color: flag.color, marginTop: 2 }}>{flag.symbol}</div>
+                <div style={{ fontFamily: "Outfit", fontSize: 13, fontWeight: 700, color: "var(--text)" }}>{flag.name}</div>
+                <div style={{ fontSize: 12, color: flag.color, marginTop: 2 }}>{flag.symbol}</div>
               </div>
             </div>
-            <div style={{ fontSize: 11, color: "var(--text3)", lineHeight: 1.6, marginBottom: 6 }}>
+            <div style={{ fontSize: 13, color: "var(--text3)", lineHeight: 1.6, marginBottom: 6 }}>
               <strong style={{ color: "var(--text2)" }}>When:</strong> {flag.when}
             </div>
-            <div style={{ fontSize: 11, color: "var(--text2)", lineHeight: 1.6, fontWeight: 600 }}>{flag.meaning}</div>
+            <div style={{ fontSize: 13, color: "var(--text2)", lineHeight: 1.6, fontWeight: 600 }}>{flag.meaning}</div>
             {selected?.name === flag.name && (
-              <div style={{ marginTop: 10, padding: "10px 12px", background: "var(--bg3)", borderRadius: 6, fontSize: 11, color: "#00dc78", lineHeight: 1.7 }}>
+              <div style={{ marginTop: 10, padding: "10px 12px", background: "var(--bg3)", borderRadius: 6, fontSize: 13, color: "#00dc78", lineHeight: 1.7 }}>
                 💡 {flag.tip}
               </div>
             )}
@@ -6407,7 +7097,7 @@ function FirstRaceSection() {
       <SectionHeader title="Watch Your" accent="First Race" group="Learn the Basics" icon="🎬"
         intro="A step-by-step guide to watching a Formula 1 race for the very first time — what to look for, when to pay attention, and what all those radio calls mean." />
 
-      <div className="card" style={{ marginBottom: 20, borderLeft: "3px solid #e10600" }}>
+      <div className="card" style={{ marginBottom: 20 }}>
         <p style={{ fontSize: 12, color: "var(--text2)", lineHeight: 1.75 }}>
           <strong style={{ color: "#e10600" }}>New to F1?</strong> A race is typically 60–70 laps over 90 minutes. Loads happen simultaneously — use this guide phase by phase as the race unfolds. Click each phase to expand it.
         </p>
@@ -6422,8 +7112,8 @@ function FirstRaceSection() {
                 style={{ width: "100%", padding: "14px 18px", background: "none", border: "none", cursor: "pointer", display: "flex", alignItems: "center", gap: 12, textAlign: "left" }}>
                 <span style={{ fontSize: 22, flexShrink: 0 }}>{phase.icon}</span>
                 <div style={{ flex: 1 }}>
-                  <div style={{ fontFamily: "Orbitron", fontSize: 11, fontWeight: 700, color: isOpen ? "#e10600" : "var(--text)" }}>{phase.phase}</div>
-                  <div style={{ fontSize: 10, color: "var(--text4)", marginTop: 2 }}>{phase.time}</div>
+                  <div style={{ fontFamily: "Outfit", fontSize: 13, fontWeight: 700, color: isOpen ? "#e10600" : "var(--text)" }}>{phase.phase}</div>
+                  <div style={{ fontSize: 12, color: "var(--text4)", marginTop: 2 }}>{phase.time}</div>
                 </div>
                 <span style={{ fontSize: 14, color: "var(--text4)", transform: isOpen ? "rotate(180deg)" : "none", transition: "transform 0.2s" }}>▼</span>
               </button>
@@ -6438,8 +7128,8 @@ function FirstRaceSection() {
                     ))}
                   </div>
                   <div style={{ padding: "10px 14px", background: "rgba(39,244,210,0.06)", border: "1px solid rgba(39,244,210,0.2)", borderRadius: 6 }}>
-                    <div style={{ fontSize: 9, color: "#27F4D2", fontFamily: "Orbitron", letterSpacing: 2, marginBottom: 4 }}>📻 TEAM RADIO</div>
-                    <div style={{ fontSize: 11, color: "var(--text2)", lineHeight: 1.6, fontStyle: "italic" }}>{phase.radio}</div>
+                    <div style={{ fontSize: 12, color: "#27F4D2", fontFamily: "Outfit", marginBottom: 4 }}>📻 Team radio</div>
+                    <div style={{ fontSize: 13, color: "var(--text2)", lineHeight: 1.6, fontStyle: "italic" }}>{phase.radio}</div>
                   </div>
                 </div>
               )}
@@ -6457,7 +7147,7 @@ function ReliabilitySection() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [lastUpdated, setLastUpdated] = useState(null);
-  const YEAR = new Date().getFullYear();
+  const YEAR = SEASON;
 
   async function loadData() {
     setLoading(true); setError(null);
@@ -6512,10 +7202,10 @@ function ReliabilitySection() {
       <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 16, flexWrap: "wrap" }}>
         <div style={{ display: "inline-flex", alignItems: "center", gap: 6, padding: "4px 12px", background: "rgba(0,220,120,0.08)", border: "1px solid rgba(0,220,120,0.25)", borderRadius: 20 }}>
           <div style={{ width: 6, height: 6, borderRadius: "50%", background: loading ? "#666" : "#00dc78", boxShadow: loading ? "none" : "0 0 6px #00dc78" }} />
-          <span style={{ fontSize: 10, color: "#00dc78", fontFamily: "Orbitron", letterSpacing: 1 }}>LIVE · {raceCount} races analysed</span>
+          <span style={{ fontSize: 12, color: "#00dc78", fontFamily: "Outfit" }}>LIVE · {raceCount} races analysed</span>
         </div>
-        {lastUpdated && <span style={{ fontSize: 10, color: "var(--text4)" }}>Updated {lastUpdated.toLocaleTimeString()}</span>}
-        <button onClick={loadData} disabled={loading} style={{ marginLeft: "auto", padding: "6px 14px", background: "transparent", border: "1px solid var(--border2)", color: "var(--text3)", fontFamily: "Orbitron", fontSize: 9, letterSpacing: 2, cursor: loading ? "wait" : "pointer", borderRadius: 20 }}>
+        {lastUpdated && <span style={{ fontSize: 12, color: "var(--text4)" }}>Updated {lastUpdated.toLocaleTimeString()}</span>}
+        <button onClick={loadData} disabled={loading} style={{ marginLeft: "auto", padding: "6px 14px", background: "transparent", border: "1px solid var(--border2)", color: "var(--text3)", fontFamily: "Outfit", fontSize: 12, cursor: loading ? "wait" : "pointer", borderRadius: 20 }}>
           <span className={loading ? "spin" : ""}>↻</span> Refresh
         </button>
       </div>
@@ -6525,9 +7215,9 @@ function ReliabilitySection() {
           {[1, 2].map(i => <div key={i} className="skeleton-card"><div className="skeleton skel skel-title" />{[1,2,3,4,5].map(j => <div key={j} className="skeleton skel skel-line w-80" style={{ marginBottom: 8 }} />)}</div>)}
         </div>
       )}
-      {error && !loading && <div className="card" style={{ borderLeft: "3px solid #e10600", textAlign: "center", padding: 24 }}><div style={{ fontSize: 10, color: "#e10600", fontFamily: "Orbitron", letterSpacing: 2 }}>DATA UNAVAILABLE</div><p style={{ fontSize: 12, color: "var(--text3)", marginTop: 8 }}>{error}</p></div>}
+      {error && !loading && <div className="card" style={{ textAlign: "center", padding: 24 }}><div style={{ fontSize: 12, color: "#e10600", fontFamily: "Outfit" }}>Data unavailable</div><p style={{ fontSize: 12, color: "var(--text3)", marginTop: 8 }}>{error}</p></div>}
 
-      {!loading && !error && raceCount === 0 && <EmptyState icon="🔧" title="NO DATA YET" sub="Reliability data will appear once race results are available." />}
+      {!loading && !error && raceCount === 0 && <EmptyState icon="🔧" title="No data yet" sub="Reliability data will appear once race results are available." />}
 
       {!loading && !error && raceCount > 0 && (
         <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(min(100%, 420px), 1fr))", gap: 20 }}>
@@ -6542,13 +7232,13 @@ function ReliabilitySection() {
                 return (
                   <div key={d.name} className="card" style={{ padding: "12px 16px", marginBottom: 8, borderLeft: `3px solid ${col}` }}>
                     <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-                      <span style={{ fontFamily: "Orbitron", fontWeight: 900, fontSize: 22, color: "#e10600", minWidth: 32 }}>{d.count}</span>
+                      <span style={{ fontFamily: "Outfit", fontWeight: 900, fontSize: 22, color: "#e10600", minWidth: 32 }}>{d.count}</span>
                       <div style={{ flex: 1 }}>
                         <div style={{ fontWeight: 700, fontSize: 13, color: "var(--text)" }}>{d.name}</div>
-                        <div style={{ fontSize: 10, color: "var(--text3)", marginTop: 2 }}>{d.team}</div>
+                        <div style={{ fontSize: 12, color: "var(--text3)", marginTop: 2 }}>{d.team}</div>
                       </div>
                     </div>
-                    <div style={{ fontSize: 10, color: "var(--text4)", marginTop: 6, fontFamily: "Orbitron", letterSpacing: 1 }}>{reasonStr(d.reasons)}</div>
+                    <div style={{ fontSize: 12, color: "var(--text4)", marginTop: 6, fontFamily: "Outfit" }}>{reasonStr(d.reasons)}</div>
                   </div>
                 );
               })
@@ -6566,10 +7256,10 @@ function ReliabilitySection() {
                 return (
                   <div key={t.name} className="card" style={{ padding: "12px 16px", marginBottom: 8, borderLeft: `3px solid ${col}` }}>
                     <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-                      <span style={{ fontFamily: "Orbitron", fontWeight: 900, fontSize: 22, color: "#e10600", minWidth: 32 }}>{t.count}</span>
+                      <span style={{ fontFamily: "Outfit", fontWeight: 900, fontSize: 22, color: "#e10600", minWidth: 32 }}>{t.count}</span>
                       <div style={{ flex: 1 }}>
                         <div style={{ fontWeight: 700, fontSize: 13, color: "var(--text)" }}>{t.name}</div>
-                        <div style={{ fontSize: 10, color: "var(--text4)", marginTop: 6, fontFamily: "Orbitron", letterSpacing: 1 }}>{reasonStr(t.reasons)}</div>
+                        <div style={{ fontSize: 12, color: "var(--text4)", marginTop: 6, fontFamily: "Outfit" }}>{reasonStr(t.reasons)}</div>
                       </div>
                     </div>
                   </div>
@@ -6671,7 +7361,7 @@ function RaceScheduleSection() {
     return `${m}m ${s}s`;
   }
 
-  if (!nextRace) return <EmptyState icon="📅" title="SEASON COMPLETE" sub="All 2026 races finished." />;
+  if (!nextRace) return <EmptyState icon="📅" title="Season complete" sub="All 2026 races finished." />;
 
   return (
     <div>
@@ -6683,13 +7373,13 @@ function RaceScheduleSection() {
         <div style={{ display: "flex", alignItems: "center", gap: 14 }}>
           <span style={{ fontSize: 40 }}>{nextRace.flag}</span>
           <div>
-            <div style={{ fontFamily: "Orbitron", fontSize: "clamp(14px,3vw,20px)", fontWeight: 900, color: "var(--text)" }}>{nextRace.name}</div>
+            <div style={{ fontFamily: "Outfit", fontSize: "clamp(14px,3vw,20px)", fontWeight: 900, color: "var(--text)" }}>{nextRace.name}</div>
             <div style={{ fontSize: 12, color: "var(--text3)", marginTop: 2 }}>{nextRace.circuit} · Round {nextRace.round}</div>
           </div>
           {nextSession && (
             <div style={{ marginLeft: "auto", textAlign: "right" }}>
-              <div style={{ fontSize: 9, color: "#e10600", fontFamily: "Orbitron", letterSpacing: 2 }}>NEXT SESSION IN</div>
-              <div style={{ fontFamily: "Orbitron", fontSize: "clamp(14px,3vw,20px)", fontWeight: 900, color: "#e10600" }}>{countdown(nextSession.date)}</div>
+              <div style={{ fontSize: 12, color: "#e10600", fontFamily: "Outfit" }}>Next session in</div>
+              <div style={{ fontFamily: "Outfit", fontSize: "clamp(14px,3vw,20px)", fontWeight: 900, color: "#e10600" }}>{countdown(nextSession.date)}</div>
             </div>
           )}
         </div>
@@ -6712,18 +7402,18 @@ function RaceScheduleSection() {
                 <span style={{ fontSize: 22, flexShrink: 0 }}>{SESSION_ICONS[key]}</span>
                 <div style={{ flex: 1 }}>
                   <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
-                    <span style={{ fontFamily: "Orbitron", fontSize: 12, fontWeight: 700, color: isCurrent ? "#00dc78" : isNext ? "#e10600" : "var(--text)" }}>
+                    <span style={{ fontFamily: "Outfit", fontSize: 12, fontWeight: 700, color: isCurrent ? "#00dc78" : isNext ? "#e10600" : "var(--text)" }}>
                       {SESSION_LABELS[key]}
                     </span>
-                    {isCurrent && <span style={{ fontSize: 9, background: "#00dc7820", color: "#00dc78", border: "1px solid #00dc7840", borderRadius: 10, padding: "1px 7px", fontFamily: "Orbitron", letterSpacing: 1 }}>LIVE</span>}
-                    {isPast && !isCurrent && <span style={{ fontSize: 9, color: "var(--text4)", fontFamily: "Orbitron" }}>DONE</span>}
+                    {isCurrent && <span style={{ fontSize: 12, background: "#00dc7820", color: "#00dc78", border: "1px solid #00dc7840", borderRadius: 10, padding: "1px 7px", fontFamily: "Outfit" }}>Live</span>}
+                    {isPast && !isCurrent && <span style={{ fontSize: 12, color: "var(--text4)", fontFamily: "Outfit" }}>Done</span>}
                   </div>
-                  <div style={{ fontSize: 11, color: "var(--text3)", marginTop: 3 }}>{fmtDate(date)} · {fmtTime(date)}</div>
+                  <div style={{ fontSize: 13, color: "var(--text3)", marginTop: 3 }}>{fmtDate(date)} · {fmtTime(date)}</div>
                 </div>
                 {isNext && !isCurrent && (
                   <div style={{ textAlign: "right", flexShrink: 0 }}>
-                    <div style={{ fontFamily: "Orbitron", fontWeight: 700, fontSize: 13, color: "#e10600" }}>{countdown(date)}</div>
-                    <div style={{ fontSize: 9, color: "var(--text4)", fontFamily: "Orbitron" }}>AWAY</div>
+                    <div style={{ fontFamily: "Outfit", fontWeight: 700, fontSize: 13, color: "#e10600" }}>{countdown(date)}</div>
+                    <div style={{ fontSize: 12, color: "var(--text4)", fontFamily: "Outfit" }}>Away</div>
                   </div>
                 )}
               </div>
@@ -6733,12 +7423,12 @@ function RaceScheduleSection() {
       ) : (
         <div className="card" style={{ textAlign: "center", padding: 32 }}>
           <div style={{ fontSize: 32, marginBottom: 10 }}>📅</div>
-          <div style={{ fontFamily: "Orbitron", fontSize: 10, color: "var(--text3)", letterSpacing: 2 }}>SESSION TIMES COMING SOON</div>
+          <div style={{ fontFamily: "Outfit", fontSize: 12, color: "var(--text3)" }}>Session times coming soon</div>
           <p style={{ fontSize: 12, color: "var(--text4)", marginTop: 8 }}>Exact session times for Round {nextRace.round} will be added closer to the race weekend.</p>
         </div>
       )}
 
-      <div style={{ marginTop: 12, fontSize: 10, color: "var(--text4)", textAlign: "center" }}>
+      <div style={{ marginTop: 12, fontSize: 12, color: "var(--text4)", textAlign: "center" }}>
         All times shown in your local timezone · {tz.replace(/_/g, " ")}
       </div>
     </div>
@@ -6746,94 +7436,6 @@ function RaceScheduleSection() {
 }
 
 // ─── DRIVER PROFILE MODAL ────────────────────────────────────────────────────
-function DriverProfileModal({ driver: d, onClose, onCompare }) {
-  useEffect(() => {
-    document.body.style.overflow = "hidden";
-    return () => { document.body.style.overflow = ""; };
-  }, []);
-
-  const avg = { skill: 75, racecraft: 75, consistency: 75, media: 75 };
-  const axes = [
-    { label: "Raw Speed", key: "skill" },
-    { label: "Racecraft", key: "racecraft" },
-    { label: "Consistency", key: "consistency" },
-    { label: "Media Appeal", key: "media" },
-  ];
-
-  return (
-    <div onClick={onClose} style={{ position: "fixed", inset: 0, background: "rgba(0,0,0,0.75)", zIndex: 2000, display: "flex", alignItems: "flex-start", justifyContent: "center", overflowY: "auto", padding: "20px 16px 40px" }}>
-      <div onClick={e => e.stopPropagation()} style={{ background: "var(--bg2)", borderRadius: 16, maxWidth: 560, width: "100%", border: "1px solid var(--border2)", position: "relative", marginTop: 20 }}>
-        {/* Close */}
-        <button onClick={onClose} style={{ position: "absolute", top: 14, right: 14, background: "var(--bg3)", border: "none", color: "var(--text2)", fontSize: 18, width: 32, height: 32, borderRadius: "50%", cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center" }}>✕</button>
-
-        {/* Header */}
-        <div style={{ padding: "24px 24px 0", borderBottom: "1px solid var(--border)", paddingBottom: 20, borderTop: `4px solid ${d.teamColor}` }}>
-          <div style={{ display: "flex", alignItems: "center", gap: 16 }}>
-            <div style={{ fontFamily: "Orbitron", fontWeight: 900, fontSize: 48, color: d.teamColor + "40", lineHeight: 1 }}>#{d.number}</div>
-            <div>
-              <div style={{ fontFamily: "Orbitron", fontWeight: 900, fontSize: "clamp(16px,4vw,22px)", color: "var(--text)", lineHeight: 1.1 }}>{d.name}</div>
-              <div style={{ fontSize: 12, color: "var(--text3)", marginTop: 4 }}>{d.country}</div>
-              <div style={{ display: "inline-block", background: d.teamColor + "22", color: d.teamColor, border: `1px solid ${d.teamColor}44`, padding: "2px 8px", borderRadius: 4, fontSize: 10, fontWeight: 700, fontFamily: "Orbitron", marginTop: 6 }}>{d.team}</div>
-            </div>
-          </div>
-          {/* Stats row */}
-          <div style={{ display: "flex", gap: 20, marginTop: 16, flexWrap: "wrap" }}>
-            {[["🏆", d.championships, "Titles"], ["🏁", d.wins, "Wins"], ["🥇", d.poles, "Poles"], ["📅", d.seasons, "Active"]].map(([ic, v, l]) => (
-              <div key={l} style={{ textAlign: "center" }}>
-                <div style={{ fontFamily: "Orbitron", fontSize: 16, fontWeight: 900, color: d.teamColor }}>{ic} {v}</div>
-                <div style={{ fontSize: 9, color: "var(--text4)", letterSpacing: 1, fontFamily: "Orbitron" }}>{l}</div>
-              </div>
-            ))}
-          </div>
-        </div>
-
-        <div style={{ padding: 24 }}>
-          {/* Ratings bars */}
-          <div style={{ marginBottom: 20 }}>
-            <div style={{ fontFamily: "Orbitron", fontSize: 9, color: "#e10600", letterSpacing: 2, marginBottom: 10 }}>RATINGS</div>
-            {axes.map(({ label, key }) => (
-              <div key={key} style={{ marginBottom: 10 }}>
-                <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 4 }}>
-                  <span style={{ fontSize: 11, color: "var(--text3)" }}>{label}</span>
-                  <span style={{ fontFamily: "Orbitron", fontSize: 12, fontWeight: 700, color: d.teamColor }}>{d[key]}</span>
-                </div>
-                <div style={{ height: 6, background: "var(--bg3)", borderRadius: 3, overflow: "hidden" }}>
-                  <div style={{ height: "100%", width: `${d[key]}%`, background: d.teamColor, boxShadow: `0 0 6px ${d.teamColor}80`, borderRadius: 3, transition: "width 0.7s" }} />
-                </div>
-              </div>
-            ))}
-          </div>
-
-          {/* Radar */}
-          <div style={{ marginBottom: 20 }}>
-            <div style={{ fontFamily: "Orbitron", fontSize: 9, color: "#e10600", letterSpacing: 2, marginBottom: 10 }}>RADAR vs AVERAGE (75)</div>
-            <div className="radar-wrap" style={{ maxWidth: 260, margin: "0 auto" }}>
-              <RadarChart d1={d} d2={avg} color1={d.teamColor} color2="rgba(255,255,255,0.2)" />
-            </div>
-          </div>
-
-          {/* Bio */}
-          <div style={{ marginBottom: 16 }}>
-            <div style={{ fontFamily: "Orbitron", fontSize: 9, color: "#e10600", letterSpacing: 2, marginBottom: 8 }}>DRIVER PROFILE</div>
-            <p style={{ fontSize: 12, color: "var(--text2)", lineHeight: 1.8 }}>{d.desc}</p>
-          </div>
-          {d.mediaNote && (
-            <div style={{ padding: "10px 14px", background: "rgba(153,102,255,0.08)", border: "1px solid rgba(153,102,255,0.2)", borderRadius: 6, marginBottom: 20 }}>
-              <div style={{ fontSize: 9, color: "#9966FF", fontFamily: "Orbitron", letterSpacing: 2, marginBottom: 4 }}>MEDIA & PERSONALITY</div>
-              <p style={{ fontSize: 11, color: "var(--text2)", lineHeight: 1.7 }}>{d.mediaNote}</p>
-            </div>
-          )}
-
-          {/* Compare button */}
-          <button onClick={() => { onCompare(d.id); onClose(); }}
-            style={{ width: "100%", padding: "12px 20px", background: "#e10600", border: "none", color: "#fff", fontFamily: "Orbitron", fontSize: 11, letterSpacing: 2, cursor: "pointer", borderRadius: 8, boxShadow: "0 4px 20px rgba(225,6,0,0.35)" }}>
-            COMPARE WITH ANOTHER DRIVER →
-          </button>
-        </div>
-      </div>
-    </div>
-  );
-}
 
 // ─── PIT WALL SECTION ────────────────────────────────────────────────────────
 const PW_TEAM_COLORS = {
@@ -6846,7 +7448,7 @@ const PW_TEAM_COLORS = {
 };
 
 function PitWallSection() {
-  const YEAR = new Date().getFullYear();
+  const YEAR = SEASON;
 
   const [driverStandings, setDriverStandings] = useState([]);
   const [ctorStandings, setCtorStandings] = useState([]);
@@ -6860,8 +7462,7 @@ function PitWallSection() {
   const [dateline, setDateline] = useState("");
   const calRef = useRef(null);
 
-  const nextRace = RACE_CALENDAR_2026.find(r => !r.cancelled && new Date(r.date) > new Date())
-    || RACE_CALENDAR_2026[RACE_CALENDAR_2026.length - 1];
+  const nextRace = findNextRace();
 
   const loadData = useCallback(async () => {
     try {
@@ -6967,289 +7568,168 @@ function PitWallSection() {
       leader ? { sym: "WDC", val: leader.code, pts: `${leader.pts} pts` } : null,
       ctorLeader ? { sym: "WCC", val: ctorLeader.name.toUpperCase(), pts: `${ctorLeader.pts} pts` } : null,
       nextRace ? { sym: "NEXT", val: nextRace.name.toUpperCase(), pts: new Date(nextRace.date).toLocaleDateString("en-GB", { day: "numeric", month: "short" }) } : null,
-      leader && second ? { sym: "LEAD", val: `+${(leader.pts - second.pts).toFixed(1)}`, pts: "PTS GAP" } : null,
+      leader && second ? { sym: "LEAD", val: `+${(leader.pts - second.pts).toFixed(1)}`, pts: "Points gap" } : null,
     ].filter(Boolean);
   }, [driverStandings, ctorStandings, nextRace]);
 
-  const racesCompleted = RACE_CALENDAR_2026.filter(r => !r.cancelled && new Date(r.date) < new Date()).length;
+  const racesTotal = RACE_CALENDAR_2026.filter(r => !r.cancelled).length;
+  const racesCompleted = RACE_CALENDAR_2026.filter(r => !r.cancelled && new Date(r.date).getTime() + RACE_DURATION_MS < Date.now()).length;
   const podium = lastRace?.Results?.slice(0, 3) || [];
+
+  const calendar = [...RACE_CALENDAR_2026].sort((a, b) => new Date(a.date) - new Date(b.date));
+  const nextId = circuitIdFor(nextRace);
+  const lastId = circuitIdFor(lastRace);
+  const leader = driverStandings[0];
+  const leaderColor = leader ? ergastColor(leader.constructorId) : "#e10600";
+  const pct = racesTotal ? Math.round((racesCompleted / racesTotal) * 100) : 0;
+  const fmtDay = (iso, o = { day: "numeric", month: "short" }) => new Date(iso).toLocaleDateString("en-GB", o);
 
   return (
     <div className="pitwall-root">
-      {/* ── Ticker ── */}
-      {tickerItems.length > 0 && (
-        <div className="pw-ticker-wrap">
-          <div className="pw-ticker-label">LIVE</div>
-          <div className="pw-ticker-track">
-            {[...tickerItems, ...tickerItems].map((item, i) => (
-              <span key={i} className="pw-ticker-item">
-                <span className="pw-ticker-sym">{item.sym}</span>
-                <span className="pw-ticker-val">{item.val}</span>
-                <span className="pw-ticker-pts">{item.pts}</span>
-                <span className="pw-ticker-sep">◆</span>
-              </span>
-            ))}
+      <SectionHeader title="The" accent="Pit Wall" group="Race & Stats"
+        intro={`${greeting || "Hello"}. Here's everything happening in Formula 1 right now.`} />
+      <div className="pw-status">
+        <span className="live-chip"><i />Live data</span>
+        {lastUpdated && <span>Updated {lastUpdated.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}</span>}
+        {standingsRound && <span>Standings after round {standingsRound}</span>}
+        <span>{dateline}</span>
+      </div>
+
+      <div className="board">
+        {/* Next race, or the season wrap when it's over */}
+        <div className="tile race-tile span-7">
+          <div className="eyebrow"><i /><span>{nextRace ? `Next race · Round ${nextRace.round}` : "Season complete"}</span></div>
+          <div className="race-name">{nextRace ? nextRace.name.replace(/\bGP\b/, "Grand Prix") : `${YEAR} is in the books`}</div>
+          <div className="race-sub">
+            {nextRace
+              ? `${nextRace.circuit} · ${fmtDay(nextRace.date, { weekday: "long", day: "numeric", month: "long" })}`
+              : leader ? `${leader.name} is the ${YEAR} world champion` : "Final standings below"}
           </div>
-        </div>
-      )}
-
-      {/* ── Hero ── */}
-      <header className="pw-hero">
-        <div className="pw-hero-inner">
-          <div className="pw-hero-meta">
-            <div className="pw-dateline">{dateline}</div>
-            <div className="pw-edition">RACE INTELLIGENCE · {YEAR} SEASON</div>
-          </div>
-          <h1 className="pw-hero-title">The Pit Wall.</h1>
-          <p className="pw-hero-sub">{greeting}. Here's everything happening in Formula 1 right now.</p>
-          {lastUpdated && (
-            <div className="pw-hero-updated">
-              <span className="pw-live-dot" /> Live data · Updated {lastUpdated.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" })}
-              {standingsRound && (
-                <span style={{ marginLeft: 12, fontFamily: "'JetBrains Mono',monospace", fontSize: 9, letterSpacing: ".18em", color: "var(--pw-ink-3)", textTransform: "uppercase" }}>
-                  · Standings reflect Round {standingsRound}
-                </span>
-              )}
-            </div>
-          )}
-        </div>
-      </header>
-
-      {/* ── Race Block ── */}
-      {nextRace && (
-        <section className="pw-race-block">
-          <div className="pw-race-inner">
-            <div className="pw-race-left">
-              <div className="pw-race-tag">NEXT RACE</div>
-              <div className="pw-race-flag">{nextRace.flag}</div>
-              <div className="pw-race-name">{nextRace.name}</div>
-              <div className="pw-race-circuit">{nextRace.circuit}</div>
-              <div className="pw-race-date">
-                {new Date(nextRace.date).toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long", year: "numeric" })}
-              </div>
-              <div className="pw-race-round">Round {nextRace.round} of {RACE_CALENDAR_2026.filter(r => !r.cancelled).length}</div>
-            </div>
-            <div className="pw-race-right">
-              <div className="pw-countdown-label">RACE STARTS IN</div>
-              <div className="pw-countdown">
-                {[["d", "DAYS"], ["h", "HRS"], ["m", "MIN"], ["s", "SEC"]].map(([k, lbl]) => (
-                  <div key={k} className="pw-cd-unit">
-                    <div className="pw-cd-num">{countdown[k]}</div>
-                    <div className="pw-cd-lbl">{lbl}</div>
-                  </div>
-                ))}
-              </div>
-              <div className="pw-season-progress">
-                <div className="pw-sp-label">SEASON PROGRESS</div>
-                <div className="pw-sp-bar">
-                  <div className="pw-sp-fill" style={{ width: `${(racesCompleted / RACE_CALENDAR_2026.filter(r => !r.cancelled).length) * 100}%` }} />
-                </div>
-                <div className="pw-sp-text">{racesCompleted} of {RACE_CALENDAR_2026.filter(r => !r.cancelled).length} races complete</div>
-              </div>
-            </div>
-          </div>
-        </section>
-      )}
-
-      {/* ── Calendar Strip ── */}
-      <section className="pw-cal-section">
-        <div className="pw-cal-header">
-          <div className="pw-section-label">SEASON CALENDAR</div>
-        </div>
-        <div className="pw-cal-strip" ref={calRef}>
-          {RACE_CALENDAR_2026.filter(r => !r.cancelled).map(r => {
-            const isPast = new Date(r.date) < new Date();
-            const isNext = r.round === nextRace?.round;
-            return (
-              <div key={r.round} className={`pw-cal-round${isPast ? " done" : ""}${isNext ? " next" : ""}`}>
-                <div className="pw-cal-flag">{r.flag}</div>
-                <div className="pw-cal-rnum">R{r.round}</div>
-                <div className="pw-cal-rname">{r.name.replace(" Grand Prix", "").replace(" GP", "")}</div>
-                <div className="pw-cal-rdate">
-                  {new Date(r.date).toLocaleDateString("en-GB", { day: "numeric", month: "short" })}
-                </div>
-                {isPast && <div className="pw-cal-done-tick">✓</div>}
-                {isNext && <div className="pw-cal-next-badge">NEXT</div>}
-              </div>
-            );
-          })}
-        </div>
-      </section>
-
-      {/* ── Main Grid (3 cols) ── */}
-      <section className="pw-main-grid">
-        {/* ── Left: Last Race Podium ── */}
-        <div className="pw-col pw-col-left">
-          <div className="pw-section-label">LAST RACE</div>
-          {lastRace ? (
-            <>
-              <div className="pw-last-race-name">{lastRace.raceName}</div>
-              <div className="pw-last-race-date">
-                {new Date(lastRace.date).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" })}
-              </div>
-              {loading && podium.length === 0 ? (
-                <div className="pw-skeleton" style={{ height: 120, marginTop: 16 }} />
-              ) : podium.length > 0 ? (
-                <div className="pw-podium">
-                  {podium.map((r, i) => {
-                    const medals = ["🥇", "🥈", "🥉"];
-                    const cid = r.Constructor?.constructorId || "";
-                    const teamColor = PW_TEAM_COLORS[cid] || "var(--pw-racing)";
-                    return (
-                      <div key={r.position} className="pw-podium-row" style={{ "--team-color": teamColor }}>
-                        <span className="pw-podium-medal">{medals[i]}</span>
-                        <div className="pw-podium-info">
-                          <div className="pw-podium-driver">
-                            {r.Driver.givenName} {r.Driver.familyName}
-                          </div>
-                          <div className="pw-podium-team">{r.Constructor?.name}</div>
-                        </div>
-                        <div className="pw-podium-time">
-                          {r.Time?.time || (i === 0 ? "WINNER" : r.status)}
-                        </div>
-                      </div>
-                    );
-                  })}
-                </div>
-              ) : (
-                <div className="pw-no-data">No result data yet</div>
-              )}
-            </>
-          ) : loading ? (
-            <>
-              <div className="pw-skeleton" style={{ height: 20, width: "70%", marginBottom: 8 }} />
-              <div className="pw-skeleton" style={{ height: 120 }} />
-            </>
-          ) : (
-            <div className="pw-no-data">No race results available yet</div>
-          )}
-
-          {/* Paddock News */}
-          <div className="pw-section-label" style={{ marginTop: 32 }}>PADDOCK NEWS</div>
-          {loading && news.length === 0 ? (
-            [1, 2, 3].map(n => <div key={n} className="pw-skeleton" style={{ height: 64, marginBottom: 8 }} />)
-          ) : news.length > 0 ? (
-            <div className="pw-news-list">
-              {news.map((item, i) => (
-                <a key={item.link || i} href={item.link} target="_blank" rel="noopener noreferrer" className="pw-news-item">
-                  {item.image && <img src={item.image} alt="" className="pw-news-thumb" loading="lazy" />}
-                  <div className="pw-news-body">
-                    <div className="pw-news-title">{item.title}</div>
-                    {item.pubDate && (
-                      <div className="pw-news-date">
-                        {new Date(item.pubDate).toLocaleDateString("en-GB", { day: "numeric", month: "short" })}
-                      </div>
-                    )}
-                  </div>
-                </a>
+          <div className="stage">{(nextId || lastId) && <CircuitModel circuitId={nextId || lastId} />}</div>
+          {nextRace ? (
+            <div className="countdown-row">
+              {[["d", "Days"], ["h", "Hours"], ["m", "Mins"], ["s", "Secs"]].map(([k, l]) => (
+                <div className="glass" key={k}><b>{countdown[k]}</b><span>{l}</span></div>
               ))}
             </div>
           ) : (
-            <div className="pw-no-data">News temporarily unavailable</div>
-          )}
-        </div>
-
-        {/* ── Center: Driver Standings ── */}
-        <div className="pw-col pw-col-center">
-          <div className="pw-section-label">DRIVERS' CHAMPIONSHIP</div>
-          {loading && driverStandings.length === 0 ? (
-            Array.from({ length: 10 }).map((_, i) => (
-              <div key={i} className="pw-skeleton" style={{ height: 36, marginBottom: 4 }} />
-            ))
-          ) : driverStandings.length > 0 ? (
-            <table className="pw-standings-table">
-              <thead>
-                <tr>
-                  <th>POS</th>
-                  <th>DRIVER</th>
-                  <th>PTS</th>
-                  <th>GAP</th>
-                </tr>
-              </thead>
-              <tbody>
-                {driverStandings.map(d => {
-                  const teamColor = PW_TEAM_COLORS[d.constructorId] || "var(--pw-racing)";
-                  return (
-                    <tr key={d.code} className="pw-driver-row" style={{ "--team-color": teamColor }}>
-                      <td className="pw-pos">{d.pos}</td>
-                      <td className="pw-driver-cell">
-                        <span className="pw-team-stripe" style={{ background: teamColor }} />
-                        <span className="pw-driver-code">{d.code}</span>
-                        <span className="pw-driver-name">{d.name}</span>
-                      </td>
-                      <td className="pw-pts">{d.pts}</td>
-                      <td className="pw-gap">{d.gap != null ? `−${d.gap.toFixed(1)}` : "—"}</td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-          ) : (
-            <div className="pw-no-data">Standings data unavailable</div>
-          )}
-        </div>
-
-        {/* ── Right: Constructor Standings ── */}
-        <div className="pw-col pw-col-right">
-          <div className="pw-section-label">CONSTRUCTORS' CHAMPIONSHIP</div>
-          {loading && ctorStandings.length === 0 ? (
-            Array.from({ length: 10 }).map((_, i) => (
-              <div key={i} className="pw-skeleton" style={{ height: 52, marginBottom: 8 }} />
-            ))
-          ) : ctorStandings.length > 0 ? (
-            <div className="pw-ctor-list">
-              {ctorStandings.map(c => {
-                const teamColor = PW_TEAM_COLORS[c.constructorId] || "var(--pw-racing)";
-                const barPct = ctorStandings[0].pts > 0 ? (c.pts / ctorStandings[0].pts) * 100 : 0;
-                return (
-                  <div key={c.constructorId} className="pw-ctor-row">
-                    <div className="pw-ctor-header">
-                      <span className="pw-ctor-pos">{c.pos}</span>
-                      <span className="pw-ctor-name">{c.name}</span>
-                      <span className="pw-ctor-pts">{c.pts} pts</span>
-                    </div>
-                    <div className="pw-ctor-bar-bg">
-                      <div className="pw-ctor-bar-fill" style={{ width: `${barPct}%`, background: teamColor }} />
-                    </div>
-                  </div>
-                );
-              })}
+            <div className="countdown-row">
+              <div className="glass"><b>{racesCompleted}</b><span>Races run</span></div>
+              {leader && <div className="glass"><b>{leader.pts}</b><span>Champion's points</span></div>}
+              {ctorStandings[0] && <div className="glass"><b>{ctorStandings[0].name}</b><span>Constructors' champions</span></div>}
             </div>
-          ) : (
-            <div className="pw-no-data">Standings data unavailable</div>
           )}
         </div>
-      </section>
 
-      {/* ── Stats Ribbon ── */}
-      {driverStandings.length > 0 && (
-        <section className="pw-stats-ribbon">
-          {[
-            { label: "CHAMPIONSHIP LEADER", value: driverStandings[0]?.code || "—" },
-            { label: "LEADER POINTS", value: driverStandings[0]?.pts?.toString() || "—" },
-            { label: "POINTS GAP (P1–P2)", value: driverStandings[1] ? `${(driverStandings[0].pts - driverStandings[1].pts).toFixed(1)}` : "—" },
-            { label: "RACES DONE", value: racesCompleted.toString() },
-            { label: "RACES LEFT", value: (RACE_CALENDAR_2026.filter(r => !r.cancelled).length - racesCompleted).toString() },
-            { label: "CONSTRUCTOR LEADER", value: ctorStandings[0]?.name?.split(" ")[0] || "—" },
-          ].map(stat => (
-            <div key={stat.label} className="pw-stat-item">
-              <div className="pw-stat-label">{stat.label}</div>
-              <div className="pw-stat-value">{stat.value}</div>
+        {/* Season pulse */}
+        <div className="tile span-5" style={{ display: "flex", flexDirection: "column", gap: 18 }}>
+          <div className="tile-head" style={{ marginBottom: 0 }}><span className="tile-title">Season progress</span><span className="tile-more">{YEAR}</span></div>
+          <div>
+            <div className="big-num">{racesCompleted}<span> / {racesTotal} races</span></div>
+            <div className="cbar" style={{ marginTop: 10 }}><div className="track"><div className="fill" style={{ width: `${pct}%`, background: "#e10600" }} /></div></div>
+          </div>
+          <div className="pulse">
+            {leader && (
+              <div style={{ "--team": leaderColor }}>
+                <em>Drivers' leader</em><b>{leader.name}</b><span>{leader.pts} pts · {leader.wins} wins</span>
+              </div>
+            )}
+            {ctorStandings[0] && (
+              <div style={{ "--team": ergastColor(ctorStandings[0].constructorId) }}>
+                <em>Constructors' leader</em><b>{ctorStandings[0].name}</b><span>{ctorStandings[0].pts} pts</span>
+              </div>
+            )}
+            {driverStandings[1] && (
+              <div style={{ "--team": ergastColor(driverStandings[1].constructorId) }}>
+                <em>Gap to second</em><b>+{(leader.pts - driverStandings[1].pts).toFixed(0)} pts</b><span>over {driverStandings[1].name}</span>
+              </div>
+            )}
+          </div>
+        </div>
+
+        {/* Calendar strip */}
+        <div className="tile span-12">
+          <div className="tile-head"><span className="tile-title">Season calendar</span><span className="tile-more">Scroll for every round</span></div>
+          <div className="pw-cal" ref={calRef}>
+            {calendar.map(r => {
+              const done = !r.cancelled && new Date(r.date).getTime() + RACE_DURATION_MS < Date.now();
+              const isNext = nextRace === r;
+              return (
+                <div key={`${r.round}-${r.circuit}`} className={`pw-cal-round${isNext ? " next" : ""}${done ? " done" : ""}${r.cancelled ? " cancelled" : ""}`}>
+                  <span className="r">{r.cancelled ? "Not run" : `Round ${r.round}`}</span>
+                  <b>{r.name.replace(/\s*(GP|Grand Prix)$/, "")}</b>
+                  <span>{r.cancelled ? "Cancelled" : fmtDay(r.date)}</span>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+
+        {/* Last race podium */}
+        <div className="tile span-4">
+          <div className="tile-head"><span className="tile-title">{lastRace ? `Last race · Round ${lastRace.round}` : "Last race"}</span></div>
+          {loading && !lastRace && <div className="skel-block" style={{ height: 220 }} />}
+          {lastRace && (
+            <>
+              <div style={{ fontSize: 22, fontWeight: 700, lineHeight: 1.15 }}>{lastRace.raceName}</div>
+              <div style={{ fontSize: 14, color: "var(--text3)", marginTop: 4 }}>{fmtDay(lastRace.date, { day: "numeric", month: "long", year: "numeric" })}</div>
+              <div className="flat-track" style={{ marginTop: 10 }}>{lastId && <FlatTrack circuitId={lastId} />}</div>
+              {podium.map((r, i) => (
+                <div className="list-row" key={r.Driver.driverId}>
+                  <span className="pos">P{i + 1}</span>
+                  <span className="bar" style={{ background: ergastColor(r.Constructor?.constructorId) }} />
+                  <span className="who">{r.Driver.givenName} {r.Driver.familyName}<span>{r.Constructor?.name}</span></span>
+                  <span className="val" style={{ fontWeight: 500, color: "var(--text2)" }}>{r.Time?.time || r.status}</span>
+                </div>
+              ))}
+            </>
+          )}
+          {!loading && !lastRace && <div className="tile-title" style={{ color: "var(--text3)" }}>No races run yet.</div>}
+        </div>
+
+        {/* Driver standings */}
+        <div className="tile span-4">
+          <div className="tile-head"><span className="tile-title">Drivers' championship</span></div>
+          {loading && !driverStandings.length && Array.from({ length: 8 }, (_, i) => <div key={i} className="skel-block" style={{ height: 18, margin: "14px 0" }} />)}
+          {driverStandings.slice(0, 10).map(d => (
+            <div className="list-row" key={d.code + d.pos}>
+              <span className="pos">{d.pos}</span>
+              <span className="bar" style={{ background: ergastColor(d.constructorId) }} />
+              <span className="who">{splitName(d.name)[1]}<span>{d.team}</span></span>
+              <span className="val">{d.pts}</span>
+              <span className="gap">{d.gap ? `−${d.gap}` : ""}</span>
             </div>
           ))}
-        </section>
-      )}
-
-      {/* ── Footer ── */}
-      <footer className="pw-footer">
-        <div className="pw-footer-inner">
-          <div className="pw-footer-brand">THE PIT WALL</div>
-          <div className="pw-footer-sub">Live F1 data powered by Jolpica · {YEAR} Season</div>
-          {lastUpdated && (
-            <div className="pw-footer-time">Last updated: {lastUpdated.toLocaleTimeString("en-GB")}</div>
-          )}
         </div>
-      </footer>
+
+        {/* Constructor standings */}
+        <div className="tile span-4">
+          <div className="tile-head"><span className="tile-title">Constructors' championship</span></div>
+          {loading && !ctorStandings.length && Array.from({ length: 6 }, (_, i) => <div key={i} className="skel-block" style={{ height: 26, margin: "14px 0" }} />)}
+          {ctorStandings.map(c => (
+            <div className="cbar" key={c.constructorId}>
+              <div className="top"><span>{c.pos}. {c.name}</span><b>{c.pts}</b></div>
+              <div className="track"><div className="fill" style={{ width: `${(c.pts / Math.max(1, ctorStandings[0].pts)) * 100}%`, background: ergastColor(c.constructorId) }} /></div>
+            </div>
+          ))}
+        </div>
+
+        {/* Paddock news */}
+        {news.length > 0 && (
+          <div className="tile span-12">
+            <div className="tile-head"><span className="tile-title">Paddock news</span></div>
+            <div className="pw-news">
+              {news.map(n => (
+                <a key={n.link} href={n.link} target="_blank" rel="noreferrer" className="pw-news-card">
+                  {n.image && <img src={n.image} alt="" loading="lazy" />}
+                  <b>{n.title}</b>
+                  {n.pubDate && <span>{new Date(n.pubDate).toLocaleDateString("en-GB", { day: "numeric", month: "short" })}</span>}
+                </a>
+              ))}
+            </div>
+          </div>
+        )}
+      </div>
     </div>
   );
 }
@@ -7260,11 +7740,11 @@ export class ErrorBoundary extends Component {
   render() {
     if (this.state.error) {
       return (
-        <div style={{ padding: 40, textAlign: "center", fontFamily: "Orbitron, sans-serif" }}>
+        <div style={{ padding: 40, textAlign: "center", fontFamily: "Outfit, sans-serif" }}>
           <div style={{ fontSize: 32, marginBottom: 16 }}>⚠️</div>
-          <div style={{ color: "#e10600", fontSize: 14, letterSpacing: 2, marginBottom: 12 }}>SOMETHING WENT WRONG</div>
+          <div style={{ color: "#e10600", fontSize: 14, marginBottom: 12 }}>Something went wrong</div>
           <button onClick={() => this.setState({ error: null })}
-            style={{ padding: "8px 20px", background: "#e10600", border: "none", color: "#fff", cursor: "pointer", borderRadius: 4, fontFamily: "Orbitron", fontSize: 11 }}>
+            style={{ padding: "8px 20px", background: "#e10600", border: "none", color: "#fff", cursor: "pointer", borderRadius: 8, fontFamily: "Outfit", fontSize: 13 }}>
             RETRY
           </button>
         </div>
@@ -7289,6 +7769,8 @@ export default function F1Guide() {
   // Persist bookmarks + dark mode preference
   useEffect(() => { localStorage.setItem("f1guide_bookmarks", JSON.stringify(bookmarks)); }, [bookmarks]);
   useEffect(() => { localStorage.setItem("f1guide_darkmode", darkMode); }, [darkMode]);
+  // Sheets render into <body> via a portal, outside .f1-app, so mirror the theme class there too.
+  useEffect(() => { document.body.classList.toggle("light-mode", !darkMode); }, [darkMode]);
 
   const [toastMsg, showToast] = useToast();
   const [profileDriver, setProfileDriver] = useState(null);
@@ -7351,70 +7833,57 @@ export default function F1Guide() {
     <>
       <style>{styles}</style>
       <div className={`f1-app${darkMode ? "" : " light-mode"}`}>
-        <div className="grid-bg" />
-        <div className="orb orb-1" />
-        <div className="orb orb-2" />
-        <div className="orb orb-3" />
-
         {showOnboarding && <OnboardingModal onClose={handleOnboardingClose} onSelect={id => { selectSection(id); handleOnboardingClose(); }} />}
         {toastMsg && <div className="toast">{toastMsg}</div>}
 
         <div className="content">
-          <div className="hero">
-            <div className="hero-title">FORMULA <span>1</span></div>
-            <div className="hero-sub">The Complete Beginner's Guide · 2018 – 2026</div>
-            <RaceCountdown />
-          </div>
-          <nav className="nav">
-            <div className="nav-inner">
-              {/* Home shortcut */}
-              <button className={`nav-dropdown-item${active === "home" ? " active" : ""}`}
-                onClick={() => selectSection("home")}
-                style={{ display: "flex", alignItems: "center", gap: 6, padding: "8px 14px", borderRadius: 8, border: "none", background: active === "home" ? "rgba(225,6,0,0.08)" : "transparent", cursor: "pointer", color: active === "home" ? "#e10600" : "var(--text2)", fontFamily: "Exo 2, sans-serif", fontSize: 13, fontWeight: active === "home" ? 700 : 500, transition: "all 0.2s" }}>
-                🏠 Home
+          <header className="topbar">
+            <div className="topbar-inner">
+              <button className="brand" onClick={() => selectSection("home")} aria-label="F1 Guide home">
+                <span className="brand-mark"><Icon name="logo" size={18} /></span>
+                F1 Guide
               </button>
-              {NAV_GROUPS.map(group => {
-                const isOpen = openGroup === group.label;
-                const hasActive = group.sections.some(s => s.id === active);
-                return (
-                  <div key={group.label} className={`nav-group${isOpen ? " open" : ""}${hasActive ? " has-active" : ""}`}>
-                    <div className="nav-group-label" onClick={() => toggleGroup(group.label)}>
-                      {group.label}
-                      <span className="nav-chevron">▼</span>
+              <nav className="nav-inner" aria-label="Sections">
+                <button className={`pill${active === "home" ? " active" : ""}`} onClick={() => selectSection("home")}>Home</button>
+                {NAV_GROUPS.map(group => {
+                  const isOpen = openGroup === group.label;
+                  const hasActive = group.sections.some(s => s.id === active);
+                  return (
+                    <div key={group.label} className={`nav-group${isOpen ? " open" : ""}${hasActive ? " has-active" : ""}`}>
+                      <button className="nav-group-label" onClick={() => toggleGroup(group.label)} aria-expanded={isOpen}>
+                        {group.short || group.label}
+                        <span className="nav-chevron" aria-hidden="true" />
+                      </button>
+                      <div className="nav-dropdown">
+                        {group.sections.map(s => (
+                          <button key={s.id} className={`nav-dropdown-item${active === s.id ? " active" : ""}`} onClick={() => selectSection(s.id)}>
+                            <span className="nav-dropdown-text">
+                              <div className="nav-dropdown-title">{s.label}</div>
+                              <div className="nav-dropdown-desc">{s.desc}</div>
+                            </span>
+                          </button>
+                        ))}
+                      </div>
                     </div>
-                    <div className="nav-dropdown">
-                      {group.sections.map(s => (
-                        <button key={s.id} className={`nav-dropdown-item${active === s.id ? " active" : ""}`} onClick={() => selectSection(s.id)}>
-                          <span className="nav-dropdown-icon">{s.icon}</span>
-                          <span className="nav-dropdown-text">
-                            <div className="nav-dropdown-title">{s.label}</div>
-                            <div className="nav-dropdown-desc">{s.desc}</div>
-                          </span>
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-                );
-              })}
-              {/* Bookmarks button */}
-              <button className="theme-toggle" onClick={() => selectSection("bookmarks")} title="My Bookmarks" aria-label="My Bookmarks" style={{ fontSize: 16 }}>
-                🔖
-              </button>
-              <button className="theme-toggle" onClick={() => setDarkMode(d => !d)} title="Toggle light/dark mode" aria-label={darkMode ? "Switch to light mode" : "Switch to dark mode"}>
-                {darkMode ? "☀️" : "🌙"}
-              </button>
+                  );
+                })}
+              </nav>
+              <div className="topbar-actions">
+                <div className="topbar-search"><GlobalSearch onNavigate={selectSection} /></div>
+                <button className="icon-btn desk" onClick={() => selectSection("bookmarks")} title="My bookmarks" aria-label="My bookmarks">
+                  <Icon name="bookmark" />
+                </button>
+                <button className="icon-btn" onClick={() => setDarkMode(d => !d)} title="Toggle light/dark mode" aria-label={darkMode ? "Switch to light mode" : "Switch to dark mode"}>
+                  <Icon name={darkMode ? "sun" : "moon"} />
+                </button>
+              </div>
             </div>
-          </nav>
-
-          {/* Global search bar */}
-          <div className="global-search-bar">
-            <GlobalSearch onNavigate={selectSection} />
-          </div>
+          </header>
 
           <main className="main">
             <div key={active} className="section-enter">
               {/* Bookmark button in section header */}
-              {active !== "bookmarks" && (
+              {active !== "bookmarks" && active !== "home" && (
                 <div style={{ display: "flex", justifyContent: "flex-end", marginBottom: -8 }}>
                   <button className="bookmark-btn" onClick={() => toggleBookmark(active)}
                     title={bookmarks.includes(active) ? "Remove bookmark" : "Bookmark this section"}
